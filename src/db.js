@@ -105,6 +105,9 @@ ALTER TABLE ledger ADD COLUMN IF NOT EXISTS approver TEXT;
 ALTER TABLE deploys ADD COLUMN IF NOT EXISTS plan_hash TEXT;
 ALTER TABLE deploys ADD COLUMN IF NOT EXISTS plan_consumed_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS deploys_tenant_plan ON deploys(tenant, plan_hash);
+-- The signed, hash-chained receipt (signed_receipts.id) issued when a Market call finishes. Additive:
+-- calls finished before it existed read as null.
+ALTER TABLE mesh_invocations ADD COLUMN IF NOT EXISTS signed_receipt_id TEXT;
 ALTER TABLE grants ADD COLUMN IF NOT EXISTS live_actions INT NOT NULL DEFAULT 0;
 -- A value action an agent at autonomy "ask" requested: it waits here until the
 -- tenant root grant (the owner credential) approves or denies it.
