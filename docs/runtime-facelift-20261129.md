@@ -31,5 +31,15 @@ Validation before release:
 
 Release destination: runtime.meshtool.ai through the existing master pull-deploy timer
 on meshtool-prod (staging before production). Railway registry entries are stale.
-Production publication and post-deploy verification are pending at this checkpoint.
-Shared-memory handoff failed authentication; this file retains the durable checkpoint.
+DONE: PR106 merged as 07695094a570d1542baba9cdfa381a2eff78805d. PR and master CI passed.
+Production reports the tested bundle SHA256
+ced7e14f368fece99751a18c77dee78d09e101ca919f433cc0e904490370df05
+(429704 bytes), with health and database both healthy. All eight live browser checks
+passed; desktop and mobile screenshots confirm the wallet card renders on the allowed
+production origin. Post-deploy admin overview returned 200. Workers (deploys), intake
+(webhooks), Market home, and wallet runtime-card also returned 200. Identity's redirected
+login page returned 200. No human Face ID interaction or paid purchase was performed.
+
+The October access blocker is superseded by this verified release. Shared-memory
+handoff still fails authentication; this file retains the durable receipt, and HQ
+thought 511 records the corrected deployment and page-serving paths.
