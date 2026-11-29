@@ -50,6 +50,9 @@ export var CAPS = [
   // grant's own budget, through a payment job. Never money-out, never another tenant's wallet.
   "payments.meshmarket",
   "mesh.call",
+  // gauntlet receipts (src/gauntlet.js, DevDesk #237): report one gauntlet run; the runtime scores
+  // it and signs a public receipt. Reads and writes nothing else.
+  "gauntlet.report",
 ];
 var CAP_SET = new Set(CAPS);
 export var TIERS = {
