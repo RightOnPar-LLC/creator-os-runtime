@@ -178,3 +178,17 @@ The public Runtime wallet card depends on the paired MeshMarket wallet Worker. A
 **Owner:** codex-runtime-market-receipts. **Destination:** isolated Runtime on meshtool-vm; Market PR136 deployed; Runtime implementation and durable proof filed in PR94.
 **Evidence:** docs/specs/mesh-call-adapter.md and mesh-call-verification.json; source437/0, artifact437/0, twelve controls, two independent implementation and operational reviews. Live wrong-tool403/no debit; scrub exactly1MESH; both receipt clicks; signed summary valid; grants revoked and401 verified.
 **Next step:** preserve the VM proof and its receipts. For a separately authorized production rollout, review PR94 against current master and its deployment target first; then connect public /call grant onboarding explicitly. Direct clients remain outside this adapter. No paid budget remains.
+
+## 2026-11-29 — Runtime access and facelift (HQ claim 733)
+
+**State: DONE. Owner: Codex. Destination: https://runtime.meshtool.ai.**
+PR106 merged as 0769509 and deployed. All four bundled pages use the MeshTool facelift.
+Existing admin credential and secure cookie sessions work; Face ID reaches the identity
+login page (human sign-in remains interactive). No credential rotation was required.
+Source tests 522/0, PR/master CI green, eight live desktop/mobile browser checks passed.
+Production bundle ced7e14f368fece99751a18c77dee78d09e101ca919f433cc0e904490370df05
+matches the tested artifact; health and DB are healthy. Runtime data endpoints, Market
+home and the embedded wallet card returned 200. See docs/runtime-facelift-20261129.md.
+Supersedes the October Runtime admin-access blocker and obsolete _cockpit upload plan.
+Next: none for this release. The unrelated shared-memory authentication failure remains
+an operational follow-up; receipt is in git and deployment correction is HQ thought 511.
