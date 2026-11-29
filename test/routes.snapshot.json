@@ -1,5 +1,5 @@
 {
-  "count": 258,
+  "count": 261,
   "appRoutes": [
     "ALL /api/*",
     "ALL /auth/*",
@@ -235,6 +235,9 @@
     "POST /api/admin/receipts",
     "GET /api/admin/receipts/audit",
     "GET /api/admin/receipts/audit",
+    "POST /api/gauntlet/receipts",
+    "POST /api/gauntlet/receipts",
+    "GET /api/gauntlet/latest",
     "POST /api/payments/x402/jobs",
     "POST /api/payments/x402/jobs",
     "GET /api/payments/x402/jobs/:id",
@@ -396,6 +399,8 @@
     "GET /verify/:id :: public",
     "POST /api/admin/receipts :: admin",
     "GET /api/admin/receipts/audit :: admin",
+    "POST /api/gauntlet/receipts :: grant:gauntlet.report",
+    "GET /api/gauntlet/latest :: public",
     "POST /api/payments/x402/jobs :: grant:payments.x402",
     "GET /api/payments/x402/jobs/:id :: grant:payments.x402",
     "POST /api/payments/x402/jobs/:id/sign :: grant:payments.x402",
