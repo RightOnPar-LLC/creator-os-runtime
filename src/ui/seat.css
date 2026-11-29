@@ -1,0 +1,26 @@
+/* MeshTool Piano Neon, estate-ui palette ef1ab3a1.
+   Runtime keeps cyan for live activity and gold for owner approval. */
+:root{--bg:#010102;--win:#06070b;--rail:#080a10;--panel:#10121c;--sunk:#06070b;--line:#24222a;--line2:#34313b;--line3:#60606c;
+--text:#f6f7fc;--text2:#d9ddeb;--muted:#a3a9c0;--dim:#969db5;--accent:#22d3ee;--accent-hi:#8af1f8;--accent-ink:#002520;
+--teal-bg:#08211e;--teal-line:#25616b;--teal-sunk:#07171b;--gold:#ffc247;--gold-bg:#231c0a;--blue:#a78bfa;--bad:#ff3d7f;--bad-bg:#2a0b18;
+--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace}
+body{background-image:radial-gradient(900px 520px at 15% -8%,rgb(255 194 71 / .09),transparent 60%),radial-gradient(760px 460px at 88% 6%,rgb(34 211 238 / .07),transparent 62%),linear-gradient(rgb(34 211 238 / .025) 1px,transparent 1px),linear-gradient(90deg,rgb(34 211 238 / .025) 1px,transparent 1px);background-size:175% 175%,175% 175%,48px 48px,48px 48px;animation:seat-drift 32s ease-in-out infinite alternate}
+@keyframes seat-drift{from{background-position:0% 0%,100% 0%,0 0,0 0}to{background-position:35% 20%,70% 30%,0 0,0 0}}
+.win{border-color:var(--line2);border-radius:22px;box-shadow:0 32px 100px #0009,0 0 0 1px rgb(255 194 71 / .08),0 0 50px rgb(34 211 238 / .035)}
+.bar{background:linear-gradient(110deg,#10121c,#080a10);border-bottom-color:var(--line2)}
+.brand .gem{background:var(--gold);box-shadow:0 0 20px rgb(255 194 71 / .3);border-radius:6px 2px 6px 2px}
+.brand b{color:var(--gold)}
+.ring{color:var(--dim)}
+.tick{border-color:rgb(255 194 71 / .6)}
+.guill{background-image:repeating-linear-gradient(90deg,rgb(34 211 238 / .22) 0 1px,transparent 1px 7px),repeating-linear-gradient(90deg,transparent 0 3px,rgb(255 194 71 / .2) 3px 4px,transparent 4px 7px)}
+.card{border-radius:16px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .025);transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:rgb(255 194 71 / .55);box-shadow:0 0 20px rgb(255 194 71 / .06),0 12px 36px rgb(34 211 238 / .04)}
+a:hover{text-shadow:0 0 12px rgb(34 211 238 / .3)}
+.btn{min-height:44px;border-radius:12px}
+.btn.sm{min-height:36px}
+.btn.go{box-shadow:0 0 16px rgb(34 211 238 / .1)}
+.btn.seal{color:#1a1205;box-shadow:0 0 16px rgb(255 194 71 / .12)}
+.btn.crown{background:var(--gold-bg);border-color:rgb(255 194 71 / .5)}
+.pages a[aria-current=page],.secnav a[aria-current=page]{color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
+.foot{background:var(--bg)}
+@media(prefers-reduced-motion:reduce){body{animation:none}.card{transition:none}}
