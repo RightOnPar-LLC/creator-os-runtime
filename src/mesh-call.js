@@ -4,6 +4,7 @@ import { HttpError, parseJson, sha256Hex, nowSec } from './util.js';
 import { remainingBudget, addUsage, normalizeUsage } from './policy.js';
 import { autonomyOf, decide } from './autonomy.js';
 import { validMeshScope } from './mesh-policy.js';
+import { issueReceipt } from './receipts.js';
 
 const MARKET = 'https://market.meshtool.ai';
 const callIdOK = id => typeof id === 'string' && /^call_[a-f0-9]{32,64}$/.test(id);
@@ -11,6 +12,35 @@ export const meshLinks = row => ({
   runtime: '/#/receipts?toolReceipt=' + encodeURIComponent(row.receipt_id),
   market: row.state === 'settled' && callIdOK(row.market_call_id) ? MARKET + '/receipts/' + row.market_call_id : null,
 });
+// The signed, hash-chained receipt for one finished call (src/receipts.js). It states only what
+// the runtime itself established: `ok` needs the market's reconciled settlement; `failed` means
+// nothing was forwarded, so nothing was charged; `held` and `unknown` are signed as exactly that,
+// never as a success or a refund. No input, output, key or market handle goes into it.
+export const MESH_STATUS = { settled: 'ok', not_run: 'failed', held: 'held', unknown: 'unknown' };
+export function meshReceiptResult(row) {
+  const status = MESH_STATUS[row.state] ?? 'unknown';
+  const price = row.state === 'settled' && Number.isSafeInteger(row.charged) ? { amount: String(row.charged), unit: 'MESH' }
+    : row.state === 'not_run' ? { amount: '0', unit: 'MESH' } : null;
+  return { status, execution: row.state, capability: row.capability, max_mesh: row.max_mesh, ...(price ? { price } : {}) };
+}
+async function signMeshReceipt(row) {
+  try {
+    const link = meshLinks(row).market;
+    const signed = await issueReceipt({
+      kind: 'mesh.call', subject: row.receipt_id, tenant: row.tenant, grant: row.grant_id,
+      result: meshReceiptResult(row), evidence: link ? [{ kind: 'market-receipt', ref: link }] : [],
+      isPublic: false,
+    });
+    await sql`UPDATE mesh_invocations SET signed_receipt_id = ${signed.receipt.id}
+      WHERE receipt_id = ${row.receipt_id} AND signed_receipt_id IS NULL`;
+    return { signed_receipt: signed };
+  } catch {
+    // The call already happened (and may have been paid): a signing problem never turns it into
+    // an error or a retry. The invocation record and the market receipt still stand.
+    return { signed_receipt: null, signed_receipt_error: 'receipt_signing_unavailable' };
+  }
+}
+
 export function meshPermission(row, body) {
   const scope = parseJson(row.scope)?.mesh;
   if (!validMeshScope(scope) || !scope.capabilities.includes(body.capability)) throw new HttpError(403, 'out_of_scope');
@@ -57,7 +87,7 @@ export async function callMesh(auth, body, receiptId) {
   if (prior) return { replayed: true, executed: false, execution: prior.state, retry_safe: false, receipt_id: prior.receipt_id, links: meshLinks(prior) };
 
   let forwarded = false;
-  let state = 'unknown', callId = null, charged = null, output;
+  let state = 'unknown', callId = null, charged = null, output, completed;
   try {
     // Account keys only for this first adapter. Call-only delegates cannot read private receipts.
     const account = await fetch(MARKET + '/api/account', {redirect:'error',signal:AbortSignal.timeout(10000),headers:{'x-agent-key':body.market_key}});
@@ -88,16 +118,18 @@ export async function callMesh(auth, body, receiptId) {
     const saved = await sql`UPDATE mesh_invocations SET state = ${state}, market_call_id = ${callId}, charged = ${charged}, finished_at = now()
       WHERE receipt_id = ${receiptId} AND state = 'started' RETURNING *`;
     if (saved.length !== 1) throw new Error('completion missing');
-    return { execution: state, retry_safe: false, receipt_id: receiptId, links: meshLinks(saved[0]), ...(state === 'settled' ? { result: output } : {}) };
+    completed = saved[0];
   } catch { throw new HttpError(503, 'receipt_completion_unavailable', {execution:'unknown',retry_safe:false,receipt_id:receiptId}); }
+  const signed = await signMeshReceipt(completed);
+  return { execution: state, retry_safe: false, receipt_id: receiptId, links: meshLinks(completed), ...signed, ...(state === 'settled' ? { result: output } : {}) };
 }
 
 export async function readMeshReceipt(id, auth = null) {
   const rows = auth ? await sql`WITH RECURSIVE sub AS (
     SELECT id FROM grants WHERE id = ${auth.row.id} UNION ALL SELECT g.id FROM grants g JOIN sub ON g.parent = sub.id)
-    SELECT receipt_id, capability, max_mesh, state, market_call_id, charged, started_at, finished_at
+    SELECT receipt_id, capability, max_mesh, state, market_call_id, charged, signed_receipt_id, started_at, finished_at
     FROM mesh_invocations WHERE receipt_id = ${id} AND tenant = ${auth.tenant.id} AND grant_id IN (SELECT id FROM sub)` :
-    await sql`SELECT receipt_id, capability, max_mesh, state, market_call_id, charged, started_at, finished_at FROM mesh_invocations WHERE receipt_id = ${id}`;
+    await sql`SELECT receipt_id, capability, max_mesh, state, market_call_id, charged, signed_receipt_id, started_at, finished_at FROM mesh_invocations WHERE receipt_id = ${id}`;
   if (!rows.length) throw new HttpError(404, 'receipt_not_found');
   return {...rows[0], links:meshLinks(rows[0])};
 }

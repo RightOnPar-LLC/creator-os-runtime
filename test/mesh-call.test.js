@@ -93,3 +93,44 @@ test('failure to create original Runtime receipt prevents forwarding',async()=>{
  await dbQuery("CREATE TRIGGER no_runtime_start BEFORE INSERT ON tool_receipts FOR EACH ROW EXECUTE FUNCTION fail_runtime_start()");
  try{const r=await call(t.child);expect(r.status).toBe(503);expect(r.json.executed).toBe(false);expect(forwards).toBe(before);}finally{await dbQuery('DROP TRIGGER no_runtime_start ON tool_receipts');await dbQuery('DROP FUNCTION fail_runtime_start()');}
 });
+// ---- Signed receipt for every finished call (DevDesk #232) ----
+const signedCount=async()=>Number((await dbQuery("SELECT count(*)::int AS n FROM signed_receipts WHERE kind='mesh.call'")).rows[0].n);
+test('a settled call issues one private signed receipt that verifies: status ok, price = charged, market link as evidence',async()=>{
+ const t=await mint();const before=await signedCount();const r=await call(t.child);expect(r.status).toBe(200);
+ const s=r.json.signed_receipt;expect(s).toBeTruthy();expect(s.alg).toBe('EdDSA');
+ expect(s.receipt.kind).toBe('mesh.call');expect(s.receipt.subject).toBe(r.json.receipt_id);
+ expect(s.receipt.result).toEqual({status:'ok',execution:'settled',capability:'safety-scrub',max_mesh:1,price:{amount:'1',unit:'MESH'}});
+ expect(s.receipt.evidence).toEqual([{kind:'market-receipt',ref:'https://market.meshtool.ai/receipts/'+cid}]);
+ const text=JSON.stringify(s);expect(text).not.toContain(key);expect(text).not.toContain('private test input');expect(text).not.toContain('redacted');
+ const v=await req('POST','/api/receipts/verify',{body:{receipt:s.receipt,sig:s.sig,kid:s.kid}});expect(v.json.valid).toBe(true);
+ const forged={...s.receipt,result:{...s.receipt.result,price:{amount:'0',unit:'MESH'}}};
+ expect((await req('POST','/api/receipts/verify',{body:{receipt:forged,sig:s.sig,kid:s.kid}})).json.valid).toBe(false);
+ expect((await req('GET','/api/receipts/'+s.receipt.id)).status).toBe(404);
+ expect((await req('GET','/api/mesh/receipts/'+r.json.receipt_id,{token:t.child})).json.signed_receipt_id).toBe(s.receipt.id);
+ expect(await signedCount()).toBe(before+1);
+});
+test('lost, unproven and held calls are signed as unknown/held with no price; never ok',async()=>{
+ for(const [m,status] of [['lost','unknown'],['bad-proof','unknown'],['held','held']]){mode=m;
+  const t=await mint();const r=await call(t.child);const res=r.json.signed_receipt.receipt.result;
+  expect(res.status).toBe(status);expect(res.price).toBeUndefined();expect(r.json.signed_receipt.receipt.evidence).toEqual([]);}
+ mode='ok';
+});
+test('a call that never ran is signed failed at price 0',async()=>{
+ mode='delegate';const t=await mint();const r=await call(t.child);mode='ok';
+ expect(r.json.execution).toBe('not_run');expect(r.json.signed_receipt.receipt.result.status).toBe('failed');
+ expect(r.json.signed_receipt.receipt.result.price).toEqual({amount:'0',unit:'MESH'});
+});
+test('a replayed request never issues a second receipt or forwards again',async()=>{
+ const t=await mint();const b=body();const a=await call(t.child,b);const n=await signedCount();const start=forwards;
+ const r=await call(t.child,b);expect(r.json.replayed).toBe(true);expect(r.json.signed_receipt).toBeUndefined();
+ expect(await signedCount()).toBe(n);expect(forwards).toBe(start);expect(a.json.signed_receipt.receipt.id).toBeTruthy();
+});
+test('a signing failure never fails or repeats the paid call',async()=>{
+ const t=await mint();const before=forwards;
+ await dbQuery("CREATE FUNCTION fail_sign() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'fixture signing failure'; END; $$ LANGUAGE plpgsql");
+ await dbQuery("CREATE TRIGGER no_sign BEFORE INSERT ON signed_receipts FOR EACH ROW EXECUTE FUNCTION fail_sign()");
+ let r;try{r=await call(t.child);}finally{await dbQuery('DROP TRIGGER no_sign ON signed_receipts');await dbQuery('DROP FUNCTION fail_sign()');}
+ expect(r.status).toBe(200);expect(r.json.execution).toBe('settled');expect(r.json.result).toEqual({text:'redacted'});
+ expect(r.json.signed_receipt).toBeNull();expect(r.json.signed_receipt_error).toBe('receipt_signing_unavailable');expect(forwards).toBe(before+1);
+ expect((await req('GET','/api/mesh/receipts/'+r.json.receipt_id,{token:t.child})).json.signed_receipt_id).toBeNull();
+});
