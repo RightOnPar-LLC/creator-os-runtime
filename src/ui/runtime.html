@@ -467,7 +467,12 @@ function overview() {
   const worldsOn = [...new Set(g.map((x) => x.tenant))];
   $("headAct").innerHTML = `<a class="btn go" href="/loop${S.world ? "?world=" + encodeURIComponent(S.world) : ""}">Watch the loop</a>`;
   $("view").innerHTML = `
-  <section id="agentBoard" class="agent-board" aria-label="Agent workflows"></section>
+  <section class="live-estate" aria-label="Live estate work">
+    <h2>Your estate at work</h2><p class="note">Tasks, shipping progress and pink taps from your connected desk. This panel uses your desk sign-in; the workspace filter below applies to Runtime records.</p>
+    <iframe title="Estate activity and approvals" src="https://devdesk.meshtool.ai/board?surface=runtime#p-journey" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" class="estate-live-frame"></iframe>
+    <p class="note">If sign-in is needed, <a href="https://devdesk.meshtool.ai/board?surface=runtime#p-journey" target="_blank" rel="noopener noreferrer">open the secure connection</a>, then reload Runtime. Your existing requests keep their original permissions.</p>
+  </section>
+  <details><summary>Runtime task reports and local approvals</summary><section id="agentBoard" class="agent-board" aria-label="Agent workflows"></section></details>
   <details class="agent-support"><summary>Permissions and guardrails</summary>
   <div class="three">
     <section class="card" aria-label="Seats">
