@@ -313,7 +313,7 @@ async function api(path, opts = {}) {
   if (S.K && !h.authorization) h.authorization = "Bearer " + S.K;
   const r = await fetch(path, { ...opts, headers: h, credentials: "same-origin" });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && !opts.headers?.authorization) { S.signed = false; if (S.K) { S.K = null; ss.set("cos_admin", null); } }
+  if (r.status === 401 && !opts.headers?.authorization) { S.signed = false; syncEstateFrame(); if (S.K) { S.K = null; ss.set("cos_admin", null); } }
   if (!r.ok) { const e = new Error(j.error || "http " + r.status); e.status = r.status; e.detail = j; throw e; }
   return j;
 }
@@ -1068,7 +1068,7 @@ async function loadPublic() {
   if (!S.health) { await new Promise((r) => setTimeout(r, 800)); S.health = await pub("/health"); }
 }
 async function loadPrivate() {
-  try { S.overview = await api("/api/admin/overview"); S.signed = true; } catch { S.signed = false; return; }
+  try { S.overview = await api("/api/admin/overview"); S.signed = true; } catch { S.signed = false; syncEstateFrame(); return; }
   const [t, g, a, e] = await Promise.all([
     api("/api/tenants").catch(() => ({})), api("/api/admin/grants?status=active&limit=1000").catch(() => ({})),
     api("/api/admin/approvals").catch(() => ({})), api("/api/admin/events").catch(() => ({}))]);
@@ -1105,8 +1105,9 @@ $("crown2").onclick = crown;
 $("who").onclick = async () => {
   if (!S.signed) { location.hash = "#/"; return signin(); }
   if (!confirm("Sign out of the runtime in this browser?")) return;
+  $("runtimeEstate").hidden = true; $("runtimeEstate").querySelector("iframe").removeAttribute("src");
   try { await api("/api/admin/session", { method: "DELETE" }); } catch {}
-  S.K = null; ss.set("cos_admin", null); S.signed = false; await refresh();
+  S.K = null; ss.set("cos_admin", null); S.signed = false; syncEstateFrame(); await refresh();
 };
 document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => {
   S.mode = b.dataset.mode;

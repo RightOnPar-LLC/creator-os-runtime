@@ -76,3 +76,14 @@ test("estate iframe survives overview updates and clears only on sign-out", () =
   fn();fn();S.view='receipts';fn();S.view='';fn();assert.equal(loads,1);assert.equal(panel.hidden,false);
   S.signed=false;fn();assert.equal(attrs.has('src'),false);assert.equal(panel.hidden,true);
 });
+
+test("polling 401 clears embedded desk without waiting for route", async () => {
+  const attrs=new Map([['src','https://devdesk.meshtool.ai/board']]);
+  const frame={dataset:{src:'unused'},hasAttribute:k=>attrs.has(k),removeAttribute:k=>attrs.delete(k)};
+  const panel={hidden:false,querySelector:()=>frame},S={signed:true,view:'',K:null};
+  const ctx=vm.createContext({S,$:()=>panel,ss:{set(){}},fetch:async()=>({status:401,ok:false,json:async()=>({error:'signed out'})})});
+  vm.runInContext(runtimeHTML.match(/function syncEstateFrame\(\) \{[\s\S]*?\n\}/)[0],ctx);
+  const api=vm.runInContext(runtimeHTML.match(/async function api\(path, opts = \{\}\) \{[\s\S]*?\n\}/)[0]+';api',ctx);
+  await assert.rejects(api('/api/admin/approvals'));
+  assert.equal(S.signed,false);assert.equal(panel.hidden,true);assert.equal(attrs.has('src'),false);
+});
