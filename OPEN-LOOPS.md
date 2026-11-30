@@ -206,3 +206,13 @@ Evidence: 12 projection checks, production bundle, Chromium1360/390 fixture pass
 Source suite passed; normal-risk review contrast finding fixed.
 Next: review the filed map increment; then scoped DevDesk projection and fresh
 location-event stream. Pending DevDesk release is separate, not owner UI direction.
+
+
+## 2026-11-30 Connected estate view — work208, Codex
+
+READY FOR REVIEW: codex/runtime-map-connection-20261130. Built focused DevDesk
+iframe with existing same-site desk session and sandbox; local Runtime records
+remain separate. Bundle and12 projection tests pass. NOT DEPLOYED.
+Next owner Codex/release: first ship Foundry runtime-live-map branch through its
+existing release gate, then merge this Runtime follow-up and verify signed-in
+end-to-end. Do not merge first and display the old unfocused board as a live map.

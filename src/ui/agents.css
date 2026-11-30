@@ -33,3 +33,5 @@ body[data-view=""] .lhead h1{font-size:32px}
 .agent-board>details>summary{cursor:pointer;padding:12px}.agent-board>details .agent-grid{margin-top:12px}
 @media(max-width:760px){.estate-map{grid-template-columns:1fr;padding:12px;gap:16px}.estate-tap{width:100%}}
 #view .inbox [data-ap] .m,#view .inbox [data-ap] .s{color:#22101c}
+
+.estate-live-frame{display:block;width:100%;height:78vh;min-height:600px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}

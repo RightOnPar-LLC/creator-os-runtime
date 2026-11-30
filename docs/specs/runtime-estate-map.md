@@ -30,3 +30,19 @@ nodes. Existing private-room/public-receipt separation remains binding.
 Validation: projection tests, production bundle and local Chromium desktop1360 /
 phone390 fixture. Fixture screenshots explicitly label sample data, never live proof.
 Release/live verification must be recorded separately in OPEN-LOOPS.md.
+
+
+## Connected view, 2026-11-30
+
+Implemented follow-up: embed the focused DevDesk board at
+/board?surface=runtime#p-journey. Its own sealed session owns its records/actions;
+no credential copy, postMessage data channel, new grant or approval handler.
+Desk scope remains explicitly separate from Runtime's workspace filter. Existing
+Runtime task reports and local approvals remain available below the live panel.
+
+Deployment dependency: DevDesk codex/runtime-live-map-20261130 must be released
+and its focused map verified before merging this Runtime connection. Backend
+exposes bounded task/ship/call records, task-room walkthroughs and exact approval
+controls. Eight-second polling reads records; the existing Ship loop continues already-authorized automatic stages and retains approval stops.
+Fresh working ship states animate; stale/missing reads stop motion. This does not
+yet instrument arbitrary external editor, terminal or tool activity.
