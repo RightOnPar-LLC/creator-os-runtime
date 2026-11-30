@@ -61,3 +61,18 @@ test("map never infers location from task prose", () => {
 test("blocked work is visible without calling it an owner approval", () => {
   assert.equal(rows({ jobs: [job("a", { reportedStatus: "blocked" })], time })[0].status, "Stuck");
 });
+
+const runtimeHTML = readFileSync(new URL("../src/ui/runtime.html", import.meta.url), "utf8");
+test("estate iframe survives overview updates and clears only on sign-out", () => {
+  const host = runtimeHTML.indexOf('id="runtimeEstate"');
+  assert.ok(host > 0 && host < runtimeHTML.indexOf('id="view"'));
+  const overview = runtimeHTML.slice(runtimeHTML.indexOf('function overview()'),runtimeHTML.indexOf('function used('));
+  assert.ok(!overview.includes('<iframe'));
+  const attrs = new Map();let loads = 0;
+  const frame = {dataset:{src:'https://devdesk.meshtool.ai/board?surface=runtime#p-journey'},hasAttribute:k=>attrs.has(k),removeAttribute:k=>attrs.delete(k),set src(v){loads++;attrs.set('src',v)}};
+  const panel = {hidden:true,querySelector:()=>frame};
+  const S = {signed:true,view:''};
+  const fn=vm.runInNewContext(runtimeHTML.match(/function syncEstateFrame\(\) \{[\s\S]*?\n\}/)[0]+';syncEstateFrame',{$:()=>panel,S});
+  fn();fn();S.view='receipts';fn();S.view='';fn();assert.equal(loads,1);assert.equal(panel.hidden,false);
+  S.signed=false;fn();assert.equal(attrs.has('src'),false);assert.equal(panel.hidden,true);
+});

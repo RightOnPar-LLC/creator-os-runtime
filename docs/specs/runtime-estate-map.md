@@ -43,6 +43,6 @@ Runtime task reports and local approvals remain available below the live panel.
 Deployment dependency: DevDesk codex/runtime-live-map-20261130 must be released
 and its focused map verified before merging this Runtime connection. Backend
 exposes bounded task/ship/call records, task-room walkthroughs and exact approval
-controls. Eight-second polling observes records; it does not advance Ship.
+controls. Eight-second polling reads records; the existing Ship loop continues already-authorized automatic stages and retains approval stops.
 Fresh working ship states animate; stale/missing reads stop motion. This does not
 yet instrument arbitrary external editor, terminal or tool activity.
