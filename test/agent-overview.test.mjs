@@ -50,3 +50,14 @@ test("search includes task and next step and does not mutate source task order",
   assert.equal(rows({jobs,query:"no-match",time}).length,0);
   assert.equal(jobs[0].lane,"done");
 });
+
+const mapSource = readFileSync(new URL("../src/ui/estate-map.js", import.meta.url), "utf8");
+const location = vm.runInNewContext(mapSource + ";estateLocation");
+test("map never infers location from task prose", () => {
+  assert.equal(location({ title: "Deploy Runtime from DevDesk" }), "Location not reported");
+  assert.equal(location({ location: "park" }), "Park");
+  assert.equal(location({ location: "https://evil.example" }), "Location not reported");
+});
+test("blocked work is visible without calling it an owner approval", () => {
+  assert.equal(rows({ jobs: [job("a", { reportedStatus: "blocked" })], time })[0].status, "Stuck");
+});
