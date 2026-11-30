@@ -29,7 +29,11 @@ Review: normal-risk read-only UI change. Checked escaping, exact identity/worksp
 matching, no-task and failed-load states, stale-vs-completed semantics, keyboard focus,
 and script strict mode. No auth, permissions, budgets or dispatch behavior changed.
 
-Next: review the open local preview with DW, incorporate layout feedback, then release
-the agreed version through the existing master staging→production deployment path.
+DW's subsequent direction: show visual task walkthroughs and connect external-member
+builds to reviewed Academy lessons. Cards are a foundation, not the complete UX.
+See [member and Academy flow](member-academy-flow-20261130.md) for the design contract,
+existing school prior art, unbuilt integration and exact next implementation step.
+Next: trace task/event/receipt identifiers and implement one evidence-backed task
+walkthrough before release through the existing staging→production deployment path.
 Not deployed. Source branch: codex/agent-overview-20261130.
 Shared-memory handoff is unavailable (401); preserve this git checkpoint and HQ claim.
