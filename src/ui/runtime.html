@@ -618,7 +618,7 @@ function cell(col, v, r) {
   if (col === "sub") { const [n, d] = who(v); return '<div class="two"><b>' + esc(n) + '</b><span title="' + esc(r.id) + '">' + esc(d ? d + " · " : "") + esc(shortId(r.id)) + '</span></div>'; }
   if (col === "usd_cents") { const c = +v || 0; return '<span class="num ' + (/release|refund|credit/.test(String(r.kind)) ? "up" : "") + '">' + (c ? money(c) : '<span class="dimc">—</span>') + '</span>'; }
   if (col === "calls" && r && "deploys" in r) { const p = []; if (+v) p.push(v + " call" + (+v === 1 ? "" : "s")); if (+r.deploys) p.push(r.deploys + " deploy" + (+r.deploys === 1 ? "" : "s")); return p.length ? '<span class="num">' + esc(p.join(" · ")) + '</span>' : '<span class="dimc">—</span>'; }
-  if (col === "note" && r && "grant_id" in r) { return '<div class="two"><b>' + (v ? esc(trunc(v, 70)) : '<span class="dimc">—</span>') + '</b>' + (r.grant_id ? '<span title="' + esc(r.grant_id) + '">grant ' + esc(shortId(r.grant_id)) + '</span>' : "") + '</div>'; }
+  if (col === "note" && r && "grant_id" in r) { return '<div class="two"><b' + (v ? ' title="' + esc(v) + '">' + esc(trunc(v, 70)) : '><span class="dimc">—</span>') + '</b>' + (r.grant_id ? '<span title="' + esc(r.grant_id) + '">grant ' + esc(shortId(r.grant_id)) + '</span>' : "") + '</div>'; }
   if (v === null || v === undefined || v === "") return '<span class="dimc">—</span>';
   if (col === "tenant") return '<span class="wld" title="' + esc(v) + '">' + esc(tname(v)) + '</span>';
   if (col === "actor") { const [n, d] = who(v); return d ? '<div class="two"><b>' + esc(n) + '</b><span>' + esc(d) + '</span></div>' : esc(n); }
