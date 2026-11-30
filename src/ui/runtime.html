@@ -336,7 +336,7 @@ const evTone = (t) => { t = String(t); return /fail|crash|denied|revok|paused/.t
 
 // ---- views -----------------------------------------------------------------------------------
 const VIEWS = {
-  "": { title: "Your agents and their next move", nav: "Agents", lex: "The Loupe" },
+  "": { title: "Your estate at work", nav: "Agents", lex: "The Loupe" },
   wallet: { title: "Your wallet", nav: "Wallet", lex: "MeshMarket credits" },
   grants: { title: "Who has access?", nav: "Access", lex: "Permissions" },
   worlds: { title: "Workspaces", nav: "Workspaces", lex: "Workspaces", one: "See the workspaces on this Runtime and their current status.", api: "/api/tenants", key: "tenants", cols: ["name", "tier", "status", "deploys_period", "created_at", "id"] },
@@ -381,7 +381,7 @@ async function route() {
   if (!card.hidden && !frame.hasAttribute("src")) frame.src = frame.dataset.src;
   if (k === "wallet") {
     $("view").innerHTML = `<section class="card"><h2>Continue from here</h2><div class="wallet-links">
-      <a href="https://devdesk.meshtool.ai/board">Build in DevDesk</a>
+      <a href="https://devdesk.meshtool.ai/board">Agent work system</a>
       <a href="https://market.meshtool.ai/exchange">Explore MeshMarket</a>
       <a href="https://deck.meshtool.ai/">Open Mesh Deck</a>
     </div></section>`;
@@ -493,7 +493,7 @@ function overview() {
   </details>
   <section class="inbox" aria-label="Your inbox">
     <div class="list">
-      <div class="lh"><h2>Inbox</h2><span class="kick">The Seal · only what needs you</span><span class="count ${pend.length ? "" : "zero"}">${pend.length}</span></div>
+      <div class="lh"><h2>Your pink taps</h2><span class="kick">The Seal · only what needs you</span><span class="count ${pend.length ? "" : "zero"}">${pend.length}</span></div>
       ${pend.slice(0, 8).map((a) => `<button class="item" type="button" data-ap="${esc(a.id)}" aria-current="${a.id === S.sel}"><span class="m">SIGN-OFF · ${esc(tname(a.tenant).toUpperCase())}<span>${ago(a.created_at)}</span></span><b>${esc(actionLabel(a))}</b><span class="s">${esc(asker(a))}</span></button>`).join("") || '<div class="empty">Nothing needs you. Every arrow left a hallmark.</div>'}
     </div>
     <article class="pane" id="pane" aria-label="Reading pane"></article>
@@ -995,7 +995,7 @@ function resumeJobs(memories) {
     const lane = status === "done" || status === "closed" ? "done" : status === "needs_you" || j.agent === "you" ? "wait" : "open";
     const next = String(j.nextStep || "").trim();
     return { tenant: String(tenant || ""), id: String(j.id || ""), title: String(j.title || j.id || "Untitled"), why: String(j.why || ""), agent: String(j.agent || "unassigned"),
-      lane, sev: String(j.sev || ""), next, task: String(j.task || ""), open: String(j.nextUrl || j.open || ""), openLabel: String(j.openLabel || "Open"),
+      reportedStatus: status, location: typeof j.location === "string" ? j.location : "", lane, sev: String(j.sev || ""), next, task: String(j.task || ""), open: String(j.nextUrl || j.open || ""), openLabel: String(j.openLabel || "Open"),
       at: j.updatedAt || version };
   }).sort((a, b) => ({ wait: 0, open: 1, done: 2 })[a.lane] - ({ wait: 0, open: 1, done: 2 })[b.lane] || new Date(b.at) - new Date(a.at));
 }

@@ -26,7 +26,7 @@ function agentRows({ jobs = [], grants = [], events = [], world = "", query = ""
     r.job = r.jobs[0] || null;
     r.updated = r.job ? stamp(r.job.at) : 0;
     r.stale = !!r.job && r.job.lane !== "done" && (!r.updated || time - r.updated > 86400000);
-    r.status = !r.job ? "No task reported" : r.stale ? "Needs fresh update" : r.job.lane === "wait" ? "Waiting on you" : r.job.lane === "done" ? "Reported complete" : "Open task";
+    r.status = !r.job ? "No task reported" : r.stale ? "Needs fresh update" : r.job.reportedStatus === "blocked" ? "Stuck" : r.job.lane === "wait" ? "Waiting on you" : r.job.lane === "done" ? "Reported complete" : "Open task";
     return r;
   }).filter(r => !query || JSON.stringify([r.agent, r.tenant, r.jobs, r.status]).toLowerCase().includes(query.toLowerCase()))
     .sort((a, b) => a.agent.localeCompare(b.agent) || a.tenant.localeCompare(b.tenant));
@@ -41,9 +41,10 @@ function renderAgentBoard() {
   const waiting = rows.filter(r => r.job && r.job.lane === "wait").length;
   const stale = rows.filter(r => r.stale).length;
   const note = R.error ? '<div class="agent-notice" role="status">Task updates could not be refreshed. Any cards below use the last loaded handoffs; their current state is unconfirmed.</div>' : R.jobs === null ? '<p class="note" role="status">Loading task handoffs…</p>' : "";
-  board.innerHTML = `<div class="agent-intro"><div><h2>Agent workflows</h2><p class="note">${rows.length} agent cards · ${waiting} reported waiting · ${stale} need a fresh update</p></div><a class="btn" href="#/resume">All handoffs</a></div>
-    <div class="agent-flow" role="img" aria-label="Agent workflow: task, reported status, next step, handoff"><b>Task</b><i>→</i><b>Reported status</b><i>→</i><b>Next step</b><i>→</i><b>Handoff</b></div>
-    ${note}<div class="agent-grid">${rows.map((r, i) => {
+  board.innerHTML = `<div class="agent-intro"><div><h2>Your estate at work</h2><p class="note">${rows.length} agent cards · ${waiting} reported waiting · ${stale} need a fresh update</p></div><a class="btn" href="#/resume">All handoffs</a></div>
+    <p class="note">Colours identify agents. Lines show recorded locations, not confirmed running workflows. Select a node for its handoff.</p>
+    <button class="btn estate-tap" type="button" id="estateTaps">Your pink taps · ${S.approvals.filter(a => (!S.world || a.tenant === S.world) && (a.status || "pending") === "pending").length} pending approvals</button>
+    ${note}${estateMap(rows)}<details><summary>Task details and next steps</summary><div class="agent-grid">${rows.map((r, i) => {
       const j = r.job;
       const missing = !j || !j.next;
       const age = r.updated ? `${ago(r.updated)} ago` : "No update time";
@@ -54,8 +55,13 @@ function renderAgentBoard() {
         <dt>Last report</dt><dd>${esc(lane)} · ${esc(age)}${r.stale ? " · older than 24 hours or undated" : ""}</dd>
         <div class="next ${missing ? "missing" : ""}"><dt>Next step</dt><dd>${esc(j && j.next ? j.next : j && j.lane === "done" ? "No follow-up recorded." : "Not recorded — request a fresh handoff before resuming.")}</dd></div></dl>
         <footer><span class="note">${r.grants} live access grant${r.grants === 1 ? "" : "s"} · ${r.jobs.length} recorded task${r.jobs.length === 1 ? "" : "s"}. Access does not confirm activity.</span>${j ? `<a class="btn sm" href="${esc(href)}">View handoffs</a>${j.lane !== "done" ? `<button type="button" class="btn sm go" data-agent-brief="${i}">Copy handoff</button>` : ""}` : '<a class="btn sm" href="#/grants">View access</a>'}</footer></article>`;
-    }).join("") || (R.jobs !== null && !R.error ? '<div class="empty">No agents match this workspace and search.</div>' : "")}</div>
+    }).join("") || (R.jobs !== null && !R.error ? '<div class="empty">No agents match this workspace and search.</div>' : "")}</div></details>
     <p class="note">Task reports come from Runtime handoffs. A grant is permission, not a heartbeat. Copy handoff prepares a brief for the agent; it does not start a job.</p>`;
+  document.getElementById("estateTaps").onclick = () => {
+    const inbox = document.querySelector(".inbox");
+    inbox?.scrollIntoView({ behavior: "auto", block: "start" });
+    inbox?.querySelector("button")?.focus();
+  };
   board.querySelectorAll("[data-agent-brief]").forEach(button => {
     button.onclick = async () => {
       const r = rows[Number(button.dataset.agentBrief)];

@@ -192,3 +192,17 @@ home and the embedded wallet card returned 200. See docs/runtime-facelift-202611
 Supersedes the October Runtime admin-access blocker and obsolete _cockpit upload plan.
 Next: none for this release. The unrelated shared-memory authentication failure remains
 an operational follow-up; receipt is in git and deployment correction is HQ thought 511.
+
+
+## 2026-11-30 Runtime owner estate map — Codex / claim743
+
+State: READY FOR REVIEW. Destination: runtime.meshtool.ai, branch
+codex/runtime-estate-map-20261130. Owner: Codex; continuation work208.
+DW clarified Runtime owns taps/tasks/map; DevDesk is agent infrastructure.
+Built first saved-report node map, stable colours, explicit locations/unknowns,
+blocked reason and pink Runtime approvals. See docs/specs/runtime-estate-map.md.
+No live location feed or DevDesk-call projection built; no live deployment claim.
+Evidence: 12 projection checks, production bundle, Chromium1360/390 fixture passed.
+Source suite passed; normal-risk review contrast finding fixed.
+Next: review the filed map increment; then scoped DevDesk projection and fresh
+location-event stream. Pending DevDesk release is separate, not owner UI direction.
