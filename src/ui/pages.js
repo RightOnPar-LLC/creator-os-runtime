@@ -7,6 +7,8 @@
 // already make public; signed in, /api/admin/* rides on the operator session cookie.
 import look from "./look.css" with { type: "text" };
 import seat from "./seat.css" with { type: "text" };
+import agents from "./agents.js" with { type: "text" };
+import agentLook from "./agents.css" with { type: "text" };
 import kit from "./kit.js" with { type: "text" };
 import runtime from "./runtime.html" with { type: "text" };
 import loop from "./loop.html" with { type: "text" };
@@ -15,6 +17,7 @@ import invite from "./invite.html" with { type: "text" };
 import verify from "./verify.html" with { type: "text" };
 
 const fill = (html) => html.replace("/*LOOK*/", () => look).replace("/*KIT*/", () => kit)
+  .replace("/*AGENTS*/", () => agents).replace("/*AGENT_LOOK*/", () => agentLook)
   .replace("</head>", () => `<style id="meshtool-seat-theme" data-palette-fingerprint="ef1ab3a1">${seat}</style></head>`)
   .replace("family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700", "family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500");
 export const PAGES = { runtime: fill(runtime), loop: fill(loop), card: fill(card), invite: fill(invite), verify: fill(verify) };
