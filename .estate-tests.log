@@ -1,0 +1,817 @@
+✔ permission never becomes a running-task claim (3.2846ms)
+✔ completed historical tasks do not demand a fresh update (0.5735ms)
+✔ numeric database timestamp strings retain their age (0.4885ms)
+✔ same agent and job id in different workspaces stay separate (15.8292ms)
+✔ recent activity does not make an old task report current (0.6364ms)
+✔ undated tasks are unconfirmed and no next step is invented (0.3636ms)
+✔ open work stays above a more recent completed task (0.4797ms)
+✔ expired/revoked grants, root credentials and owner tasks do not inflate agent roster (0.3425ms)
+✔ exact identity matching never conflates claude with claude-operator (0.6754ms)
+✔ search includes task and next step and does not mutate source task order (0.6872ms)
+✔ map never infers location from task prose (0.4637ms)
+✔ blocked work is visible without calling it an owner approval (0.3356ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 255.8211
+bun test v1.4.2 (744846f84)
+
+autonomy.test.js:
+(pass) levels > three levels, and a grant without one is `act` — every existing grant is unchanged [0.44ms]
+(pass) levels > names and numbers both parse; anything else is null [0.46ms]
+(pass) attenuation — a child can never out-rank its parent > CONTROL: a child asking for more than its parent is REFUSED, not clamped [0.12ms]
+(pass) attenuation — a child can never out-rank its parent > a legacy parent (no level) is `act`: a child may not ask above that [0.03ms]
+(pass) attenuation — a child can never out-rank its parent > omitted inherits the parent's level; equal or lower is fine [2.40ms]
+(pass) attenuation — a child can never out-rank its parent > an unparseable level is refused, never silently ignored [0.17ms]
+(pass) the gate > observe refuses, ask asks, act acts — for every value action [0.30ms]
+(pass) the gate > a human approval lets the exact action through at any level [0.07ms]
+(pass) the gate > actions the dial does not govern pass untouched [0.02ms]
+(pass) the gate > a hard floor asks even at the highest level [0.02ms]
+(pass) the gate > a malformed level falls back to the default rather than throwing [0.02ms]
+(pass) turning the dial > down is allowed, level is kept [0.08ms]
+(pass) turning the dial > CONTROL: up is never an edit — it takes a new grant [0.09ms]
+(pass) turning the dial > garbage is rejected [0.03ms]
+
+bridgewire.test.js:
+(pass) push: runtime record -> bridge Change > matches the Rust Change/Payload field names and types exactly [0.75ms]
+(pass) push: runtime record -> bridge Change > the request body the outbox sends carries `changes`, never `records` [0.15ms]
+(pass) push: runtime record -> bridge Change > scope stays on the MeshTool side of the fence, keyed by tenant and partition [0.07ms]
+(pass) push: runtime record -> bridge Change > the brain key is globally unique: same key in two tenants or partitions differs [0.06ms]
+(pass) push: runtime record -> bridge Change > updated_at is the runtime's version (its last-write time) [0.04ms]
+(pass) push: runtime record -> bridge Change > a forget becomes a tombstone with no payload [0.13ms]
+(pass) push: runtime record -> bridge Change > a malformed record is refused, not sent [0.06ms]
+(pass) pull: bridge Change -> runtime record > round trip preserves tenant, partition, key, content and tags — even with / and : in them [0.43ms]
+(pass) pull: bridge Change -> runtime record > an echo of our own write comes back with the same version, so applySyncRecords skips it [0.12ms]
+(pass) pull: bridge Change -> runtime record > reads a page exactly as the Rust sync_changes serialises it [0.30ms]
+(pass) pull: bridge Change -> runtime record > never imports anything outside the runtime's scope prefix [0.09ms]
+(pass) pull: bridge Change -> runtime record > ignores brain-native rows (UUID sync keys) even inside the prefix [0.04ms]
+(pass) pull: bridge Change -> runtime record > refuses a key that names a different tenant than its scope [0.03ms]
+(pass) pull: bridge Change -> runtime record > bad payloads are dropped, not thrown [0.22ms]
+
+bus.test.js:
+(pass) off by default > unarmed unless BOTH env vars are set and the URL is https [2.36ms]
+(pass) off by default > deliverBus refuses to send while unarmed — no fetch at all [0.87ms]
+(pass) shared test vectors (same file as the gateway's) > busSign reproduces every valid vector byte for byte [0.46ms]
+(pass) shared test vectors (same file as the gateway's) > the restated gateway rule agrees with every vector [0.41ms]
+(pass) shared test vectors (same file as the gateway's) > NEGATIVE CONTROL: a signer that leaves the timestamp out of the MAC does not match the vector [0.14ms]
+(pass) envelope > id is the events row id; at comes from the row; tenant/actor clipped [0.21ms]
+(pass) envelope > types the gateway would refuse are never queued [0.18ms]
+(pass) envelope > an event over 16 KiB goes without its data instead of 413-ing forever [0.21ms]
+(pass) delivery > POSTs the exact body, signed so the gateway's rule accepts it [0.74ms]
+(pass) delivery > 5xx, 408 and 429 are retryable; other 4xx are terminal [1.10ms]
+
+hostpolicy.test.js:
+(pass) owner decisions (defaults) > hosts start at `ask`, 10 live sub-agents, 2 levels deep, pro tier and up [0.09ms]
+(pass) limits > omitted -> defaults; out of range -> clamped; non-integer -> refused [0.21ms]
+(pass) names > host names are short slugs [0.17ms]
+(pass) names > every hire is named agent:<host-id>/<role>, whatever it asked for [0.22ms]
+(pass) ceilings > within the ceilings: no fault [0.09ms]
+(pass) ceilings > CONTROL: one hire too many is refused [0.02ms]
+(pass) ceilings > CONTROL: one level too deep is refused [0.02ms]
+(pass) ceilings > no host above: no ceilings [0.01ms]
+
+runtime.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) 1. /health > shape, version, armed flags, db [15.08ms]
+(pass) 1. /health > secret fingerprints are admin-only (GET /api/admin/fingerprints) [19.99ms]
+(pass) 1. /health > source hash is the sha256 of the file that was loaded as the entry [4.05ms]
+(pass) 1. /health > exports [0.33ms]
+(pass) 2. route table > ordered method+path list matches test/routes.snapshot.json [24.34ms]
+(pass) 2. route table > 404 shape [2.02ms]
+(pass) 2. route table > /.well-known/creator-os.json [1.36ms]
+(pass) 2. route table > /selftest passes [9.14ms]
+(pass) 2. route table > GET /mcp describes the transport [1.31ms]
+(pass) 3. OAuth 2.1 + PKCE client flow > authorization-server + protected-resource metadata [1.59ms]
+(pass) 3. OAuth 2.1 + PKCE client flow > register: allow-listed https redirect accepted, others refused [39.74ms]
+(pass) 3. OAuth 2.1 + PKCE client flow > authorize renders the consent page; bad requests refused [8.25ms]
+(pass) 3. OAuth 2.1 + PKCE client flow > approve refused without / with wrong admin key [4.31ms]
+(pass) 3. OAuth 2.1 + PKCE client flow > code + PKCE S256 -> access token; wrong verifier refused; code single-use [80.51ms]
+(pass) 3. OAuth 2.1 + PKCE client flow > grant verify with the access token -> product:devdesk caps [25.60ms]
+(pass) 3. OAuth 2.1 + PKCE client flow > refresh_token rotates; old refresh token refused [60.34ms]
+(pass) 3. OAuth 2.1 + PKCE client flow > refresh never escalates: a client approved on devdesk keeps devdesk caps even if its FIRST redirect is claude.ai [84.23ms]
+(pass) 4. MCP > missing / bad grant -> 401 with resource metadata pointer [19.43ms]
+(pass) 4. MCP > initialize + tools/list + ping + unknown method [22.41ms]
+(pass) 4. MCP > initialize never claims a protocol version it does not speak [32.76ms]
+(pass) 4. MCP > GET /mcp asking for an SSE stream gets 405 (no stream offered); a plain GET still describes [1.91ms]
+(pass) 4. MCP > memory write then search round-trip with a grant [52.28ms]
+(pass) 4. MCP > a call lacking the cap is refused; unknown tool refused [64.73ms]
+(pass) 4. MCP > runtime_health + grant_verify tools [19.98ms]
+(pass) 5. admin fail-closed + kill switch > admin routes refuse missing / wrong key [16.81ms]
+(pass) 5. admin fail-closed + kill switch > with RUNTIME_ADMIN_KEY unset, admin routes 503 unarmed [20.07ms]
+(pass) 5. admin fail-closed + kill switch > kill pauses grant routes (503 runtime_paused), admin still works; resume restores [47.09ms]
+(pass) 5. admin fail-closed + kill switch > suspended tenant -> 403; revoked grant -> 401 [43.99ms]
+(pass) 5b. operator session slides on use > a cookie with days left is renewed to 30 days from now, same flags [11.72ms]
+(pass) 5b. operator session slides on use > renewed at most once a day: a cookie minted moments ago is not re-signed [5.70ms]
+(pass) 5b. operator session slides on use > NEGATIVE CONTROL: an expired cookie is refused and not revived [2.11ms]
+(pass) 5b. operator session slides on use > NEGATIVE CONTROL: a cookie signed with another key is refused and not renewed [2.76ms]
+(pass) 5b. operator session slides on use > the admin key itself gets no cookie (only a session slides) [4.43ms]
+(pass) 5b. operator session slides on use > sign-out is not undone by a renewal on the same response [5.30ms]
+(pass) 5c. one sign-in: a pass from id.meshtool.ai > off until ID_PUBLIC_KEY is set: start is 404, a pass is refused [3.76ms]
+(pass) 5c. one sign-in: a pass from id.meshtool.ai > start sends the owner to id for this runtime, coming back to the page asked for [4.91ms]
+(pass) 5c. one sign-in: a pass from id.meshtool.ai > a good pass becomes the operator session, and it works [19.93ms]
+(pass) 5c. one sign-in: a pass from id.meshtool.ai > the session ends no later than 180 days after id's face check [5.26ms]
+(pass) 5c. one sign-in: a pass from id.meshtool.ai > NEGATIVE CONTROLS: replay, wrong origin, wrong site, expired, other key, edited, old face, off-site return [20.88ms]
+(pass) 5d. sign out everywhere > NEGATIVE CONTROLS: off without ID_PUBLIC_KEY; another key's notice, a pass, an expired notice change nothing [7.55ms]
+(pass) 5d. sign out everywhere > a good notice: kept, this browser signed out, on to id's signed-out page (never elsewhere) [15.29ms]
+(pass) 5d. sign out everywhere > after: new sessions and the admin key work; stale passes go back to id for a newer Face ID [27.69ms]
+(pass) 5d. sign out everywhere > NEGATIVE CONTROL: replaying an OLDER notice never moves the time back [5.42ms]
+(pass) 6. webhooks > github: good signature accepted, bad refused, replay not double-processed [39.28ms]
+(pass) 6. webhooks > github: PR, review, CI events become compact receipts, filed under GITHUB_EVENTS_TENANT [79.69ms]
+(pass) 6. webhooks > brain + mesh HMAC; railway token; stripe unarmed [24.40ms]
+(pass) 6. webhooks > the railway webhook token in ?token= never reaches a log line, even when the request errors [4.86ms]
+(pass) 7. rate limit > exceeding RATE_LIMIT_PER_MIN (40) for one grant -> 429 [242.66ms]
+(pass) 7. rate limit > a single MCP tools/call spends exactly one rate-limit unit, matching REST [362.85ms]
+(pass) 7. rate limit > rate-limit counters are Postgres-backed, not process-local state [21.20ms]
+(pass) 7a. the harness's one-window rule (inOneWindow), tried on a 200 ms window > a run that straddled a turn is thrown away, whether it passed or failed, and done again [505.12ms]
+(pass) 7a. the harness's one-window rule (inOneWindow), tried on a 200 ms window > a failure inside one window is the failure: no second run [199.34ms]
+(pass) 7a. the harness's one-window rule (inOneWindow), tried on a 200 ms window > a pass inside one window is the pass: no second run [209.06ms]
+(pass) 7a. the harness's one-window rule (inOneWindow), tried on a 200 ms window > three straddled runs in a row is a loud failure, never a pass [592.45ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > a scope prefix does not reach a same-prefixed but different partition [63.95ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > listing memory keeps the same boundary: a key for one section never lists a longer-named one [161.90ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > a key with an empty memory scope lists nothing and reads nothing [50.37ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > a key handed out by an agent lives 24 hours at most; the owner's own key keeps the tier's limit [52.32ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > the 24-hour rule reaches every level and a host's hires, but not a payment hold [103.03ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > a payment hold asked to outlast the payer's own key is refused, never quietly shortened [74.84ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > a hold deadline that is not a time, or has already passed, is refused, never swapped for the default hour [158.45ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > a hold whose deadline passes while it waits for the owner is refused at approval, not opened for a fresh hour [74.10ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > a hold lifetime that is not a number is refused before anything is filed for the owner [137.08ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > a hold is refused, not waved through, when the payer key's end cannot be read [3.67ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > where a hold's end is written, it is the time asked or a refusal, never sooner and never later [3.03ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > a payment hold asked to outlast the tier's longest lifetime is refused, never quietly shortened [56.47ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > after a move to a smaller tier, a hold past the new limit is refused before an approval is filed [75.48ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > a tier that moves while a hold is being opened never cuts the hold short [514.14ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > no hold opens under a tier the runtime does not know, and the owner is not asked [53.71ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > a lifetime that is not a number is a clean 400, not a server error [42.54ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > % and backslash in a memory scope are plain characters too [80.70ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > the planner's evidence comes only from memory the caller's own key may read [112.24ms]
+(pass) 7b. memory partition scope is a real prefix, not a bare string match > a guest cannot read another guest's memory through the planner [69.49ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > the owner opens a tour: the stay is days long, the key is 24 hours at most, and it opens only that agent's memory [101.07ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a tour that must end sooner than asked says so: the owner's own key ends first [52.11ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > the holding grant is a record, never a credential: even a token minted for it by the admin is refused [92.45ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > an old token for the holding grant cannot end an extended tour early: the row's end decides, not the token's [111.65ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > only the owner opens a tour, and a bad request holds nothing [244.81ms]
+ERR POST http://127.0.0.1:41851/api/tours PostgresError: test: the tour cannot be recorded
+    at wrapPostgresError (internal:sql/postgres:176:27)
+    at onRejectPostgresQuery (internal:sql/postgres:204:33)
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > opening: if the tour cannot be recorded nothing stays held, and two opens at the same moment cannot both win [155.84ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > renewing: the old key stops, the new one works, and time never refills money [725.05ms]
+ERR POST http://127.0.0.1:41851/api/tours/renew PostgresError: test: this key cannot be cancelled right now
+    at wrapPostgresError (internal:sql/postgres:176:27)
+    at onRejectPostgresQuery (internal:sql/postgres:204:33)
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a renewal that fails at its first step changes nothing: the key still works and can renew [146.11ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > the alarm: a key that a renewal replaced, used again later, freezes the tour until the owner steps in [437.17ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a freeze that lands in the middle of a renewal: the renewal is refused and no key is left working [273.47ms]
+ERR tour reuse alarm (it will be tried again at the key's next use) test: this key cannot be cancelled right now
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a tour never reads frozen while a key under it still works [279.79ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a key the tour lost sight of is cancelled at the next reissue, and the new key gets everything the tour has left [237.03ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a cancel reason beginning "tour:" is the runtime's to write: the revoke routes refuse it, and one written by hand is not the alarm [208.54ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a key that ran out can be reissued by the owner only, and a tour left alone for two days is finished [286.54ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a tour whose end date has passed, or whose holding grant was cancelled from outside, is finished and frees the name [520.54ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > what a tour has left is its budget less everything used under it, whoever used it and whatever state the keys are in [166.67ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > extending (a furlough) adds days, never money, and stops at each limit [249.36ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > ending a tour stops the agent at once and gives back what it had not spent [172.76ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > the owner sees every tour; a tour's key sees its own and no other [191.47ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > turns: something that saw the tour one turn ago never touches the key of the turn after [194.10ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > reissue: a turn taken by somebody else in the middle means nothing is issued, or what was issued is taken back [259.57ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > an old key tried at the very moment the owner reissues does not freeze the tour again [172.06ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > reissue at the same moment as the sweep, as an old key being tried, as another reissue, or as a renewal: a key that is answered works [5369.65ms]
+ERR POST http://127.0.0.1:41851/api/tours/tr_aTIqN4dO-xAg/end Error: tour: keys under it could not all be cancelled
+    at cancelUnder (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\tours.js:139:54)
+    at async endTourRow (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\tours.js:527:28)
+    at async endTour (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\tours.js:540:25)
+    at async <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\routes\tours.js:13:87)
+    at async dispatch (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\node_modules\hono\dist\compose.js:22:23)
+    at async <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\http.js:152:13)
+    at async dispatch (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\node_modules\hono\dist\compose.js:22:23)
+    at async recordInvocation (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\tool-receipts.js:94:11)
+    at processTicksAndRejections (native:7:39)
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a helper's key that a cancel missed is found at the next look, at any depth: on renewal, on a freeze, on the end [566.92ms]
+ERR POST http://127.0.0.1:41851/api/tours/renew PostgresError: test: no key can be written
+    at wrapPostgresError (internal:sql/postgres:176:27)
+    at onRejectPostgresQuery (internal:sql/postgres:204:33)
+ERR POST http://127.0.0.1:41851/api/tours/renew PostgresError: test: the renewal cannot be recorded
+    at wrapPostgresError (internal:sql/postgres:176:27)
+    at onRejectPostgresQuery (internal:sql/postgres:204:33)
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a renewal that cannot issue the next key, or cannot record it, leaves no key working and says so; the old key is then just a dead key [627.75ms]
+ERR POST http://127.0.0.1:41851/api/tours PostgresError: test: no first key
+    at wrapPostgresError (internal:sql/postgres:176:27)
+    at onRejectPostgresQuery (internal:sql/postgres:204:33)
+ERR POST http://127.0.0.1:41851/api/tours/tr_7wOWrkuNDwon/extend PostgresError: test: the extension cannot be recorded
+    at wrapPostgresError (internal:sql/postgres:176:27)
+    at onRejectPostgresQuery (internal:sql/postgres:204:33)
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > opening a tour whose first key cannot be issued leaves nothing behind, and an extension that cannot be recorded moves nothing [168.69ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > the sweep looks at a tour again before ending it, and a frozen tour is never ended for being idle [395.49ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > any mix of renewals, reissues, old-key reuse, lists and sweeps at the same moment leaves the tour in one piece [8845.67ms]
+ERR POST http://127.0.0.1:41851/api/tours/tr_PYl8hwq6JEmA/reissue PostgresError: test: the turn cannot be taken
+    at wrapPostgresError (internal:sql/postgres:176:27)
+    at onRejectPostgresQuery (internal:sql/postgres:204:33)
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a reissue that loses its turn, or fails in the middle, leaves the alarm exactly as it found it: the clearing is rolled back with it [561.72ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > inside its transaction a reissue clears the replaced keys of the alarm first, then takes its turn (pins the order within the transaction) [172.06ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > the alarm reads the tour before the key: a reissue that lands between the two is not undone by it [142.90ms]
+ERR tour: the tour-renew line could not be written (the key was handed over) test: the line cannot be written
+ERR tour: the tour.renewed event could not be written (the key was handed over) test: the event cannot be written
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a renewal whose line on the record cannot be written still answers with the key it has handed over [214.52ms]
+ERR POST http://127.0.0.1:41851/api/tours/renew PostgresError: test: thrown after the key was written
+    at wrapPostgresError (internal:sql/postgres:176:27)
+    at onRejectPostgresQuery (internal:sql/postgres:204:33)
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > a renewal whose issue fails after the key was written cancels that key before it marks the tour [171.38ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > the next key is asked for again when the amount it was given is refused (the refusal is forced; the key that would cause it is not) [142.34ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > the owner ends the tour in the middle of a renewal or a reissue: 409 tour_ended, and nothing frozen on the record [366.20ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > the alarm is rate limited per key: a dead key hammered makes no more than TOUR_ALARM_MAX_PER_MIN looks a minute [235.70ms]
+(pass) 7c. tours: an agent keeps getting a fresh 24-hour key until a date the owner set > the list shows live tours first, so an older open tour is never pushed out by newer finished ones [407.56ms]
+(pass) 8. extras: grants, deploys, cog, docs, status > child grant attenuation: widening refused, subtree revoke [99.46ms]
+(pass) 8. extras: grants, deploys, cog, docs, status > deploy is a dry run by default (no outbound) [39.64ms]
+(pass) 8. extras: grants, deploys, cog, docs, status > cog plan is deterministic without ANTHROPIC_API_KEY [16.94ms]
+(pass) 8. extras: grants, deploys, cog, docs, status > cog plan when Ollama is slow, dead or answering > a hung Ollama: the deterministic plan answers within the deadline and says timeout [322.20ms]
+(pass) 8. extras: grants, deploys, cog, docs, status > cog plan when Ollama is slow, dead or answering > a refused connection: deterministic plan, says error [23.82ms]
+(pass) 8. extras: grants, deploys, cog, docs, status > cog plan when Ollama is slow, dead or answering > a live Ollama: the model's choice is used, keep_alive pins it, no fallback warning [18.87ms]
+(pass) 8. extras: grants, deploys, cog, docs, status > docs: admin PUT, public GET, underscore docs hidden [41.56ms]
+(pass) 8. extras: grants, deploys, cog, docs, status > docs: heading/paragraph/list/table text is HTML-escaped, not just code spans [5.64ms]
+(pass) 8. extras: grants, deploys, cog, docs, status > status report runs; every outbound call was blocked and is a known probe [16.12ms]
+(pass) 9. diagnostics gate (lsp-mcp, 0.3.2) > root grants carry the five new caps; lsp.* grants are issuable with a short TTL [32.44ms]
+(pass) 9. diagnostics gate (lsp-mcp, 0.3.2) > a proposal with a file that has a type error is refused at sign time, diagnostic in the reason [96.44ms]
+(pass) 9. diagnostics gate (lsp-mcp, 0.3.2) > the same proposal with clean files signs normally and reports the diagnostics summary [77.39ms]
+(pass) 9. diagnostics gate (lsp-mcp, 0.3.2) > a proposal with no files is the existing flow: lsp-mcp is not called, nothing changes [34.35ms]
+(pass) 9. diagnostics gate (lsp-mcp, 0.3.2) > warnings do not block; they are logged as an event [69.83ms]
+(pass) 9. diagnostics gate (lsp-mcp, 0.3.2) > caller-attached diagnostics are ignored: the gatehouse only trusts what it fetched itself [49.71ms]
+(pass) 9. diagnostics gate (lsp-mcp, 0.3.2) > caller grant without lsp.diagnose: lsp-mcp refuses it and so does the gatehouse (no bypass) [49.25ms]
+(pass) 9. diagnostics gate (lsp-mcp, 0.3.2) > lsp-mcp down or unconfigured: a proposal with files is refused, never waved through [92.18ms]
+(pass) 9. diagnostics gate (lsp-mcp, 0.3.2) > bad overlay entries are refused before lsp-mcp is called [39.69ms]
+(pass) 9. diagnostics gate (lsp-mcp, 0.3.2) > pure gatehouseEvaluate: code.write needs files; files need fresh, clean diagnostics [0.90ms]
+(pass) 9. diagnostics gate (lsp-mcp, 0.3.2) > POST /api/grants/settle: a holder charges its own budget; 402 when it is gone; 401 without a grant [62.53ms]
+(pass) 10. diagnostics gate — binding, no side doors, settle in the loop > code.write cannot be issued through the direct grant routes (REST or MCP): no diagnostics, no grant [80.43ms]
+(pass) 10. diagnostics gate — binding, no side doors, settle in the loop > a code.write grant issued by the COG carries the diagnosed hash in scope.code; the event records it; the ledger shows lsp settled [131.00ms]
+(pass) 10. diagnostics gate — binding, no side doors, settle in the loop > a code.write proposal with a broken file signs nothing [69.44ms]
+(pass) 10. diagnostics gate — binding, no side doors, settle in the loop > no files + forged diagnostics: nothing is reflected back as if the runtime produced it [34.73ms]
+(pass) 10. diagnostics gate — binding, no side doors, settle in the loop > lsp-mcp slower than LSP_MCP_TIMEOUT_MS: refused as unavailable, no grant, no deploy [658.32ms]
+(pass) 10. diagnostics gate — binding, no side doors, settle in the loop > a plan budgeted before the lsp charge still issues: budgets are clamped to what remains [83.23ms]
+(pass) 10. diagnostics gate — binding, no side doors, settle in the loop > POST /api/grants/settle rejects non-object bodies and odd refs [21.56ms]
+(pass) 11. diagnostics gate — refute round > NUL in content cannot fake a file boundary: refused before lsp-mcp, and the canon is length-prefixed [20.10ms]
+(pass) 11. diagnostics gate — refute round > code.write: a file no backend diagnosed cannot ride on a clean attestation [70.21ms]
+(pass) 11. diagnostics gate — refute round > the hop grant is least privilege and short: lsp.diagnose only, one call, revoked after; the caller keeps its budget minus one [95.01ms]
+(pass) 11. diagnostics gate — refute round > a caller that cannot mint the hop presents its own token (still gated, still works) [52.51ms]
+(pass) 11. diagnostics gate — refute round > LSP_MCP_URL must be https or private: an http public URL never receives a token [38.24ms]
+(pass) 11. diagnostics gate — refute round > self-settle is calls only and lands as kind self-settle, never as a deploy charge [39.50ms]
+(pass) 11. diagnostics gate — refute round > the calls clamp never rescues a usd/deploys shortfall: that stays a clean refusal with nothing issued [95.12ms]
+(pass) 12. creator-worker deploy guard > creator-worker templates -> 409 until CREATOR_WORKER_READY; probe/repo-app unaffected; flag lifts it [52.40ms]
+(pass) 12. guest-welcome (Phase 1) > GUEST_DOOR=closed refuses new guests on both doors; reopening works [21.12ms]
+(pass) 12. guest-welcome (Phase 1) > POST /api/guest issues a working grant + welcome package in one keyless call [20.22ms]
+(pass) 12. guest-welcome (Phase 1) > a bodyless POST issues an anon guest; two guests get isolated memory partitions [40.73ms]
+(pass) 12. guest-welcome (Phase 1) > a guest cannot issue grants or execute — those caps are absent, so it fails closed [36.29ms]
+(pass) 12. guest-welcome (Phase 1) > guests share ONE depth-0 pool parent — verified via admin, not inferred (the economic breaker seam) [74.48ms]
+(pass) 12. guest-welcome (Phase 1) > a guest cannot do a LIVE deploy today — empty project scope refuses it (the real backstop, not requireDryRun) [31.30ms]
+(pass) 12. guest-welcome (Phase 1) > GET /directory is public and lists priced capabilities with an honest reliability sample [6.97ms]
+(pass) 12. guest-welcome (Phase 1) > the directory carries the house rules the welcome package points at (graduation, guest envelope) [3.15ms]
+(pass) 12. guest-welcome (Phase 1) > the welcome package's directory URL actually resolves — no dangling promise [17.89ms]
+(pass) 12b. public base URL host hardening (keyless surfaces) > PUBLIC_URL wins over a forged X-Forwarded-Host in the welcome package [18.53ms]
+(pass) 12b. public base URL host hardening (keyless surfaces) > GET /directory ignores a forged Host [2.57ms]
+(pass) 12b. public base URL host hardening (keyless surfaces) > fail-safe: PUBLIC_URL unset AND host untrusted -> 503, never emits the attacker host [14.36ms]
+(pass) 12b. public base URL host hardening (keyless surfaces) > dev is not broken: PUBLIC_URL unset with a loopback Host still works over http [23.85ms]
+(pass) 12b. public base URL host hardening (keyless surfaces) > shared surfaces inherit the fix — OAuth protected-resource metadata also fails safe, never advertising the attacker host [1.07ms]
+(pass) 12c. probe-only deploy enforcement (scope.templates) > a guest grant carries scope.templates=['probe'] (the allow-list is on the grant, not just advertised) [23.34ms]
+(pass) 12c. probe-only deploy enforcement (scope.templates) > a guest is refused a paid template with a clean 403 — not charged, not planned — even with confirm:true [31.89ms]
+(pass) 12c. probe-only deploy enforcement (scope.templates) > a guest CAN still deploy the allowed probe (the allow-list does not over-block) [19.93ms]
+(pass) 12c. probe-only deploy enforcement (scope.templates) > negative control: a restricted templates list cannot be widened, and a child inherits it when it omits one [61.17ms]
+(pass) 12c. probe-only deploy enforcement (scope.templates) > backward-compat: a wildcard grant (no scope.templates) is unrestricted — existing tenants keep full template access [16.59ms]
+(pass) 13. guest sybil defence (per-fingerprint, keyed on X-Real-IP) > one active grant per fingerprint: a second mint from the SAME X-Real-IP is refused; a different IP is independent [39.41ms]
+(pass) 13. guest sybil defence (per-fingerprint, keyed on X-Real-IP) > rate limit: GUEST_MAX_PER_HOUR (3) mints per window per fingerprint, then 429 [62.79ms]
+(pass) 13. guest sybil defence (per-fingerprint, keyed on X-Real-IP) > privacy: no raw IP is ever stored — only the salted HMAC fingerprint [19.59ms]
+(pass) 13. guest sybil defence (per-fingerprint, keyed on X-Real-IP) > the salt salts AND rotates: the same IP yields a different fingerprint after rotation (old fingerprints unlinkable) [50.25ms]
+(pass) 13. guest sybil defence (per-fingerprint, keyed on X-Real-IP) > Law 5 — the directory advertises exactly what is enforced [2.07ms]
+(pass) 14. guest own-ledger (subtree-scoped) > a guest reads ONLY its own ledger — never a sibling guest's or the pool root's [49.69ms]
+(pass) 14. guest own-ledger (subtree-scoped) > the isolation holds over the MCP ledger_query tool too [63.26ms]
+(pass) 14. guest own-ledger (subtree-scoped) > normal tenant preserved: the root sees its whole subtree; a delegated child sees only its own rows [52.99ms]
+(pass) 15. guest memory-write cap + brain-sync quarantine > guest writes are rate-capped tighter than the generic limit (10/min, own meter) [162.64ms]
+(pass) 15. guest memory-write cap + brain-sync quarantine > per-guest row cap, with updates to an existing key exempt [58.18ms]
+(pass) 15. guest memory-write cap + brain-sync quarantine > per-guest byte cap on a new row [50.73ms]
+(pass) 15. guest memory-write cap + brain-sync quarantine > QUARANTINE: a guest write enqueues NO brain sync; a normal tenant write does [61.48ms]
+(pass) 15. guest memory-write cap + brain-sync quarantine > normal tenants are unaffected — many writes, no guest caps trip [108.85ms]
+(pass) 15. guest memory-write cap + brain-sync quarantine > Law 5 — the directory advertises the enforced memory limits [2.25ms]
+(pass) 16. guest pool circuit breaker > a drained pool refuses with a clean 503, and auto-resumes when it refills — no restart [82.21ms]
+(pass) 16. guest pool circuit breaker > the envelope is single-sourced: a fresh guest's budget equals TIERS.guest (breaker slot math and the grant can't drift) [20.64ms]
+(pass) 17. keyless guest_welcome over MCP > keyless mint: guest_welcome over /mcp with NO token yields the same working guest grant as POST /api/guest [25.43ms]
+(pass) 17. keyless guest_welcome over MCP > no OTHER door opens: every other keyless /mcp method is still 401 missing_grant [5.17ms]
+(pass) 17. keyless guest_welcome over MCP > attenuation parity: the MCP-minted guest is the same fail-closed envelope [37.82ms]
+(pass) 17. keyless guest_welcome over MCP > the kill switch closes the keyless door too [28.63ms]
+(pass) 17. keyless guest_welcome over MCP > discoverability: the public keyless GET /mcp lists guest_welcome [1.11ms]
+(pass) 18. step-4 double-loop fixes (regression controls) > HIGH: a failed mint releases the fingerprint lock — no self-inflicted 409 lockout [55.25ms]
+(pass) 18. step-4 double-loop fixes (regression controls) > HIGH: a guest's forget is quarantined from the brain sync (write-then-forget cannot leak) [68.15ms]
+(pass) 18. step-4 double-loop fixes (regression controls) > MED: the guest byte cap applies to UPDATES too (was bypassable via existing keys) [44.79ms]
+(pass) reservation reaper (runtime-wide) > drain -> reap -> recover: an expired child's unspent reservation returns to its parent, idempotently [166.81ms]
+(pass) reservation reaper (runtime-wide) > no double-release across paths: revoking an already-reaped grant does not credit its parent a second time [101.44ms]
+(pass) reservation reaper (runtime-wide) > a root grant reaped safely: it flips to expired, releases nothing upward, and the sweep does not throw [108.07ms]
+(pass) reservation reaper (runtime-wide) > multi-level: a 3-deep expired chain is fully reaped in one sweep, crediting every parent [139.09ms]
+(pass) 18b. spend counts all the way up the chain > a helper's helper spends 4: when the grant between them is cancelled, the owner still has 4 less [108.89ms]
+(pass) 18b. spend counts all the way up the chain > the same when they simply run out (the sweep), in either order, and never twice [296.28ms]
+(pass) 18b. spend counts all the way up the chain > whatever order things end in, the owner is left holding exactly what was used [383.72ms]
+(pass) 18b. spend counts all the way up the chain > three levels down, and one level down still works as it always did [209.04ms]
+(pass) 18c. a cancel leaves nothing working under it, and losing a lock wait does not fail it > a helper issued while the key above it is being cancelled is cancelled with it, and the owner gets back all that nobody used [287.05ms]
+(pass) 18c. a cancel leaves nothing working under it, and losing a lock wait does not fail it > a key issued under a grant that somebody else ended while the cancel ran is cancelled too [106.65ms]
+(pass) 18c. a cancel leaves nothing working under it, and losing a lock wait does not fail it > a key under a grant that has ended does not work: it is refused at the door, and cannot settle or issue even past the door [445.40ms]
+(pass) 18c. a cancel leaves nothing working under it, and losing a lock wait does not fail it > the owner's approval does not run a request filed by a key whose grant above has since ended [93.84ms]
+(pass) 18c. a cancel leaves nothing working under it, and losing a lock wait does not fail it > nobody hands out a fresh token for a key whose grant above has ended: not the admin, not the OAuth refresh [107.81ms]
+ERR POST http://127.0.0.1:41851/api/grants/gr_7hf5TILJAASF/revoke PostgresError: deadlock detected
+    at wrapPostgresError (internal:sql/postgres:176:27)
+    at onRejectPostgresQuery (internal:sql/postgres:204:33)
+ERR POST http://127.0.0.1:41851/api/grants/gr_7hf5TILJAASF/revoke PostgresError: test: this key cannot be cancelled right now
+    at wrapPostgresError (internal:sql/postgres:176:27)
+    at onRejectPostgresQuery (internal:sql/postgres:204:33)
+(pass) 18c. a cancel leaves nothing working under it, and losing a lock wait does not fail it > a cancel that loses a lock wait starts again and lets go exactly once; it gives up after three tries with nothing changed; any other failure is not tried again [613.44ms]
+[reaper] 1 of 3 left for the next pass; the first: gr_gv79UfowkC47 (deadlock detected)
+[reaper] 1 of 3 left for the next pass; the first: gr_wiXFL4UzlVgy (test: this grant cannot be released)
+(pass) 18c. a cancel leaves nothing working under it, and losing a lock wait does not fail it > the sweep: one grant that cannot be released does not stop the pass, the pass says which one, and the next pass takes it [411.60ms]
+(pass) 18c. a cancel leaves nothing working under it, and losing a lock wait does not fail it > a cancel takes the grants in one fixed order: the lower ones first, and within one level by id; keys found by its second look by id too [340.90ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > every key left under an ended grant is found, however far up the grant ended and whatever way it ended, and nothing else is [496.97ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > a left key is listed with what it was given, what it used and what is held on it; one past its end is counted apart; a payment hold is marked [185.28ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > the whole table is read, not the newest 200 grants; `limit` cuts the lists and never the counts [327.24ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > what a missed key gives back after the grant above it has let go is shown as still held, to the unit, and the sum shown is the one that puts it right [307.79ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > held two grants up: the lowest ended grant is shown first, and the one above it once that one is put right [295.39ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > the sum is done on every grant before the list is cut: the lowest grant comes first, and the limit hides no count and no part of the total [335.11ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > in usd_cents and deploys too: what a hold paid out stays held above, what a refunded hold and unused deploys give back late is shown, each to the unit [247.70ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > a hold that is still open is counted under every key above it, also through a grant that has ended; one that is no longer open is not [200.84ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > never more than was really unused: a key that let go under the old sum gave back what was USED under it too, and the row above then says more than is true [340.67ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > the same bound in usd_cents and deploys, with what the grant used itself and a key still active below [215.85ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > a grant that ended under the sum used before 2026-10-09 is never shown as holding anything back [171.05ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > only a late release is ever shown: a grant with nothing let go into it after it had, or one that is active again, is not listed whatever its row says [396.42ms]
+(pass) 18d. the count of keys left under an ended grant, and of budget still held above one > only the admin may ask, and asking changes nothing [328.06ms]
+(pass) 19. escrow keystone (stage 1: open + read) > open HOLDS value: the amount is reserved off the payer and the escrow reads back open [63.30ms]
+(pass) 19. escrow keystone (stage 1: open + read) > CONTROL: a usd (real-money) escrow is refused at the door — money-out is a hard floor [15.09ms]
+(pass) 19. escrow keystone (stage 1: open + read) > CONTROL: an unknown condition kind is refused (no un-satisfiable escrow can be opened) [14.04ms]
+(pass) 19. escrow keystone (stage 1: open + read) > CONTROL: amount and payee_tenant are required [18.61ms]
+(pass) 19. escrow keystone (stage 1: open + read) > CONTROL: held value is un-spendable while escrowed — the payer cannot spend it elsewhere [33.97ms]
+(pass) 19. escrow keystone (stage 1: open + read) > refund via revoke returns the held value to the payer and flips the escrow to refunded [56.44ms]
+(pass) 19. escrow keystone (stage 1: open + read) > CONTROL: opening an escrow requires the escrow.hold cap [23.77ms]
+(pass) 19. escrow keystone (stage 1: open + read) > CONTROL: a hold cannot pay for another hold — the custodian's own token opens nothing [98.08ms]
+(pass) 19. escrow keystone (stage 1: open + read) > CONTROL: a hold opened on the owner's approval cannot pay for another hold either, and nothing is filed [70.79ms]
+(pass) 19. escrow keystone (stage 1: open + read) > CONTROL: an approval that a hold's token filed earlier opens nothing when the owner approves it [55.78ms]
+(pass) 19. escrow keystone (stage 1: open + read) > CONTROL: a plain grant is not an escrow; an unknown id is not found [19.82ms]
+(pass) 20. A2A Agent Card (Phase 1: /.well-known/agent.json) > AC#1: the card fetches with no auth, as application/json, cacheable [1.28ms]
+(pass) 20. A2A Agent Card (Phase 1: /.well-known/agent.json) > AC#2: the card validates against the pinned A2A v1.0.1 contract [1.09ms]
+(pass) 20. A2A Agent Card (Phase 1: /.well-known/agent.json) > AC#3: every interface URL in the card is a live route (nothing listed is dead) [1.18ms]
+(pass) 20. A2A Agent Card (Phase 1: /.well-known/agent.json) > AC#4: the auth section matches the enforced reality [1.07ms]
+(pass) 20. A2A Agent Card (Phase 1: /.well-known/agent.json) > AC#4b: drift — the card's skills are exactly the MCP tool registry [0.99ms]
+(pass) 20. A2A Agent Card (Phase 1: /.well-known/agent.json) > AC#5: a stock A2A client can enumerate skills with no runtime-specific code [0.83ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > a signed delivery receipt captures: escrow->captured, payer settled (not refunded), payee credited in MESH [78.19ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL: double-capture is impossible — a second receipt credits the payee ZERO more [67.30ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL: capture and refund are mutually exclusive — a captured escrow cannot be refunded [47.79ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL: a refunded escrow cannot be captured — the payee is NOT credited [70.19ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL: capture requires a matching escrow and the right condition [56.96ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL: an attestation:self-settle escrow does not capture on a mesh receipt (wrong condition) [32.04ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL (fix): capture is gated — OFF by default, and the kill switch stops it [32.96ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL (fix): capture is retry-safe — a receipt that could not capture, retried, still captures [35.74ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL: two captures never credit more than the payer paid — a hold fully pledged to a hold below pays nothing itself [101.22ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL: a hold partly pledged below pays only the rest, in either order of delivery [190.59ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL: when the hold below is refunded instead, the hold above pays in full, once [96.08ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL: three levels deep, each hold pays exactly its own share, whichever delivery comes first [236.54ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL: any tree of holds, any order of deliveries and refunds — credits never pass what the payer paid, and end equal to it [4826.48ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > the runtime's own self-test carries the control: a hold cannot pay for a hold, a capture never pays out what was passed on [4.66ms]
+(pass) 21. escrow capture (stage 2: receipt:mesh -> payee credit) > CONTROL (fix): a receipt naming a different payee does not settle to the escrow's payee [38.19ms]
+(pass) 22. the autonomy dial (src/autonomy.js) > a grant minted without a level is `act` — existing behaviour is unchanged [39.91ms]
+(pass) 22. the autonomy dial (src/autonomy.js) > CONTROL: a child asking for more autonomy than its parent is refused (autonomy_widened) [74.97ms]
+(pass) 22. the autonomy dial (src/autonomy.js) > CONTROL: at `ask`, the agent's own confirm:true does NOT deploy — it waits for the owner [61.48ms]
+(pass) 22. the autonomy dial (src/autonomy.js) > CONTROL: only the owner's root grant can approve — a delegated grant cannot, even an `act` one [77.25ms]
+(pass) 22. the autonomy dial (src/autonomy.js) > the owner approves: the exact escrow opens, and the ledger names the approving human [93.98ms]
+(pass) 22. the autonomy dial (src/autonomy.js) > the owner denies: nothing runs, and the denial is on the ledger [66.29ms]
+(pass) 22. the autonomy dial (src/autonomy.js) > an approved deploy that cannot run says approved_not_run, never executed [54.31ms]
+(pass) 22. the autonomy dial (src/autonomy.js) > CONTROL: `observe` refuses value actions outright, and the refusal is recorded [48.25ms]
+(pass) 22. the autonomy dial (src/autonomy.js) > turning the dial down cascades to the subtree; turning it up is refused [89.05ms]
+(pass) 22. the autonomy dial (src/autonomy.js) > CONTROL: a grant cannot turn the dial of a grant outside its own subtree [63.07ms]
+(pass) 23. agent-host (docs/specs/agent-host.md) > only the owner's root grant, on pro and up, can create a host [53.92ms]
+(pass) 23. agent-host (docs/specs/agent-host.md) > a new host defaults to dial `ask`, 10 sub-agents, 2 levels, and cannot spend on machines [19.26ms]
+(pass) 23. agent-host (docs/specs/agent-host.md) > a hire is named agent:<host>/<role> and inherits the host's dial; it cannot ask for more [54.91ms]
+(pass) 23. agent-host (docs/specs/agent-host.md) > CONTROL: the sub-agent ceiling refuses one hire too many, records it, and frees up on revoke [112.30ms]
+(pass) 23. agent-host (docs/specs/agent-host.md) > CONTROL: the depth ceiling refuses a hire one level too deep [72.58ms]
+(pass) 23. agent-host (docs/specs/agent-host.md) > the hiring tree shows the host, its hires and their dials — to the host and above only [154.50ms]
+(pass) 23. agent-host (docs/specs/agent-host.md) > revoke drill: revoking the host stops every hire and returns the budget to the owner [140.18ms]
+(pass) 24. stored deploy secrets never leave the runtime (bridge prerequisite, 2026-10-09) > GET /api/deploys/:id returns env names, never values [34.60ms]
+(pass) 24. stored deploy secrets never leave the runtime (bridge prerequisite, 2026-10-09) > GET /api/approvals returns a pending deploy's env names, never values [54.19ms]
+(pass) 25. the admin's list of grants: filters and pages (GET /api/admin/grants) > an old live key behind 205 newer grants: missing from the default list, found by status and by tenant [217.64ms]
+(pass) 25. the admin's list of grants: filters and pages (GET /api/admin/grants) > pages: offset moves through the list, pages never overlap, and grants that share a moment are split the same way every time [305.92ms]
+(pass) 25. the admin's list of grants: filters and pages (GET /api/admin/grants) > a value that cannot be read is refused (400), never ignored [201.87ms]
+(pass) 26. the one events bus: outbox kind bus.publish (src/busout.js) > OFF by default: events are recorded, no bus.publish row, no call [171.87ms]
+(pass) 26. the one events bus: outbox kind bus.publish (src/busout.js) > NEGATIVE CONTROL: only one of the pair set, or an http URL, still enqueues nothing [508.26ms]
+(pass) 26. the one events bus: outbox kind bus.publish (src/busout.js) > armed: one row per event, id = the events row id, signed so the gateway accepts it [175.42ms]
+(pass) 26. the one events bus: outbox kind bus.publish (src/busout.js) > 5xx is retried with the SAME id (the gateway dedups on it); success then marks it done [177.44ms]
+(pass) 26. the one events bus: outbox kind bus.publish (src/busout.js) > a 4xx (other than 408/429) is terminal: one attempt, done, error kept [163.45ms]
+(pass) tool invocation receipts > successful calls bind the verified grant and contain no arguments or results [18.86ms]
+(pass) tool invocation receipts > HTTP 200 MCP capability denials persist as denied, not success [36.40ms]
+(pass) tool invocation receipts > unauthenticated attempts cannot impersonate a tenant and unknown names are not stored [3.88ms]
+(pass) tool invocation receipts > readers see their subtree only; sibling and foreign-tenant receipts stay private [89.70ms]
+(pass) tool invocation receipts > failure to save the start prevents the tool side effect [17.26ms]
+(pass) tool invocation receipts > lost completion leaves a durable start and reports uncertainty, never safe retry [20.80ms]
+(pass) tool invocation receipts > HTTP tool operations leave receipts using the route template, never raw target or query [28.31ms]
+(pass) tool invocation receipts > HTTP 200 tool validation failures are recorded as failed [33.61ms]
+(pass) tool invocation receipts > anonymous rejection bursts aggregate and cannot consume a legitimate caller's receipt capacity [59.84ms]
+(pass) tool invocation receipts > operator keys, operator sessions and public guest policy have distinct authority provenance [46.73ms]
+(pass) tool invocation receipts > MCP receipt lookup uses the existing ledger.read permission and subtree [24.56ms]
+(pass) tool invocation receipts > implicit HEAD dispatch cannot bypass the receipt start before OAuth state insertion [26.70ms]
+(pass) tool invocation receipts > a database statement that silently saves no receipt cannot authorize execution [15.81ms]
+(pass) tool invocation receipts > handshakes do not pretend to be tool calls [15.67ms]
+(pass) 27. receipt-before-run (0.3.5): plan receipts and one-use grants > every deploy answer carries a planHash, and the dry-run row stores it [39.81ms]
+(pass) 27. receipt-before-run (0.3.5): plan receipts and one-use grants > the plan hash leaves out the grant id, so a parent's sim is a valid receipt for its child [58.45ms]
+(pass) 27. receipt-before-run (0.3.5): plan receipts and one-use grants > CONTROL: requirePlanReceipt — confirm:true alone does not run; it is a dry run that hands back the receipt [33.68ms]
+(pass) 27. receipt-before-run (0.3.5): plan receipts and one-use grants > CONTROL: AUTONOMOUS_DEPLOYS does not skip a required plan receipt [35.83ms]
+(pass) 27. receipt-before-run (0.3.5): plan receipts and one-use grants > CONTROL: a planHash for a different plan is refused as plan_receipt_mismatch, nothing runs [29.07ms]
+ERR POST http://127.0.0.1:41851/api/deploys TypeError: blocked by test harness: https://backboard.railway.com/graphql/v2
+    at <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\harness.js:54:13)
+    at railwayGraphql (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\railway.js:196:17)
+    at deployWorker (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\railway.js:392:15)
+    at async <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\routes\grants.js:147:23)
+    at async dispatch (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\node_modules\hono\dist\compose.js:22:23)
+    at async <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\http.js:152:13)
+    at async dispatch (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\node_modules\hono\dist\compose.js:22:23)
+    at async recordInvocation (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\tool-receipts.js:94:11)
+    at processTicksAndRejections (native:7:39)
+(pass) 27. receipt-before-run (0.3.5): plan receipts and one-use grants > a matching receipt runs once: the sim is spent, the live action is counted, a second run needs a new sim [68.73ms]
+(pass) 27. receipt-before-run (0.3.5): plan receipts and one-use grants > CONTROL: a receipt older than PLAN_RECEIPT_TTL_SEC is not accepted [34.53ms]
+(pass) 27. receipt-before-run (0.3.5): plan receipts and one-use grants > CONTROL: a child cannot turn requirePlanReceipt off [53.83ms]
+ERR POST http://127.0.0.1:41851/api/deploys TypeError: blocked by test harness: https://backboard.railway.com/graphql/v2
+    at <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\harness.js:54:13)
+    at railwayGraphql (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\railway.js:196:17)
+    at deployWorker (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\railway.js:392:15)
+    at async <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\routes\grants.js:147:23)
+    at async dispatch (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\node_modules\hono\dist\compose.js:22:23)
+    at async <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\http.js:152:13)
+    at async dispatch (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\node_modules\hono\dist\compose.js:22:23)
+    at async recordInvocation (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\tool-receipts.js:94:11)
+    at processTicksAndRejections (native:7:39)
+(pass) 27. receipt-before-run (0.3.5): plan receipts and one-use grants > one-use grant: the parent sims, a maxLiveActions:1 child runs it, and its second live action is refused [86.18ms]
+ERR POST http://127.0.0.1:41851/api/deploys TypeError: blocked by test harness: https://backboard.railway.com/graphql/v2
+    at <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\harness.js:54:13)
+    at railwayGraphql (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\railway.js:196:17)
+    at deployWorker (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\railway.js:392:15)
+    at async <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\routes\grants.js:147:23)
+    at async dispatch (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\node_modules\hono\dist\compose.js:22:23)
+    at async <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\http.js:152:13)
+    at async dispatch (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\node_modules\hono\dist\compose.js:22:23)
+    at async recordInvocation (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\tool-receipts.js:94:11)
+    at processTicksAndRejections (native:7:39)
+(pass) 27. receipt-before-run (0.3.5): plan receipts and one-use grants > CONTROL: a one-use parent cannot be multiplied by minting children — the count is up the chain [120.59ms]
+(pass) 27. receipt-before-run (0.3.5): plan receipts and one-use grants > deploy_worker over MCP advertises planHash [19.57ms]
+(pass) 28. plan cheques (0.3.6): the owner signs the exact plan > an ask writes a cheque: plan, fingerprint, expiry and a link [46.12ms]
+(pass) 28. plan cheques (0.3.6): the owner signs the exact plan > the cockpit can list approvals: GET /api/admin/approvals answers, pending first, with the cheque [44.67ms]
+ERR POST http://127.0.0.1:41851/api/approvals/ap_2ybwpJoHZPQf TypeError: blocked by test harness: https://backboard.railway.com/graphql/v2
+    at <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\harness.js:54:13)
+    at railwayGraphql (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\railway.js:196:17)
+    at deployWorker (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\railway.js:392:15)
+    at async <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\routes\grants.js:273:22)
+    at async dispatch (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\node_modules\hono\dist\compose.js:22:23)
+    at async <anonymous> (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\http.js:152:13)
+    at async dispatch (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\test\node_modules\hono\dist\compose.js:22:23)
+    at async recordInvocation (C:\projects\_work\creator-os-runtime\codex-agent-overview-20261130\src\tool-receipts.js:94:11)
+    at processTicksAndRejections (native:7:39)
+(pass) 28. plan cheques (0.3.6): the owner signs the exact plan > signing runs the exact plan once, using the cheque as its receipt [51.55ms]
+(pass) 28. plan cheques (0.3.6): the owner signs the exact plan > CONTROL: a plan that changed after the cheque was written bounces, nothing runs [51.94ms]
+(pass) 28. plan cheques (0.3.6): the owner signs the exact plan > CONTROL: an expired cheque cannot be signed [59.41ms]
+(pass) 29. cheque push to the owner's phone (0.3.7, ntfy) > unarmed: no push is tried, and /health says ntfy:false [195.92ms]
+(pass) 29. cheque push to the owner's phone (0.3.7, ntfy) > armed: the cheque is pushed to the topic, and a failed push never fails the ask [210.04ms]
+(pass) 29. cheque push to the owner's phone (0.3.7, ntfy) > the push carries the link to that cheque and no plan secrets [0.66ms]
+(pass) 29. cheque push to the owner's phone (0.3.7, ntfy) > CONTROL: a topic URL that is not https or has a guessable topic does not arm [0.35ms]
+
+ 356 pass
+ 0 fail
+ 3454 expect() calls
+Ran 356 tests across 5 files. [56.80s]
+bun test v1.4.2 (744846f84)
+
+mesh-call.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) real grant boundary commits permission/start before forwarding; two links reconcile; no secrets persisted [316.97ms]
+(pass) missing, wrong capability, mismatched key, excessive price, observe and ask all cause zero upstream calls [169.95ms]
+(pass) expired/revoked ancestry and exhausted call budget cause zero forwarding [121.10ms]
+(pass) one-use operation handle never forwards twice, including changed payload [77.68ms]
+(pass) last call budget is atomic under concurrent distinct requests [51.77ms]
+(pass) lost response, proof mismatch and proof-held result are never called settled; no retry [172.31ms]
+ERR POST http://127.0.0.1:18722/api/mesh/call PostgresError: fixture storage failure
+    at wrapPostgresError (internal:sql/postgres:176:27)
+    at onRejectPostgresQuery (internal:sql/postgres:204:33)
+(pass) start storage failure prevents forwarding and rolls back call reservation [57.85ms]
+(pass) completion failure retains durable started operation; retry cannot repeat effect [50.44ms]
+(pass) delegation cannot widen the tool, key digest or price ceiling [39.15ms]
+(pass) call-only Market delegate refuses before any tool POST [37.05ms]
+(pass) Runtime emergency stop prevents any tool POST [30.74ms]
+(pass) failure to create original Runtime receipt prevents forwarding [38.19ms]
+(pass) a settled call issues one private signed receipt that verifies: status ok, price = charged, market link as evidence [84.94ms]
+(pass) lost, unproven and held calls are signed as unknown/held with no price; never ok [103.74ms]
+(pass) a call that never ran is signed failed at price 0 [38.14ms]
+(pass) a replayed request never issues a second receipt or forwards again [58.02ms]
+(pass) a signing failure never fails or repeats the paid call [48.56ms]
+
+ 17 pass
+ 0 fail
+ 156 expect() calls
+Ran 17 tests across 1 file. [4.71s]
+bun test v1.4.2 (744846f84)
+
+market.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) market: call = open an escrow on the listing's terms, through the autonomy dial > discover is public and names who would be paid [7.73ms]
+(pass) market: call = open an escrow on the listing's terms, through the autonomy dial > at autonomy ask: 202 awaiting approval, NOTHING held, and the approval carries the listing's terms (not the caller's) [111.63ms]
+(pass) market: call = open an escrow on the listing's terms, through the autonomy dial > the owner approves: the hold opens on exactly those terms and the key's budget drops by the price [98.66ms]
+(pass) market: call = open an escrow on the listing's terms, through the autonomy dial > CONTROL: denying leaves nothing held [92.18ms]
+(pass) market: call = open an escrow on the listing's terms, through the autonomy dial > at autonomy observe: refused 403, nothing held, nothing filed [79.60ms]
+(pass) market: call = open an escrow on the listing's terms, through the autonomy dial > at autonomy act (the owner's own key): 201, and the answer is the cleaned-up escrow, never the raw grant row [22.59ms]
+(pass) market: call = open an escrow on the listing's terms, through the autonomy dial > a capability that was never listed is 404, and nothing is held or filed [100.12ms]
+(pass) market: call = open an escrow on the listing's terms, through the autonomy dial > an amount or a payee that disagrees with the listing is refused, never obeyed [67.36ms]
+(pass) market: call = open an escrow on the listing's terms, through the autonomy dial > a tenant cannot buy its own listing [6.42ms]
+(pass) market: call = open an escrow on the listing's terms, through the autonomy dial > the key must hold escrow.hold: a key without it is refused at the door [28.53ms]
+(pass) market: call = open an escrow on the listing's terms, through the autonomy dial > admin sees the whole trail on the ledger: a refused or pending call leaves no value movement [9.01ms]
+
+ 11 pass
+ 0 fail
+ 64 expect() calls
+Ran 11 tests across 1 file. [3.89s]
+bun test v1.4.2 (744846f84)
+
+identity.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) identity: modes and the owner's own key > default mode is warn; admin-only; bad mode refused [44.29ms]
+(pass) identity: modes and the owner's own key > the root grant is never checked, even in enforce [54.66ms]
+(pass) identity: modes and the owner's own key > warn: an unseated agent still gets in, logs ONE identity.warn, and shows on the backfill list [96.04ms]
+(pass) identity: modes and the owner's own key > enforce: unseated -> 403 identity_required; seated -> 200; /me names the sponsor [84.80ms]
+(pass) identity: decaying attestation and expiry > a sponsor who stops re-upping: the seat lapses; attest brings it back [30.82ms]
+(pass) identity: decaying attestation and expiry > an expired seat stops its keys even though the keys themselves are still live [7.99ms]
+(pass) identity: blueprint freeze, lineage, blast radius > dry run answers exactly what would stop, and changes nothing [24.03ms]
+(pass) identity: blueprint freeze, lineage, blast radius > freeze: every agent of the blueprint AND everything they delegated to stops — in warn mode too [52.75ms]
+(pass) identity: blueprint freeze, lineage, blast radius > re-seating an agent never lifts a freeze; unfreeze does [49.21ms]
+(pass) identity: blueprint freeze, lineage, blast radius > one agent can be frozen on its own; an unseated one too [72.10ms]
+(pass) identity: self-quarantine > an agent that keeps reaching past its power freezes itself; unfreeze restores it [52.01ms]
+(pass) identity: self-quarantine > the owner's own denied calls never count [23.20ms]
+
+ 12 pass
+ 0 fail
+ 60 expect() calls
+Ran 12 tests across 1 file. [4.08s]
+bun test v1.4.2 (744846f84)
+
+access-view.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) access view > the signed-out guide is bundled and the browser scripts parse [29.84ms]
+(pass) access view > owner-only pages separate elapsed grants, show recorded provenance and link authorized receipts [139.72ms]
+
+ 2 pass
+ 0 fail
+ 16 expect() calls
+Ran 2 tests across 1 file. [3.07s]
+bun test v1.4.2 (744846f84)
+
+seats.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) seat mint: the whole seat in one call > admin-only [5.12ms]
+(pass) seat mint: the whole seat in one call > answers 201 with the seat, the tour, a working key and three files [0.44ms]
+(pass) seat mint: the whole seat in one call > the key works, is seated (paperwork ok), and reads its own files [55.82ms]
+(pass) seat mint: the whole seat in one call > MATRIX.md is read off the grant: it names exactly the caps and budget the tour holds [3.02ms]
+(pass) seat mint: the whole seat in one call > the receipt: seat_mints row + seat.minted event [2.73ms]
+(pass) seat mint: the whole seat in one call > the same payment again: replayed, no second seat, no key [13.45ms]
+(pass) seat mint: the whole seat in one call > freezing the blueprint stops the minted key (existing off switch) [38.77ms]
+(pass) seat mint: the whole seat in one call > the mint list shows it [6.23ms]
+(pass) seat mint: refusals, all before anything is written > a seat never holds more than was paid [9.30ms]
+(pass) seat mint: refusals, all before anything is written > missing pieces answer 400 [32.91ms]
+(pass) seat mint: refusals, all before anything is written > dry run answers the plan and writes nothing [13.71ms]
+(pass) seat mint: refusals, all before anything is written > an existing seat is not minted over [22.55ms]
+(pass) seat mint: refusals, all before anything is written > house seats need no payment ref [70.72ms]
+(pass) seat mint: never half a seat > a tour the tier cannot hold fails cleanly; the claim is marked failed and can be retried [66.67ms]
+ERR POST http://127.0.0.1:11079/api/admin/seats/mint PostgresError: refused by test
+    at wrapPostgresError (internal:sql/postgres:176:27)
+    at onRejectPostgresQuery (internal:sql/postgres:204:33)
+(pass) seat mint: never half a seat > a failure after the tour opened ends the tour and removes the seat row [127.13ms]
+
+ 15 pass
+ 0 fail
+ 66 expect() calls
+Ran 15 tests across 1 file. [3.68s]
+bun test v1.4.2 (744846f84)
+
+oidc.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) oidc: discovery + jwks are public > discovery doc shape [12.78ms]
+(pass) oidc: discovery + jwks are public > jwks: one ES256 public key, no auth required [0.96ms]
+(pass) oidc: minting is gated on seat paperwork, same as the grant door > setup: tenant + jwks [33.86ms]
+(pass) oidc: minting is gated on seat paperwork, same as the grant door > admin-only [4.60ms]
+(pass) oidc: minting is gated on seat paperwork, same as the grant door > unseated agent is refused (identity_required), same reason code the grant door uses [11.23ms]
+(pass) oidc: minting is gated on seat paperwork, same as the grant door > seated agent: mints a token that verifies against the published JWKS [22.27ms]
+(pass) oidc: minting is gated on seat paperwork, same as the grant door > ttl is clamped to the max (15 min), never honors a longer ask [9.33ms]
+(pass) oidc: minting is gated on seat paperwork, same as the grant door > a tampered token fails verification [9.36ms]
+(pass) oidc: minting is gated on seat paperwork, same as the grant door > freezing the seat immediately blocks minting (lineage-freeze rule reused from identity.js) [22.96ms]
+(pass) oidc: minting is gated on seat paperwork, same as the grant door > missing fields -> 400s [10.30ms]
+
+ 10 pass
+ 0 fail
+ 28 expect() calls
+Ran 10 tests across 1 file. [3.20s]
+bun test v1.4.2 (744846f84)
+
+staging-gateway.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) profile fails closed for production, missing pins and typos [0.49ms]
+(pass) grant envelope rejects broad, long, foreign and root grants [0.70ms]
+(pass) existing MCP route: scoped list, no writes, receipt per call, atomic call budget, revocation [232.93ms]
+
+ 3 pass
+ 0 fail
+ 29 expect() calls
+Ran 3 tests across 1 file. [3.24s]
+bun test v1.4.2 (744846f84)
+
+receipts.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) receipts: the public key is published > receipt-keys.json: one Ed25519 public key, no auth, never the private half [11.61ms]
+(pass) receipts: the public key is published > it is not the OIDC key (one key per job) [0.71ms]
+(pass) receipts: issuing > admin-only [9.31ms]
+(pass) receipts: issuing > rejects a bad kind, subject, result and evidence [29.49ms]
+(pass) receipts: issuing > a receipt verifies on the route AND offline against the published key [20.74ms]
+(pass) receipts: tampering is caught > change one number in the result: signature and ledger both fail, offline too [10.01ms]
+(pass) receipts: tampering is caught > an unknown key id fails the key check [10.83ms]
+(pass) receipts: tampering is caught > a garbage signature fails cleanly, no 500 [8.50ms]
+(pass) receipts: tampering is caught > missing pieces are a 400, not a pass [4.61ms]
+(pass) receipts: the chain > each receipt points at the one before it, in order [21.18ms]
+(pass) receipts: the chain > ten issued at once still make one straight chain [47.32ms]
+(pass) receipts: the chain > editing history in the database breaks the audit at that exact receipt [28.30ms]
+(pass) receipts: public vs private > a private receipt is invisible by id, but whoever holds it can still verify it [21.47ms]
+(pass) receipts: public vs private > a public receipt can be fetched and checked by id alone [14.26ms]
+(pass) receipts: public vs private > a malformed id is a plain 404 [1.17ms]
+(pass) receipts: the human page > /verify and /verify/:id serve the page, styled, with the in-browser check [2.03ms]
+
+ 16 pass
+ 0 fail
+ 65 expect() calls
+Ran 16 tests across 1 file. [3.18s]
+bun test v1.4.2 (744846f84)
+
+gauntlet.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) gauntlet: the score is the runtime's, and thin samples cannot pass > Wilson lower bound in basis points [0.20ms]
+(pass) gauntlet: the score is the runtime's, and thin samples cannot pass > a perfect run with a missed planted failure does not pass [0.54ms]
+(pass) gauntlet: the score is the runtime's, and thin samples cannot pass > refusals: no controls, grader = builder, unknown fields (no customer data), bad counts [0.46ms]
+(pass) gauntlet: receipts over HTTP > needs a grant holding gauntlet.report [126.53ms]
+(pass) gauntlet: receipts over HTTP > issues a PUBLIC chained receipt with the runtime's score, no tenant or grant inside [79.94ms]
+(pass) gauntlet: receipts over HTTP > a replayed run_id returns the same receipt and issues nothing new [64.11ms]
+(pass) gauntlet: receipts over HTTP > latest is public and returns the newest run for that product and lane [90.02ms]
+(pass) gauntlet: receipts over HTTP > the whole chain still audits clean after gauntlet receipts [7.11ms]
+
+ 8 pass
+ 0 fail
+ 46 expect() calls
+Ran 8 tests across 1 file. [3.23s]
+bun test v1.4.2 (744846f84)
+
+proof-oauth.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) proof approval cannot reuse a broad root or automatically mint one [77.49ms]
+(pass) owner bounded root response, row and signed payload have identical limits [59.22ms]
+(pass) misplaced, unknown or widening root inputs do not write grants or allocations [46.10ms]
+(pass) legacy root requests and ordinary operator OAuth keep their existing contract [68.48ms]
+(pass) exact proof callback, deployment origin and configured tenant are enforced [41.00ms]
+(pass) disabled proof cannot become operator even for an already registered client [40.12ms]
+(pass) proof OAuth override-looking fields are refused rather than ignored [29.08ms]
+(pass) PKCE exchange yields only the bounded child and one-hour starter lease [72.17ms]
+(pass) proof memory works only in the approved partition [82.01ms]
+(pass) wrong PKCE verifier and reused authorization codes cannot issue another child [68.57ms]
+(pass) refresh rotates once without reminting, extending or reserving the 40 calls twice [52.87ms]
+(pass) spent refresh-token replay still revokes the current chain [77.87ms]
+(pass) natural child expiry cannot create a replacement child or revive its lease [32.24ms]
+(pass) revoked parent between approval and exchange refuses issuance [41.27ms]
+(pass) disabled proof after approval or issue never falls through to legacy issuance [48.30ms]
+(pass) ambiguous eligible proof roots refuse approval instead of choosing a broader one [27.83ms]
+(pass) no proof test made an outbound service call [9.22ms]
+
+ 17 pass
+ 0 fail
+ 140 expect() calls
+Ran 17 tests across 1 file. [3.87s]
+bun test v1.4.2 (744846f84)
+
+escrow-switch.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) escrow capture switch > only the admin can flip it: no key, a wrong key and a grant token are all refused [62.62ms]
+(pass) escrow capture switch > default is OFF: overview says so and a signed receipt does not capture [89.56ms]
+(pass) escrow capture switch > ON arms capture: the next receipt captures exactly once and credits the payee [119.67ms]
+(pass) escrow capture switch > OFF disarms at once: a new hold stays open, and nothing already captured changes [65.73ms]
+(pass) escrow capture switch > every flip is on the record, in order [1.92ms]
+
+ 5 pass
+ 0 fail
+ 25 expect() calls
+Ran 5 tests across 1 file. [3.31s]
+bun test v1.4.2 (744846f84)
+
+payments.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) payments.x402: durable payment jobs on Base Sepolia (staging) > start offers Base Sepolia terms and reserves the amount on the grant [104.58ms]
+(pass) payments.x402: durable payment jobs on Base Sepolia (staging) > start refuses an offer that does not match the terms, and reserves nothing [49.64ms]
+(pass) payments.x402: durable payment jobs on Base Sepolia (staging) > start refuses when the grant cannot cover the amount [23.17ms]
+(pass) payments.x402: durable payment jobs on Base Sepolia (staging) > sign with tampered terms is refused and the job stays offered [52.47ms]
+(pass) payments.x402: durable payment jobs on Base Sepolia (staging) > sign settles once; the receipt reopens; a replay submits nothing [93.17ms]
+(pass) payments.x402: durable payment jobs on Base Sepolia (staging) > an expired offer is refused and the reservation is released [76.91ms]
+(pass) payments.x402: durable payment jobs on Base Sepolia (staging) > interrupt and resume, response dropped after the tx landed: the same signature re-submits once and the facilitator returns the ORIGINAL tx, no second transfer [70.21ms]
+(pass) payments.x402: durable payment jobs on Base Sepolia (staging) > interrupt and resume, tx already known: settles from the chain with no second submission [45.38ms]
+(pass) payments.x402: durable payment jobs on Base Sepolia (staging) > interrupt and resume, no tx yet: re-submits the SAME signature once [61.42ms]
+(pass) payments.x402: durable payment jobs on Base Sepolia (staging) > interrupt and resume, dead authorization: fails and releases the reservation [83.66ms]
+(pass) payments.x402: durable payment jobs on Base Sepolia (staging) > a job from another tenant answers 404, same as missing [65.54ms]
+(pass) payments.x402: durable payment jobs on Base Sepolia (staging) > start without the payments.x402 cap is refused [19.16ms]
+
+ 12 pass
+ 0 fail
+ 82 expect() calls
+Ran 12 tests across 1 file. [3.74s]
+bun test v1.4.2 (744846f84)
+
+mesh-rail.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) MeshMarket rail > before the buyer account is enrolled, a purchase is refused and nothing is reserved [192.61ms]
+(pass) MeshMarket rail > enrolment is the owner's alone; the key is sealed in the vault and never handed back [98.18ms]
+(pass) MeshMarket rail > a grant without payments.meshmarket cannot buy (an x402 key included) [124.76ms]
+(pass) MeshMarket rail > bad requests are refused before anything is reserved [102.89ms]
+(pass) MeshMarket rail > instant listing: reserve the ceiling in cents, call once, settle what was charged, return the rest [111.66ms]
+(pass) MeshMarket rail > a price above the ceiling is refused by MeshMarket: nothing charged, the budget is whole [64.74ms]
+(pass) MeshMarket rail > pay-on-proof listing: held while MeshMarket holds it; accepted, then settled once [149.13ms]
+(pass) MeshMarket rail > held, then refunded on MeshMarket: the sweep gives the whole reservation back [98.05ms]
+(pass) MeshMarket rail > held, then split 40/60 by a verdict: MeshMarket's own gross floor(20 x 40 / 100) = 8 MESH = 7 cents [91.08ms]
+(pass) MeshMarket rail > released by a verdict against a dispute: the forfeited stake is spent too, and spend above the reservation is never hidden [107.94ms]
+(pass) MeshMarket rail > CONTROL: the answer is lost after MeshMarket charged — the sweep re-sends the SAME key, MeshMarket replays, one charge [96.85ms]
+(pass) MeshMarket rail > a provider failure that MeshMarket refunded: the job fails and the budget comes back [51.65ms]
+(pass) MeshMarket rail > CONTROL: a provider failure MeshMarket could NOT refund stops in review, reservation kept, event raised [72.96ms]
+(pass) MeshMarket rail > CONTROL: MeshMarket down — nothing moves; after 30 unanswered tries the job stops in review [366.86ms]
+(pass) MeshMarket rail > CONTROL: the kill switch stops the sweep; resumed, the held job settles [77.33ms]
+(pass) MeshMarket rail > another tenant's job does not exist for you: read, reconcile and accept are all 404 [94.54ms]
+(pass) MeshMarket rail > the x402 routes never touch a MeshMarket job (404), and vice versa [70.53ms]
+(pass) MeshMarket rail > an agent whose dial says ask: an approval is filed and nothing is reserved; the owner approves and it runs [77.45ms]
+(pass) MeshMarket rail > a job keeps the rate it started with: a rate change never moves a job already open [94.66ms]
+(pass) MeshMarket rail > CONTROL: a rate that cannot be read refuses every purchase, nothing reserved [54.68ms]
+(pass) MeshMarket rail > CONTROL: the runtime-wide daily cap refuses a purchase that would pass it, before any budget is reserved [80.93ms]
+(pass) MeshMarket rail > status counts the jobs by state and shows the rate and today's spend against the cap [5.30ms]
+
+ 22 pass
+ 0 fail
+ 155 expect() calls
+Ran 22 tests across 1 file. [5.57s]
+bun test v1.4.2 (744846f84)
+
+pay-replay.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) PAY daily replay > red before the buyer account exists; nothing is bought [33.74ms]
+(pass) PAY daily replay > red without the proof tenant [33.99ms]
+(pass) PAY daily replay > green: one purchase, every number agrees, the day's grants are revoked [288.63ms]
+(pass) PAY daily replay > green at a price that does not divide evenly: 2 MESH = 1.67 cents, paid as 2 [151.15ms]
+(pass) PAY daily replay > CONTROL: the price rose above the ceiling: red, nothing charged [98.04ms]
+(pass) PAY daily replay > CONTROL: the provider failed (refunded): red [103.68ms]
+(pass) PAY daily replay > a low buyer balance is a notice, not a failure [148.67ms]
+(pass) PAY daily replay > kill switch on: skipped, nothing bought, not red [13.75ms]
+
+ 8 pass
+ 0 fail
+ 26 expect() calls
+Ran 8 tests across 1 file. [4.03s]
+bun test v1.4.2 (744846f84)
+
+approval-expiry.test.js:
+[creator-os-runtime v0.3.7] policy=p1 signingKey=db oidcKey=db receiptKey=db armed={"admin":true,"vault":true,"railway":false,"railwayOAuth":false,"stripe":false,"railwayWebhook":true,"github":true,"brain":true,"mesh":true,"ollama":false,"brainOut":false,"cognitiveBridge":false,"sync":false,"lspMcp":true,"ntfy":false}
+[creator-os-runtime] reaper: disabled (REAP_INTERVAL_MS=0)
+[creator-os-runtime] meshmarket sweep: disabled (MESHMARKET_SWEEP_MS=0)
+(pass) dead approvals expire on their own > a live ask is never touched [151.92ms]
+(pass) dead approvals expire on their own > the agent's grant was revoked: expired, with the reason and one event [97.66ms]
+(pass) dead approvals expire on their own > the agent's grant ran out: expired [68.91ms]
+(pass) dead approvals expire on their own > the tenant was suspended (the Oct 27 test asks): expired as tenant_not_active [63.21ms]
+(pass) dead approvals expire on their own > a plan cheque past its date: expired as cheque_expired [66.00ms]
+(pass) dead approvals expire on their own > an ask the owner already decided is never decided again [74.52ms]
+(pass) dead approvals expire on their own > with the kill switch on, a live ask still waits; an expired one cannot be approved [91.25ms]
+(pass) dead approvals expire on their own > the owner's list no longer shows them as pending [12.10ms]
+
+ 8 pass
+ 0 fail
+ 33 expect() calls
+Ran 8 tests across 1 file. [3.87s]
