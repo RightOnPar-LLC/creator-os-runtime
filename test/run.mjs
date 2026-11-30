@@ -37,6 +37,8 @@ else if (arg) env.RUNTIME_ENTRY = resolve(root, arg);
 // The per-test time limit has to be given HERE. This bun reads [test] in bunfig.toml but ignores a
 // `timeout` key there: from 2026-09-25 bunfig said 30 s and every test ran with bun's own 5 s.
 const run = (files) => spawnSync(bun, ["test", "--timeout", "30000", ...files], { cwd: here, env, stdio: "inherit" });
+const projection = spawnSync(process.execPath, ["--test", "agent-overview.test.mjs"], { cwd: here, stdio: "inherit" });
+if (projection.status !== 0) process.exit(projection.status ?? 1);
 const main = run(["runtime.test.js", "bridgewire.test.js", "autonomy.test.js", "hostpolicy.test.js", "bus.test.js"]);
 // Each file that imports harness.js boots its own runtime and database when it is imported, and
 // shuts them down when it ends. runtime.test.js holds that boot, so any other such file runs in its

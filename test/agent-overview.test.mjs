@@ -1,0 +1,52 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+const source = readFileSync(new URL("../src/ui/agents.js", import.meta.url), "utf8");
+const rows = vm.runInNewContext(source + ";agentRows");
+const time = Date.parse("2026-11-30T08:00:00Z");
+const grant = (tenant = "a", sub = "agent:claude") => ({ tenant, sub, status: "active", exp: time / 1000 + 3600 });
+const job = (tenant = "a", extra = {}) => ({ tenant, agent: "claude", id: "same-id", title: "Review", lane: "open", at: time - 1000, next: "Inspect the receipt", ...extra });
+
+test("permission never becomes a running-task claim", () => {
+  const r = rows({ grants: [grant()], time })[0];
+  assert.equal(r.status, "No task reported"); assert.equal(r.job, null); assert.equal(r.grants, 1);
+});
+test("completed historical tasks do not demand a fresh update", () => {
+  const r = rows({jobs:[job("a",{lane:"done",at:time-10*86400000})],time})[0];
+  assert.equal(r.stale,false); assert.equal(r.status,"Reported complete");
+});
+test("numeric database timestamp strings retain their age", () => {
+  const r = rows({jobs:[job("a",{at:String(time-1000)})],time})[0];
+  assert.equal(r.stale,false); assert.equal(r.updated,time-1000);
+});
+test("same agent and job id in different workspaces stay separate", () => {
+  const data = { jobs: [job("a"), job("b", { title: "Other workspace" })], grants: [grant("a")], time };
+  assert.equal(rows(data).length, 2);
+  const result = rows({ ...data, world: "b" });
+  assert.equal(result.length, 1); assert.equal(result[0].job.title, "Other workspace"); assert.equal(result[0].grants, 0);
+});
+test("recent activity does not make an old task report current", () => {
+  const r = rows({ jobs: [job("a", { at: time - 10 * 86400000 })], events: [{actor:"agent:claude",tenant:"a",ts:time}], time })[0];
+  assert.equal(r.stale, true); assert.equal(r.status, "Needs fresh update");
+});
+test("undated tasks are unconfirmed and no next step is invented", () => {
+  const r = rows({ jobs: [job("a", { at: "not-a-date", next: "" })], time })[0];
+  assert.equal(r.stale, true); assert.equal(r.job.next, "");
+});
+test("open work stays above a more recent completed task", () => {
+  const r = rows({ jobs: [job(), job("a", { lane:"done",at:time })], time })[0];
+  assert.equal(r.job.lane, "open"); assert.equal(r.jobs.length, 2);
+});
+test("expired/revoked grants, root credentials and owner tasks do not inflate agent roster", () => {
+  assert.equal(rows({grants:[grant("a","tenant:root"),{...grant(),exp:time/1000},{...grant(),status:"revoked"}],jobs:[job("a",{agent:"you"})],time}).length,0);
+});
+test("exact identity matching never conflates claude with claude-operator", () => {
+  assert.equal(rows({ jobs:[job()], grants:[grant("a","agent:claude-operator")],time }).length,2);
+});
+test("search includes task and next step and does not mutate source task order", () => {
+  const jobs=[job("a",{lane:"done",at:time}),job()];
+  assert.equal(rows({jobs,query:"receipt",time}).length,1);
+  assert.equal(rows({jobs,query:"no-match",time}).length,0);
+  assert.equal(jobs[0].lane,"done");
+});
