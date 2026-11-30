@@ -4,7 +4,8 @@ import { HttpError, parseJson, sha256Hex, nowSec } from './util.js';
 import { remainingBudget, addUsage, normalizeUsage } from './policy.js';
 import { autonomyOf, decide } from './autonomy.js';
 import { validMeshScope } from './mesh-policy.js';
-import { issueReceipt } from './receipts.js';
+import { issueReceipt, setReceiptVisibility } from './receipts.js';
+import { recordEvent } from './db.js';
 
 const MARKET = 'https://market.meshtool.ai';
 const callIdOK = id => typeof id === 'string' && /^call_[a-f0-9]{32,64}$/.test(id);
@@ -29,7 +30,7 @@ async function signMeshReceipt(row) {
     const signed = await issueReceipt({
       kind: 'mesh.call', subject: row.receipt_id, tenant: row.tenant, grant: row.grant_id,
       result: meshReceiptResult(row), evidence: link ? [{ kind: 'market-receipt', ref: link }] : [],
-      isPublic: false,
+      isPublic: false, anonymous: true,
     });
     await sql`UPDATE mesh_invocations SET signed_receipt_id = ${signed.receipt.id}
       WHERE receipt_id = ${row.receipt_id} AND signed_receipt_id IS NULL`;
@@ -131,5 +132,19 @@ export async function readMeshReceipt(id, auth = null) {
     FROM mesh_invocations WHERE receipt_id = ${id} AND tenant = ${auth.tenant.id} AND grant_id IN (SELECT id FROM sub)` :
     await sql`SELECT receipt_id, capability, max_mesh, state, market_call_id, charged, signed_receipt_id, started_at, finished_at FROM mesh_invocations WHERE receipt_id = ${id}`;
   if (!rows.length) throw new HttpError(404, 'receipt_not_found');
-  return {...rows[0], links:meshLinks(rows[0])};
+  const signedId = rows[0].signed_receipt_id;
+  const open = !!signedId && !!(await sql`SELECT 1 FROM signed_receipts WHERE id = ${signedId} AND public = true`)[0];
+  return {...rows[0], signed_public: open, links:{...meshLinks(rows[0]), proof: open ? '/verify/' + signedId : null}};
+}
+
+// The buyer's choice, one receipt at a time. auth = null is the operator; a grant must be the
+// tenant's root grant, so an agent working under a sub-grant can never publish for its owner.
+export async function setMeshReceiptVisibility(id, body, auth = null) {
+  if (auth && Number(auth.row.depth) !== 0) throw new HttpError(403, 'owner_required', { hint: "publish with the tenant's root grant" });
+  if (typeof body?.public !== 'boolean') throw new HttpError(400, 'public_must_be_true_or_false');
+  const found = await readMeshReceipt(id, auth);
+  if (!found.signed_receipt_id) throw new HttpError(409, 'no_signed_receipt');
+  await setReceiptVisibility(found.signed_receipt_id, body.public);
+  await recordEvent('receipt.visibility', { id: found.signed_receipt_id, public: body.public }, auth?.tenant.id ?? null, auth ? auth.row.id : 'admin');
+  return readMeshReceipt(id, auth);
 }

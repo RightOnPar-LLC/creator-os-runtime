@@ -1,5 +1,5 @@
 {
-  "count": 261,
+  "count": 265,
   "appRoutes": [
     "ALL /api/*",
     "ALL /auth/*",
@@ -136,6 +136,10 @@
     "GET /api/mesh/receipts/:id",
     "GET /api/admin/mesh/receipts/:id",
     "GET /api/admin/mesh/receipts/:id",
+    "POST /api/mesh/receipts/:id/visibility",
+    "POST /api/mesh/receipts/:id/visibility",
+    "POST /api/admin/mesh/receipts/:id/visibility",
+    "POST /api/admin/mesh/receipts/:id/visibility",
     "POST /api/tours",
     "POST /api/tours",
     "GET /api/tours",
@@ -332,6 +336,8 @@
     "POST /api/mesh/call :: grant:mesh.call",
     "GET /api/mesh/receipts/:id :: grant:ledger.read",
     "GET /api/admin/mesh/receipts/:id :: admin",
+    "POST /api/mesh/receipts/:id/visibility :: grant:ledger.read",
+    "POST /api/admin/mesh/receipts/:id/visibility :: admin",
     "POST /api/tours :: grant:grant.issue",
     "GET /api/tours :: grant:grant.read",
     "POST /api/tours/renew :: grant",
