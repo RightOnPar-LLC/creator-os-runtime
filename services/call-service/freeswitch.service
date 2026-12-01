@@ -1,0 +1,19 @@
+[Unit]
+Description=FreeSWITCH (MeshTool Communications Platform, COMM-P2 proving ground)
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=meshtool
+Group=meshtool
+WorkingDirectory=/usr/local/freeswitch
+ExecStart=/usr/local/freeswitch/bin/freeswitch -nf -nonat
+ExecStop=/usr/local/freeswitch/bin/fs_cli -x "shutdown" || true
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

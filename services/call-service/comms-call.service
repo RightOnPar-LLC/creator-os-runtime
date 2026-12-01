@@ -1,0 +1,21 @@
+[Unit]
+Description=MeshTool Communications Platform - Call Service (COMM-P2)
+After=network.target nats.service
+Wants=nats.service
+
+[Service]
+Type=simple
+User=meshtool
+Group=meshtool
+ExecStart=/home/meshtool/bin/call-service
+Restart=always
+RestartSec=5
+# Env defaults live in the binary; override here if the install moves.
+# Environment=MESH_NATS_URL=nats://100.114.162.107:4222
+# Environment=MESH_ESL_ADDR=127.0.0.1:8021
+# Environment=MESH_ESL_PASSWORD_FILE=/home/meshtool/.config/comms/esl-password
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
