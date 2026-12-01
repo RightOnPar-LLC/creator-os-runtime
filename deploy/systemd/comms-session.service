@@ -1,0 +1,21 @@
+[Unit]
+Description=MeshTool Communications Platform - Session Service (COMM-P1)
+After=nats.service
+Wants=nats.service
+
+[Service]
+Type=simple
+User=meshtool
+Group=meshtool
+WorkingDirectory=/home/meshtool
+Environment=MESH_NATS_URL=nats://100.114.162.107:4222
+Environment=MESH_NATS_NKEY_SEED_FILE=/home/meshtool/.config/agent-bus/nats-bridge.creds
+Environment=MESH_SESSIONS_BUCKET=MESH_SESSIONS
+ExecStart=/home/meshtool/bin/session-service
+Restart=always
+RestartSec=5
+# No secret values here: the seed lives in its creds file (0600) and is
+# read at runtime via the env path only.
+
+[Install]
+WantedBy=multi-user.target
