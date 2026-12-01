@@ -1,0 +1,22 @@
+[package]
+name = "session-service"
+version = "0.1.0"
+edition = "2021"
+description = "MeshTool Communications Platform - Session Service (COMM-P1 Session Spine)"
+license = "MIT OR Apache-2.0"
+
+[[bin]]
+name = "session-service"
+path = "src/main.rs"
+
+[dependencies]
+async-nats = "0.42"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+futures = "0.3"
+bytes = "1"
+
+[dev-dependencies]
