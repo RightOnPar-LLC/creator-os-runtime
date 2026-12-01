@@ -1,0 +1,21 @@
+[Unit]
+Description=MeshTool Communications Platform - Data Service (COMM-P5)
+After=network.target nats.service docker.service
+Wants=nats.service docker.service
+
+[Service]
+Type=simple
+User=meshtool
+Group=meshtool
+ExecStart=/home/meshtool/bin/data-service
+Restart=always
+RestartSec=5
+# Env defaults live in the binary; override here if the install moves.
+# Environment=MESH_NATS_URL=nats://100.114.162.107:4222
+# Environment=MESH_DATA_PG_HOST=127.0.0.1
+# Environment=MESH_DATA_PG_PASSWORD_FILE=/home/meshtool/.config/comms/postgres-password
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
