@@ -1,0 +1,331 @@
+# MeshTool Communications Platform — one-command start (COMM-P6).
+#
+#   docker compose up -d
+#
+# Starts the WHOLE platform on the house VM from cold: NATS, FreeSWITCH,
+# LiveKit (+egress), all seven Rust services, the speech sidecar, Ollama,
+# Postgres, Redis, and the observability stack.
+#
+# Approach (honest record): the compose services run the LIVE VM binaries
+# via bind mounts from /home/meshtool/bin + /home/meshtool/.config/comms —
+# the same binaries the systemd units run — plus the same Docker images
+# the standalone containers already use. Nothing is rebuilt for compose
+# and no other phase's code is copied in: the four draft branches' service
+# binaries are already installed in /home/meshtool/bin by their own jobs.
+#
+# Networking: host mode for everything that binds loopback or the tailnet
+# IP today (NATS binds 100.114.162.107:4222; every service talks to
+# 127.0.0.1:* exactly as under systemd). Redis, Postgres and the node
+# exporter keep their current bridge mode with 127.0.0.1-only port
+# mappings, so no port becomes reachable beyond loopback that was not
+# already. No public ports.
+#
+# Cold test: stop the systemd platform + the standalone containers,
+# `docker compose up`, run cold-start-verify.py, `docker compose down`,
+# restart the systemd platform. See README.md and cold-start.sh.
+
+name: comms
+
+volumes:
+  comms-prometheus-data:
+    external: true
+
+x-rust-service: &rust-service
+  image: ubuntu:24.04
+  user: "1000:1000"
+  network_mode: host
+  restart: unless-stopped
+  volumes:
+    - /home/meshtool/bin:/home/meshtool/bin:ro
+    - /home/meshtool/.config/agent-bus:/home/meshtool/.config/agent-bus:ro
+    - /home/meshtool/.config/comms:/home/meshtool/.config/comms:ro
+
+services:
+  nats:
+    image: nats:2.15.3
+    user: "1000:1000"
+    network_mode: host
+    restart: unless-stopped
+    command: ["-config", "/etc/nats/nats.conf"]
+    volumes:
+      # nkey auth + the websocket TLS cert/key; the key is 0600 meshtool.
+      - /etc/nats:/etc/nats:ro
+      # JetStream store — the live data dir, shared with the systemd
+      # server (only one server runs at a time).
+      - /home/meshtool/shared/agent-bus/jetstream:/home/meshtool/shared/agent-bus/jetstream
+
+  freeswitch:
+    image: ubuntu:24.04
+    user: "1000:1000"
+    network_mode: host
+    restart: unless-stopped
+    working_dir: /usr/local/freeswitch
+    # sofia-sip + spandsp live in /usr/local/lib (source-built, P2);
+    # libfreeswitch lives in the install tree.
+    environment:
+      LD_LIBRARY_PATH: /usr/local/lib:/usr/local/freeswitch/lib
+    command: ["/usr/local/freeswitch/bin/freeswitch", "-nf", "-nonat"]
+    volumes:
+      - /usr/local/freeswitch:/usr/local/freeswitch
+      - /usr/local/lib:/usr/local/lib:ro
+      # ubuntu:24.04 is minimal: the host's FreeSWITCH binary needs
+      # these system libs, which the image does not ship. Each is one
+      # file bind-mount. The list was derived iteratively with
+      # fs-ldd.sh (ldd hides transitive deps behind missing libs, so
+      # one pass never shows the full set — it took four rounds to
+      # reach zero missing, binary + fs_cli + all 44 modules). The host
+      # and the image are both Ubuntu 24.04.
+      - /usr/lib/x86_64-linux-gnu/libsqlite3.so.0:/usr/lib/x86_64-linux-gnu/libsqlite3.so.0:ro
+      - /usr/lib/x86_64-linux-gnu/libfreetype.so.6:/usr/lib/x86_64-linux-gnu/libfreetype.so.6:ro
+      - /usr/lib/x86_64-linux-gnu/libcurl.so.4:/usr/lib/x86_64-linux-gnu/libcurl.so.4:ro
+      - /usr/lib/x86_64-linux-gnu/libpcre.so.3:/usr/lib/x86_64-linux-gnu/libpcre.so.3:ro
+      - /usr/lib/x86_64-linux-gnu/libspeex.so.1:/usr/lib/x86_64-linux-gnu/libspeex.so.1:ro
+      - /usr/lib/x86_64-linux-gnu/libspeexdsp.so.1:/usr/lib/x86_64-linux-gnu/libspeexdsp.so.1:ro
+      - /usr/lib/x86_64-linux-gnu/libedit.so.2:/usr/lib/x86_64-linux-gnu/libedit.so.2:ro
+      - /usr/lib/x86_64-linux-gnu/libpng16.so.16:/usr/lib/x86_64-linux-gnu/libpng16.so.16:ro
+      - /usr/lib/x86_64-linux-gnu/libodbc.so.2:/usr/lib/x86_64-linux-gnu/libodbc.so.2:ro
+      - /usr/lib/x86_64-linux-gnu/libtiff.so.6:/usr/lib/x86_64-linux-gnu/libtiff.so.6:ro
+      - /usr/lib/x86_64-linux-gnu/libjpeg.so.8:/usr/lib/x86_64-linux-gnu/libjpeg.so.8:ro
+      - /usr/lib/x86_64-linux-gnu/libbrotlidec.so.1:/usr/lib/x86_64-linux-gnu/libbrotlidec.so.1:ro
+      - /usr/lib/x86_64-linux-gnu/libnghttp2.so.14:/usr/lib/x86_64-linux-gnu/libnghttp2.so.14:ro
+      - /usr/lib/x86_64-linux-gnu/librtmp.so.1:/usr/lib/x86_64-linux-gnu/librtmp.so.1:ro
+      - /usr/lib/x86_64-linux-gnu/libssh.so.4:/usr/lib/x86_64-linux-gnu/libssh.so.4:ro
+      - /usr/lib/x86_64-linux-gnu/libpsl.so.5:/usr/lib/x86_64-linux-gnu/libpsl.so.5:ro
+      - /usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2:/usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2:ro
+      - /usr/lib/x86_64-linux-gnu/libldap.so.2:/usr/lib/x86_64-linux-gnu/libldap.so.2:ro
+      - /usr/lib/x86_64-linux-gnu/liblber.so.2:/usr/lib/x86_64-linux-gnu/liblber.so.2:ro
+      - /usr/lib/x86_64-linux-gnu/libbsd.so.0:/usr/lib/x86_64-linux-gnu/libbsd.so.0:ro
+      - /usr/lib/x86_64-linux-gnu/libltdl.so.7:/usr/lib/x86_64-linux-gnu/libltdl.so.7:ro
+      - /usr/lib/x86_64-linux-gnu/libwebp.so.7:/usr/lib/x86_64-linux-gnu/libwebp.so.7:ro
+      - /usr/lib/x86_64-linux-gnu/libLerc.so.4:/usr/lib/x86_64-linux-gnu/libLerc.so.4:ro
+      - /usr/lib/x86_64-linux-gnu/libjbig.so.0:/usr/lib/x86_64-linux-gnu/libjbig.so.0:ro
+      - /usr/lib/x86_64-linux-gnu/libdeflate.so.0:/usr/lib/x86_64-linux-gnu/libdeflate.so.0:ro
+      - /usr/lib/x86_64-linux-gnu/libbrotlicommon.so.1:/usr/lib/x86_64-linux-gnu/libbrotlicommon.so.1:ro
+      - /usr/lib/x86_64-linux-gnu/libkrb5.so.3:/usr/lib/x86_64-linux-gnu/libkrb5.so.3:ro
+      - /usr/lib/x86_64-linux-gnu/libk5crypto.so.3:/usr/lib/x86_64-linux-gnu/libk5crypto.so.3:ro
+      - /usr/lib/x86_64-linux-gnu/libkrb5support.so.0:/usr/lib/x86_64-linux-gnu/libkrb5support.so.0:ro
+      - /usr/lib/x86_64-linux-gnu/libsasl2.so.2:/usr/lib/x86_64-linux-gnu/libsasl2.so.2:ro
+      - /usr/lib/x86_64-linux-gnu/libsharpyuv.so.0:/usr/lib/x86_64-linux-gnu/libsharpyuv.so.0:ro
+      - /usr/lib/x86_64-linux-gnu/libldns.so.3:/usr/lib/x86_64-linux-gnu/libldns.so.3:ro
+      - /usr/lib/x86_64-linux-gnu/liblua5.4.so.0:/usr/lib/x86_64-linux-gnu/liblua5.4.so.0:ro
+      - /usr/lib/x86_64-linux-gnu/libopus.so.0:/usr/lib/x86_64-linux-gnu/libopus.so.0:ro
+      - /usr/lib/x86_64-linux-gnu/libpq.so.5:/usr/lib/x86_64-linux-gnu/libpq.so.5:ro
+      - /usr/lib/x86_64-linux-gnu/libsndfile.so.1:/usr/lib/x86_64-linux-gnu/libsndfile.so.1:ro
+      - /usr/lib/x86_64-linux-gnu/libkeyutils.so.1:/usr/lib/x86_64-linux-gnu/libkeyutils.so.1:ro
+      - /usr/lib/x86_64-linux-gnu/libFLAC.so.12:/usr/lib/x86_64-linux-gnu/libFLAC.so.12:ro
+      - /usr/lib/x86_64-linux-gnu/libmp3lame.so.0:/usr/lib/x86_64-linux-gnu/libmp3lame.so.0:ro
+      - /usr/lib/x86_64-linux-gnu/libmpg123.so.0:/usr/lib/x86_64-linux-gnu/libmpg123.so.0:ro
+      - /usr/lib/x86_64-linux-gnu/libogg.so.0:/usr/lib/x86_64-linux-gnu/libogg.so.0:ro
+      - /usr/lib/x86_64-linux-gnu/libvorbis.so.0:/usr/lib/x86_64-linux-gnu/libvorbis.so.0:ro
+      - /usr/lib/x86_64-linux-gnu/libvorbisenc.so.2:/usr/lib/x86_64-linux-gnu/libvorbisenc.so.2:ro
+
+  livekit:
+    image: livekit/livekit-server:v1.8.4
+    network_mode: host
+    restart: unless-stopped
+    entrypoint: ["/livekit-server"]
+    command: ["--config", "/etc/livekit.yaml", "--bind", "127.0.0.1"]
+    volumes:
+      - /home/meshtool/comms-livekit/livekit.yaml:/etc/livekit.yaml:ro
+
+  livekit-egress:
+    image: livekit/egress:v1.8.4
+    user: egress
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      EGRESS_CONFIG_FILE: /etc/egress.yaml
+    volumes:
+      - /home/meshtool/comms-media/egress-out:/out
+      - /home/meshtool/comms-livekit/egress.yaml:/etc/egress.yaml:ro
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--bind", "0.0.0.0", "--protected-mode", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - /home/meshtool/comms-redis/data:/data
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    env_file:
+      - /home/meshtool/.config/comms/postgres-env
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - /home/meshtool/comms-postgres/data:/var/lib/postgresql/data
+
+  prometheus:
+    image: prom/prometheus:latest
+    user: root
+    network_mode: host
+    restart: unless-stopped
+    entrypoint: ["/bin/prometheus"]
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.listen-address=127.0.0.1:9090"
+    volumes:
+      - comms-prometheus-data:/prometheus
+      - /home/meshtool/comms-obs/prometheus:/etc/prometheus
+
+  grafana:
+    image: grafana/grafana:latest
+    user: root
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana-admin
+    volumes:
+      - /home/meshtool/comms-obs/grafana/dashboards:/etc/grafana/dashboards:ro
+      - /home/meshtool/.config/comms/grafana-admin:/run/secrets/grafana-admin:ro
+      - /home/meshtool/comms-obs/grafana:/var/lib/grafana
+      - /home/meshtool/comms-obs/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - /home/meshtool/comms-obs/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+
+  nats-exporter:
+    image: natsio/prometheus-nats-exporter:latest
+    network_mode: host
+    restart: unless-stopped
+    command: ["-varz", "-connz", "-jsz", "streams", "-addr", "127.0.0.1", "-port", "7777", "http://127.0.0.1:8222"]
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    user: nobody
+    restart: unless-stopped
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($|/)"
+    ports:
+      - "127.0.0.1:9100:9100"
+    volumes:
+      - /:/rootfs:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+
+  ollama:
+    image: ollama/ollama:0.12.6
+    user: "999:987"
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      HOME: /usr/share/ollama
+    command: ["serve"]
+    volumes:
+      # The host's model store (nomic-embed-text + llama3.1:8b already
+      # downloaded); running as the ollama uid so nothing in it ends
+      # up root-owned for the systemd service afterwards.
+      - /usr/share/ollama/.ollama:/usr/share/ollama/.ollama
+
+  session-service:
+    <<: *rust-service
+    depends_on: [nats]
+    environment:
+      MESH_NATS_URL: nats://100.114.162.107:4222
+      MESH_NATS_NKEY_SEED_FILE: /home/meshtool/.config/agent-bus/nats-bridge.creds
+      MESH_SESSIONS_BUCKET: MESH_SESSIONS
+    command: ["/home/meshtool/bin/session-service"]
+
+  call-service:
+    <<: *rust-service
+    depends_on: [nats, freeswitch]
+    command: ["/home/meshtool/bin/call-service"]
+
+  room-service:
+    <<: *rust-service
+    depends_on: [nats, livekit, redis]
+    environment:
+      MESH_NATS_URL: nats://100.114.162.107:4222
+      MESH_NATS_NKEY_SEED_FILE: /home/meshtool/.config/agent-bus/nats-bridge.creds
+      MESH_ROOMS_BUCKET: MESH_ROOMS
+      MESH_LIVEKIT_URL: http://127.0.0.1:7880
+      MESH_LIVEKIT_KEYS_FILE: /home/meshtool/.config/comms/livekit-keys
+    command: ["/home/meshtool/bin/room-service"]
+
+  media-service:
+    <<: *rust-service
+    depends_on: [nats, livekit, room-service]
+    environment:
+      MESH_NATS_URL: nats://100.114.162.107:4222
+      MESH_NATS_NKEY_SEED_FILE: /home/meshtool/.config/agent-bus/nats-bridge.creds
+      MESH_MEDIA_BUCKET: MESH_MEDIA
+      MESH_LIVEKIT_URL: http://127.0.0.1:7880
+      MESH_LIVEKIT_KEYS_FILE: /home/meshtool/.config/comms/livekit-keys
+      MESH_EGRESS_OUT_DIR: /home/meshtool/comms-media/egress-out
+    volumes:
+      - /home/meshtool/bin:/home/meshtool/bin:ro
+      - /home/meshtool/.config/agent-bus:/home/meshtool/.config/agent-bus:ro
+      - /home/meshtool/.config/comms:/home/meshtool/.config/comms:ro
+      - /home/meshtool/comms-media/egress-out:/home/meshtool/comms-media/egress-out
+    command: ["/home/meshtool/bin/media-service"]
+
+  speech:
+    # The host venv's python is a symlink to /usr/bin/python3, which
+    # does not exist in ubuntu:24.04 — so the sidecar runs under the
+    # python:3.12 image (same CPython 3.12 as the venv) with the venv's
+    # site-packages on PYTHONPATH. The venv itself is only a library
+    # dir here; no venv binary is executed.
+    image: python:3.12-slim-bookworm
+    user: "1000:1000"
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      SPEECH_PORT: "8899"
+      HOME: /home/meshtool
+      PYTHONPATH: /home/meshtool/comms-stt/.venv/lib/python3.12/site-packages
+    command: ["python", "/home/meshtool/bin/speech-server.py"]
+    volumes:
+      - /home/meshtool/bin:/home/meshtool/bin:ro
+      - /home/meshtool/comms-stt:/home/meshtool/comms-stt:ro
+      - /home/meshtool/comms-tts:/home/meshtool/comms-tts:ro
+      # faster-whisper model cache (already downloaded on the host).
+      - /home/meshtool/.cache:/home/meshtool/.cache
+      # The sidecar shells out to ffmpeg (MP4/ogg -> PCM). The host
+      # ffmpeg needs its whole Ubuntu lib tree, so the container uses
+      # the static build at /home/meshtool/comms-ffmpeg/ffmpeg instead.
+      - /home/meshtool/comms-ffmpeg/ffmpeg:/usr/bin/ffmpeg:ro
+
+  agent-media-service:
+    <<: *rust-service
+    depends_on: [nats, room-service, speech, ollama]
+    environment:
+      MESH_NATS_URL: nats://100.114.162.107:4222
+      MESH_SPEECH_URL: http://127.0.0.1:8899
+      MESH_ENGINE_URL: http://127.0.0.1:11434
+      MESH_ENGINE_MODEL: llama3.1:8b
+    volumes:
+      - /home/meshtool/bin:/home/meshtool/bin:ro
+      - /home/meshtool/.config/agent-bus:/home/meshtool/.config/agent-bus:ro
+      - /home/meshtool/.config/comms:/home/meshtool/.config/comms:ro
+      # wav/ogg scratch (create_dir_all at startup — without this the
+      # service exits PermissionDenied, proved in the cold test).
+      - /home/meshtool/comms-agent-media:/home/meshtool/comms-agent-media
+      # egress files it reads back for STT.
+      - /home/meshtool/comms-media/egress-out:/home/meshtool/comms-media/egress-out
+      # `lk` (publishes TTS audio into rooms) and the static ffmpeg
+      # (wav -> opus) it shells out to.
+      - /home/meshtool/build/lk:/home/meshtool/build/lk:ro
+      - /home/meshtool/comms-ffmpeg/ffmpeg:/usr/bin/ffmpeg:ro
+    command: ["/home/meshtool/bin/agent-media-service"]
+
+  data-service:
+    <<: *rust-service
+    depends_on: [nats, postgres, redis, ollama]
+    command: ["/home/meshtool/bin/data-service"]
+
+  identity-service:
+    <<: *rust-service
+    depends_on: [nats, postgres]
+    command: ["/home/meshtool/bin/identity-service"]
+
+  gateway-service:
+    <<: *rust-service
+    depends_on: [nats, postgres, identity-service]
+    command: ["/home/meshtool/bin/gateway-service"]

@@ -1,0 +1,26 @@
+[package]
+name = "gateway-service"
+version = "0.1.0"
+edition = "2021"
+description = "MeshTool Communications Platform - Gateway Service (COMM-P6 Multi-tenant)"
+license = "MIT OR Apache-2.0"
+
+[[bin]]
+name = "gateway-service"
+path = "src/main.rs"
+
+[dependencies]
+async-nats = "0.42"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+futures = "0.3"
+bytes = "1"
+axum = "0.8"
+tokio-postgres = { version = "0.7", features = ["with-chrono-0_4", "with-serde_json-1"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+async-trait = "0.1"
+
+[dev-dependencies]
