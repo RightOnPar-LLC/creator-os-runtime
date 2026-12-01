@@ -216,3 +216,26 @@ remain separate. Bundle and12 projection tests pass. NOT DEPLOYED.
 Next owner Codex/release: first ship Foundry runtime-live-map branch through its
 existing release gate, then merge this Runtime follow-up and verify signed-in
 end-to-end. Do not merge first and display the old unfocused board as a live map.
+
+## 2026-11-30 Member UI hardening — work208, Codex / claim752
+
+**State: READY FOR REVIEW.** Destination: runtime.meshtool.ai. Branch:
+codex/runtime-ui-trifecta-20261130. This supersedes the previous merge-wait route:
+the connected view is already merged in PR110 (6cef470), while live rollout of
+the paired focused DevDesk board still requires its guarded release.
+
+DW requires a clear member UI before the live agent adapter. Lists now preview
+four items with explicit remainder controls, plain labels and a pink tap shortcut.
+Private session loss clears records; refresh preserves deliberate disclosure and
+exact task/request identity. No new adapter, grant or backend action is added.
+
+Evidence: source suite passed; 18 affected projection/behavior tests; production
+bundle; integrated local sample Chromium at1360/390/320 with no overflow or page
+exceptions. Twelve browser mutation controls and the paired stale-poll batch
+control reject their intended defects. Independent implementation and refute
+reviews closed the findings. See docs/specs/runtime-estate-map.md.
+
+Next owner: Codex/release. File paired Runtime/Foundry UI PRs, verify source checks,
+then follow Foundry desk/RELEASE.md for the exact merged SHA. Verify the combined
+signed-in surface after rollout. Adapter work229 remains NOT BUILT and held until
+that UI check; retain prior NATS durability proof. No live UI claim from fixtures.

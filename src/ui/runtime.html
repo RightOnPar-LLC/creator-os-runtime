@@ -227,17 +227,17 @@ table.t tr:last-child td{border-bottom:0}
     <div class="guill" aria-hidden="true"></div>
 
     <div class="body">
-      <aside class="rail" aria-label="Worlds and tabs">
+      <aside class="rail" aria-label="Workspaces and tools">
         <div class="grp"><span class="kick">Workspaces</span><div id="worlds"></div></div>
-        <div class="grp"><span class="kick">Tabs · estate</span><div id="tabs"></div></div>
+        <div class="grp"><span class="kick">Connected tools</span><div id="tabs"></div></div>
         <div class="grp"><span class="kick">Pages</span>
           <a class="tab" href="/loop"><span class="ini">LP</span><span class="t"><b>The loop</b><span>a world, live</span></span></a>
           <a class="tab" href="/card"><span class="ini">CD</span><span class="t"><b>Card</b><span>a person's world</span></span></a>
           <a class="tab" href="/invite"><span class="ini gold">IN</span><span class="t"><b>Invite</b><span>choose your way in</span></span></a>
         </div>
         <div class="cell-private">
-          <span class="kick">The private cell · agents never see</span>
-          <span class="note" style="font-size:12px">Keys, passwords and banking stay off this runtime. Agents only ever hold grants.</span>
+          <span class="kick">Private account details</span>
+          <span class="note" style="font-size:12px">Review what an agent can access before connecting a tool.</span>
           <button class="btn crown" type="button" id="crown2">Emergency stop all agents</button>
         </div>
       </aside>
@@ -245,9 +245,9 @@ table.t tr:last-child td{border-bottom:0}
       <main class="loupe" id="main" tabindex="-1">
         <div class="lhead">
           <div style="display:flex;flex-direction:column;gap:4px">
-            <span class="k"><span class="kick" id="lexKick">The Loupe · RightOnPar estate</span><span class="stamp" id="hall"><i></i>Hallmarked</span></span>
-            <h1 id="title">Everyone and everything on your Mesh</h1>
-            <p style="margin:0;font-size:14px;color:var(--text2);line-height:1.45">This is the control room for Dw's Mesh — the place where he watches his agents, hands out access, and signs off on what they do.</p>
+            <span class="k"><span class="kick" id="lexKick">MeshTool Runtime</span><span class="stamp" id="hall"><i></i>Runtime status</span></span>
+            <h1 id="title">Your agents</h1>
+            <p style="margin:0;font-size:14px;color:var(--text2);line-height:1.45">See what is happening, review a request, or pick up a task.</p>
           </div>
           <div class="act" id="headAct"></div>
         </div>
@@ -258,31 +258,31 @@ table.t tr:last-child td{border-bottom:0}
           <div class="wallet-links"><a href="https://wallet.meshtool.ai/?view=details">Full ledger and wallet settings</a><a href="https://market.meshtool.ai/check">Check a receipt</a></div>
         </section>
   <section id="runtimeEstate" class="live-estate" hidden aria-label="Live estate work">
-    <h2>Your estate at work</h2><p class="note">Tasks, shipping progress and pink taps from your connected desk. This panel uses your desk sign-in; the workspace filter below applies to Runtime records.</p>
+    <h2>Work across your estate</h2><p class="note">Connected agent work and requests. This map uses your DevDesk account; the workspace filter applies only to the Runtime records below.</p>
     <iframe title="Estate activity and approvals" data-src="https://devdesk.meshtool.ai/board?surface=runtime#p-journey" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" class="estate-live-frame"></iframe>
-    <p class="note">If sign-in is needed, <a href="https://devdesk.meshtool.ai/board?surface=runtime#p-journey" target="_blank" rel="noopener noreferrer">open the secure connection</a>, then reload Runtime. Your existing requests keep their original permissions.</p>
+    <p class="note">Need to sign in? <a href="https://devdesk.meshtool.ai/board?surface=runtime#p-journey" target="_blank" rel="noopener noreferrer">open the secure connection</a>, then reload Runtime. </p>
   </section>
         <div id="view" style="display:flex;flex-direction:column;gap:14px;min-width:0"></div>
       </main>
 
       <aside class="cog" aria-label="COG panel">
-        <div class="hd"><span class="badge">COG</span><span style="display:flex;flex-direction:column"><b style="font-size:15px">COG</b><span class="mono" style="font-size:10px;color:var(--dim)">your stand-in · the movement's mainspring</span></span><span class="mono" id="cogMode" style="margin-left:auto;font-size:10px;color:var(--accent)">WATCHING</span></div>
+        <div class="hd"><span class="badge">COG</span><span style="display:flex;flex-direction:column"><b style="font-size:15px">COG</b><span class="mono" style="font-size:10px;color:var(--dim)">your assistant</span></span><span class="mono" id="cogMode" style="margin-left:auto;font-size:10px;color:var(--accent)">WATCHING</span></div>
         <div class="atelier">
-          <div class="mono" style="display:flex;align-items:center;gap:8px;font-size:10px;color:#b9e9e1"><span class="dot pulse" id="atDot"></span><span id="atKick">ATELIER · LAST MOVE</span></div>
+          <div class="mono" style="display:flex;align-items:center;gap:8px;font-size:10px;color:#b9e9e1"><span class="dot pulse" id="atDot"></span><span id="atKick">LAST UPDATE</span></div>
           <span id="atText" style="font-size:13px;color:var(--text2);line-height:1.45">Sign in to watch what COG and the agents are doing.</span>
           <a class="btn go" href="https://deck.meshtool.ai/" target="_blank" rel="noopener">Talk to COG on the deck</a>
         </div>
         <div class="marks" aria-live="polite">
-          <span class="kick">Hallmarks · live · every node</span>
+          <span class="kick">Recent activity</span>
           <div id="marks" style="display:flex;flex-direction:column;gap:6px"></div>
         </div>
-        <span class="note" style="font-size:12px">COG proposes, the runtime signs. Only the gold seal comes back to you.</span>
+        <span class="note" style="font-size:12px">Requests that need your decision appear as pink taps.</span>
       </aside>
     </div>
 
     <footer class="foot">
-      <span><span style="color:var(--accent)">●</span> spine · events bus</span>
-      <span>assay · ledger from hallmarks</span>
+      <span><span style="color:var(--accent)">●</span> Recorded activity</span>
+      <span>Spending and work records</span>
       <span id="footCell">cell · all worlds</span>
       <span class="stamp" id="prov" style="height:16px;font-size:8px"><i></i>Provenance intact</span>
       <span class="end" id="footVer">runtime.meshtool.ai</span>
@@ -306,16 +306,26 @@ const when = (v) => { const d = new Date(typeof v === "number" && v < 1e12 ? v *
 const ss = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} } };
 
 const S = { signed: false, K: ss.get("cos_admin"), health: null, status: null, overview: null, tenants: [], grants: [], approvals: [], events: [], world: "", mode: "go", q: "", sel: null, view: "", busy: false, msg: "" };
+let privateEpoch = 0;
 
 // ---- the wire ---------------------------------------------------------------------------------
 async function api(path, opts = {}) {
+  const epoch = privateEpoch;
   const h = { ...(opts.body ? { "content-type": "application/json" } : {}), ...(opts.headers || {}) };
   if (S.K && !h.authorization) h.authorization = "Bearer " + S.K;
   const r = await fetch(path, { ...opts, headers: h, credentials: "same-origin" });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && !opts.headers?.authorization) { S.signed = false; syncEstateFrame(); if (S.K) { S.K = null; ss.set("cos_admin", null); } }
+  if (epoch !== privateEpoch && !opts.headers?.authorization) { const e = new Error("Sign-in changed; reload this view."); e.status = 401; throw e; }
+  if (r.status === 401 && !opts.headers?.authorization) { S.signed = false; syncEstateFrame(); clearPrivateView(); if (S.K) { S.K = null; ss.set("cos_admin", null); } }
   if (!r.ok) { const e = new Error(j.error || "http " + r.status); e.status = r.status; e.detail = j; throw e; }
   return j;
+}
+function clearPrivateView() {
+  privateEpoch++;
+  S.signed = false; S.overview = null; S.tenants = []; S.grants = []; S.approvals = []; S.events = []; S.sel = null;
+  R.jobs = null; R.at = 0; R.attempt = 0; R.error = false;
+  compactOpen.clear(); compactSelections.clear();
+  syncEstateFrame(); chrome(); signin();
 }
 const pub = (p) => fetch(p, { credentials: "same-origin" }).then((r) => r.json()).catch(() => null);
 
@@ -341,18 +351,18 @@ const evTone = (t) => { t = String(t); return /fail|crash|denied|revok|paused/.t
 
 // ---- views -----------------------------------------------------------------------------------
 const VIEWS = {
-  "": { title: "Your estate at work", nav: "Agents", lex: "The Loupe" },
+  "": { title: "Your agents", nav: "Agents", lex: "Agents" },
   wallet: { title: "Your wallet", nav: "Wallet", lex: "MeshMarket credits" },
   grants: { title: "Who has access?", nav: "Access", lex: "Permissions" },
   worlds: { title: "Workspaces", nav: "Workspaces", lex: "Workspaces", one: "See the workspaces on this Runtime and their current status.", api: "/api/tenants", key: "tenants", cols: ["name", "tier", "status", "deploys_period", "created_at", "id"] },
-  receipts: { title: "Receipts", nav: "Receipts", lex: "Hallmarks", one: "Every action the runtime, COG and the agents took, newest first.", api: "/api/admin/events", key: "events", cols: ["ts", "type", "actor", "tenant", "data"] },
-  ledger: { title: "Ledger", nav: "Ledger", lex: "Assay", one: "Every reserve, settle and release: the money trail.", api: "/api/admin/ledger", key: "ledger", cols: ["ts", "kind", "usd_cents", "calls", "tenant", "note"] },
-  workers: { title: "Workers", nav: "Workers", lex: "Escapement", one: "What is deployed, planned, or failed.", api: "/api/admin/deploys", key: "deploys", cols: ["name", "template", "status", "executed", "tenant", "created_at"] },
-  intake: { title: "Intake", nav: "Intake", lex: "Threshold", one: "What arrived from Stripe, Railway, GitHub, the Brain and the Mesh.", api: "/api/admin/webhooks", key: "webhooks", cols: ["source", "type", "received_at", "handled", "result"] },
-  outbox: { title: "Outbox", nav: "Outbox", lex: "Patina", one: "What is on its way to the Brain and the memory bridge.", api: "/api/admin/outbox", key: "outbox", cols: ["kind", "attempts", "next_at", "done", "last_error", "created_at"] },
-  resume: { title: "Pick up where you left off", nav: "Resume", lex: "The Mainspring", one: "Each agent's last run, where it stopped, and the exact next step. Copy a hand-back brief and give it to the agent." },
-  memory: { title: "Memory", nav: "Memory", lex: "Patina", one: "What the runtime remembers, in the order it happened." },
-  guardrails: { title: "Guardrails", nav: "Guardrails", lex: "The Bezel", one: "The floors that never move, the Crown, and what is armed." },
+  receipts: { title: "Receipts", nav: "Receipts", lex: "Work records", one: "Recorded Runtime events. Open a linked receipt to inspect an outcome.", api: "/api/admin/events", key: "events", cols: ["ts", "type", "actor", "tenant", "data"] },
+  ledger: { title: "Ledger", nav: "Ledger", lex: "Spending", one: "Every reserve, settle and release: the money trail.", api: "/api/admin/ledger", key: "ledger", cols: ["ts", "kind", "usd_cents", "calls", "tenant", "note"] },
+  workers: { title: "Workers", nav: "Workers", lex: "Deployed services", one: "What is deployed, planned, or failed.", api: "/api/admin/deploys", key: "deploys", cols: ["name", "template", "status", "executed", "tenant", "created_at"] },
+  intake: { title: "Intake", nav: "Incoming", lex: "Incoming events", one: "What arrived from Stripe, Railway, GitHub, the Brain and the Mesh.", api: "/api/admin/webhooks", key: "webhooks", cols: ["source", "type", "received_at", "handled", "result"] },
+  outbox: { title: "Outbox", nav: "Outgoing", lex: "Saved records", one: "What is on its way to the Brain and the memory bridge.", api: "/api/admin/outbox", key: "outbox", cols: ["kind", "attempts", "next_at", "done", "last_error", "created_at"] },
+  resume: { title: "Pick up where you left off", nav: "Tasks", lex: "Task updates", one: "See the last update and next step for each task." },
+  memory: { title: "Memory", nav: "Memory", lex: "Saved records", one: "What the runtime remembers, in the order it happened." },
+  guardrails: { title: "Guardrails", nav: "Safety", lex: "Safety", one: "Review access rules, connected services and the emergency pause." },
 };
 const ALIAS = { access: "grants", workspaces: "worlds", tenants: "worlds", events: "receipts", deploys: "workers", webhooks: "intake", hub: "" };
 
@@ -368,9 +378,11 @@ function parseRoute() {
 function setHead(k) {
   const v = VIEWS[k] || VIEWS[""];
   $("title").textContent = k === "connect" ? "An app wants in" : v.title;
-  $("lexKick").textContent = (k === "connect" ? "The Threshold" : v.lex) + " · RightOnPar estate";
+  $("lexKick").textContent = (k === "connect" ? "Connect an app" : v.lex) + " · MeshTool";
   document.title = (k ? (k === "connect" ? "Connect" : v.title) + " · " : "") + "Runtime";
-  $("secnav").innerHTML = Object.entries(VIEWS).map(([key, x]) => `<a href="#/${key}" ${key === k ? 'aria-current="page"' : ""}>${esc(x.nav)}</a>`).join("");
+  const sections = ["", "receipts", "grants", "resume", ...Object.keys(VIEWS).filter(key => !["", "receipts", "grants", "resume"].includes(key))];
+  revealSelection("sections", k, sections.indexOf(k) >= 4);
+  replaceUI($("secnav"), compactList(sections, key => `<a href="#/${key}" ${key === k ? 'aria-current="page"' : ""}>${esc(VIEWS[key].nav)}</a>`, "sections", "sections"));
   $("q").value = S.mode === "find" ? S.q : "runtime.meshtool.ai / " + (k || "overview");
   $("headAct").innerHTML = "";
 }
@@ -468,52 +480,29 @@ function findOk(r) { return !S.q || JSON.stringify(r).toLowerCase().includes(S.q
 
 function overview() {
   const g = S.grants.filter(live).filter(inWorld).filter(findOk);
-  const bySub = new Map();
-  g.forEach((x) => { const k = x.sub + "|" + x.tenant; const o = bySub.get(k) || { sub: x.sub, tenant: x.tenant, n: 0, depth: +x.depth, at: 0 }; o.n++; o.at = Math.max(o.at, new Date(x.created_at).getTime() || 0); bySub.set(k, o); });
-  const seats = [...bySub.values()].sort((a, b) => (a.depth === 0) - (b.depth === 0) || b.at - a.at);
-  const warrants = g.filter((x) => +x.depth > 0).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5);
-  const pulled = !!(S.health && S.health.killSwitch);
-  const pend = S.approvals.filter(inWorld).filter((a) => (a.status || "pending") === "pending");
-  if (S.sel && !pend.find((a) => a.id === S.sel)) S.sel = null;
+  const pend = S.approvals.filter(inWorld).filter(a => (a.status || "pending") === "pending");
+  if (S.sel && !pend.some(a => a.id === S.sel)) S.sel = null;
   if (!S.sel && pend[0]) S.sel = pend[0].id;
-  const worldsOn = [...new Set(g.map((x) => x.tenant))];
-  $("headAct").innerHTML = `<a class="btn go" href="/loop${S.world ? "?world=" + encodeURIComponent(S.world) : ""}">Watch the loop</a>`;
-  $("view").innerHTML = `
-
-  <details><summary>Runtime task reports and local approvals</summary><section id="agentBoard" class="agent-board" aria-label="Agent workflows"></section></details>
-  <details class="agent-support"><summary>Permissions and guardrails</summary>
-  <div class="three">
-    <section class="card" aria-label="Seats">
-      <div class="ch"><h2>Seats</h2><span class="kick">Jewels · agents · people</span></div>
-      <div style="display:flex;flex-direction:column;gap:7px">${seats.slice(0, 6).map((s) => { const [n, d] = who(s.sub); return `<div class="row"><span class="dot ${s.depth === 0 ? "gold" : ""} ${s.depth > 0 ? "pulse" : ""}"></span><b style="font-weight:600">${esc(n)}</b><span class="sub">${esc(d)}${S.world ? "" : " · " + esc(tname(s.tenant))}</span><span class="tag">${s.n > 1 ? s.n + " KEYS" : "HOLDS 1"}</span></div>`; }).join("") || '<span class="note">No one holds a live grant.</span>'}${seats.length > 6 ? `<a class="note" href="#/grants">+${seats.length - 6} more</a>` : ""}</div>
-      <div class="chips" style="margin-top:auto">${worldsOn.slice(0, 4).map((t, i) => `<span class="pill" style="border-color:${SW[i % SW.length]};color:${SW[i % SW.length]}">${esc(tname(t).toUpperCase())}</span>`).join("")}</div>
+  // A linked request beyond the first four remains visible, without changing its identity.
+  revealSelection("runtime-approvals", S.sel, pend.findIndex(a => a.id === S.sel) >= 4);
+  const approval = a => `<button class="item" type="button" data-ap="${esc(a.id)}" aria-current="${a.id === S.sel}"><span class="m">${esc(tname(a.tenant))}<span>${ago(a.created_at)}</span></span><b>${esc(actionLabel(a))}</b><span class="s">${esc(asker(a))}</span></button>`;
+  $("headAct").innerHTML = `<button class="btn estate-tap" type="button" id="runtimeApprovalJump">Your pink taps · ${pend.length}</button><a class="btn" href="#/resume">Task history</a>`;
+  replaceUI($("view"), `
+    <section class="inbox" aria-label="Runtime approvals">
+      <div class="list"><div class="lh"><h2>Your pink taps</h2><span class="count ${pend.length ? "" : "zero"}">${pend.length}</span></div>
+        <p class="note inbox-note">Requests for the selected Runtime workspace.</p>
+        ${compactList(pend, approval, "runtime-approvals", "requests") || '<div class="empty">No pending requests.</div>'}
+      </div><article class="pane" id="pane" aria-label="Selected request"></article>
     </section>
-    <section class="card" aria-label="Live grants">
-      <div class="ch"><h2>Warrants</h2><span class="kick">One job each</span></div>
-      ${warrants.map((w) => { const [n] = who(w.sub); const u = used(w); return `<div style="display:flex;flex-direction:column;gap:5px"><div class="row"><span>${esc(n)}</span><span class="tag">${esc((w.caps || []).slice(0, 2).join(" · ") || "—")}</span></div><div class="bar2" title="${Math.round(u * 100)}% of budget used"><i class="${u > 0.8 ? "gold" : ""}" style="width:${Math.max(2, Math.round(u * 100))}%"></i></div></div>`; }).join("") || '<span class="note">No agent holds a warrant right now.</span>'}
-      <p class="note" style="margin:auto 0 0;font-size:12px">Bar = budget used. A warrant ends when the job does, or when you pull it.</p>
-    </section>
-    <section class="card" aria-label="Guardrails">
-      <div class="ch"><h2>The Bezel</h2><span class="kick">Floors · always on</span></div>
-      <div class="floor"><b>$</b>Money waits for your gold OK</div>
-      <div class="floor"><b>↑</b>Deploys run dry first, inside a grant</div>
-      <div class="floor"><b>×</b>Deletes and keys never ride a grant</div>
-      <div class="floor"><b class="t">◎</b>Worlds stay in their own cells</div>
-      <div class="floor"><b class="t">#</b>Every action leaves a receipt</div>
-      <div class="chip-state ${pulled ? "pulled" : ""}">${pulled ? "■ Crown pulled · every grant fails closed" : "● Crown in · agents may run"}</div>
-    </section>
-  </div>
-  </details>
-  <section class="inbox" aria-label="Your inbox">
-    <div class="list">
-      <div class="lh"><h2>Your pink taps</h2><span class="kick">The Seal · only what needs you</span><span class="count ${pend.length ? "" : "zero"}">${pend.length}</span></div>
-      ${pend.slice(0, 8).map((a) => `<button class="item" type="button" data-ap="${esc(a.id)}" aria-current="${a.id === S.sel}"><span class="m">SIGN-OFF · ${esc(tname(a.tenant).toUpperCase())}<span>${ago(a.created_at)}</span></span><b>${esc(actionLabel(a))}</b><span class="s">${esc(asker(a))}</span></button>`).join("") || '<div class="empty">Nothing needs you. Every arrow left a hallmark.</div>'}
-    </div>
-    <article class="pane" id="pane" aria-label="Reading pane"></article>
-  </section>`;
-  document.querySelectorAll("[data-ap]").forEach((b) => (b.onclick = () => { S.sel = b.dataset.ap; overview(); }));
-  pane();
-  renderAgentBoard();
+    ${compactDetails("saved-reports", "Saved task updates", '<section id="agentBoard" class="agent-board" aria-label="Agent workflows"></section>')}
+    ${compactDetails("access-summary", "Access and safety", `<div class="three">
+      <section class="card"><h2>Who has access</h2><p class="note">${g.length} active permissions in this workspace view. Permission alone does not mean someone is working.</p><a class="btn" href="#/grants">Review access</a></section>
+      <section class="card"><h2>Safety controls</h2><p class="note">${S.health?.killSwitch ? "Work is paused on this Runtime." : "Agents can work within their allowed access."}</p><a class="btn" href="#/guardrails">Review safety controls</a></section>
+      <section class="card"><h2>Work records</h2><p class="note">Inspect recorded actions and their outcomes.</p><a class="btn" href="#/receipts">Open receipts</a></section>
+    </div>`)}
+  `, () => { pane(); renderAgentBoard(); });
+  document.querySelectorAll("[data-ap]").forEach(b => (b.onclick = () => { S.sel = b.dataset.ap; overview(); }));
+  $("runtimeApprovalJump").onclick = () => { const inbox = document.querySelector('.inbox'); inbox.scrollIntoView({block:'start',behavior:'auto'}); inbox.querySelector('[data-ap]')?.focus(); };
 }
 function used(g) {
   const b = g.budget || {}, r = g.remaining || {};
@@ -521,22 +510,22 @@ function used(g) {
   return 0;
 }
 const actionLabel = (a) => ({ deploy: "Deploy a worker?", escrow: "Hold money in escrow?", "market.call": "Pay for a market call?" })[a.action] || cap(String(a.action).replace(/[._]/g, " ")) + "?";
-function asker(a) { const g = S.grants.find((x) => x.id === a.grant_id); return (g ? who(g.sub)[0] : a.requested_by || "an agent") + " asked · autonomy " + lvl(a.autonomy); }
+function asker(a) { const g = S.grants.find((x) => x.id === a.grant_id); return (g ? who(g.sub)[0] : a.requested_by || "an agent") + " requested this action"; }
 function pane() {
   const a = S.approvals.find((x) => x.id === S.sel);
   if (!$("pane")) return;
-  if (!a) { $("pane").innerHTML = `<span class="kick">Reading pane</span><h3>The seal is clear</h3><p class="note" style="margin:0">When an agent at autonomy “ask” wants to spend, deploy or hold money, it stops here and waits for you. Everything else runs on its own grant and leaves a receipt.</p>`; return; }
+  if (!a) { $("pane").innerHTML = `<span class="kick">Request details</span><h3>No request selected</h3><p class="note" style="margin:0">Select a pink request to review the exact action before you decide.</p>`; return; }
   const g = S.grants.find((x) => x.id === a.grant_id);
   $("pane").innerHTML = `
     <div style="display:flex;align-items:center;gap:10px"><span class="badge" style="width:34px;height:34px;border-radius:10px;background:#22332f;color:var(--accent);display:grid;place-items:center;font:600 11px var(--mono)">COG</span>
       <div style="display:flex;flex-direction:column"><span class="note">${esc(asker(a))} · ${esc(tname(a.tenant))}</span><h3>${esc(actionLabel(a))}</h3></div></div>
     ${a.plan ? chequeHtml(a) : `<pre class="intent" aria-label="What it wants to do">${esc(JSON.stringify(a.intent, null, 2))}</pre>`}
-    <div class="prov"><span style="padding-bottom:8px;color:var(--dim);letter-spacing:.12em;display:flex;align-items:center;gap:10px">PROVENANCE<span class="stamp"><i></i>Assayed</span></span>
-      <div class="r"><span style="color:var(--accent)">●</span><span>grant</span><span>${esc(g ? who(g.sub).join(" · ") : a.grant_id)} · ${esc(a.grant_id)}</span></div>
+    <div class="prov"><span style="padding-bottom:8px;color:var(--dim);letter-spacing:.12em;display:flex;align-items:center;gap:10px">REQUEST DETAILS<span class="stamp"><i></i>Recorded</span></span>
+      <div class="r"><span style="color:var(--accent)">●</span><span>access</span><span>${esc(g ? who(g.sub).join(" · ") : a.grant_id)} · ${esc(a.grant_id)}</span></div>
       <div class="r"><span style="color:var(--accent)">●</span><span>asked</span><span>${esc(a.action)} · ${when(a.created_at)}</span></div>
-      <div class="r"><span style="color:var(--accent)">●</span><span>stopped</span><span>at the seal · autonomy ${esc(lvl(a.autonomy))}</span></div>
+      <div class="r"><span style="color:var(--accent)">●</span><span>stopped</span><span>approval required · mode ${esc(lvl(a.autonomy))}</span></div>
       <div class="r"><span style="color:var(--gold)">●</span><span style="color:var(--gold)">sign-off</span><span style="color:var(--text)">waiting on you</span></div></div>
-    <div class="acts"><button class="btn seal" type="button" id="apOk">${a.plan ? "Sign cheque" : "Approve"}</button><button class="btn" type="button" id="apNo">${a.plan ? "Decline" : "Deny"}</button></div>
+    <div class="acts"><button class="btn seal" type="button" id="apOk">${a.plan ? "Approve this plan" : "Approve"}</button><button class="btn" type="button" id="apNo">${a.plan ? "Decline" : "Deny"}</button></div>
     <div class="msg" id="apMsg"></div>`;
   $("apOk").onclick = () => decide(a, "approve");
   $("apNo").onclick = () => decide(a, "deny");
@@ -576,7 +565,7 @@ async function rootToken(tenant) {
 }
 async function decide(a, verdict) {
   if (verdict === "approve" && !confirm(`Approve “${actionLabel(a)}” for ${tname(a.tenant)}? It runs right away under the agent's own grant.`)) return;
-  $("apOk").disabled = $("apNo").disabled = true; $("apMsg").textContent = "sealing…";
+  $("apOk").disabled = $("apNo").disabled = true; $("apMsg").textContent = "Saving your decision…";
   try {
     let t = await rootToken(a.tenant);
     const r = await fetch(`/api/approvals/${encodeURIComponent(a.id)}`, { method: "POST", headers: { authorization: "Bearer " + t, "content-type": "application/json" }, body: JSON.stringify({ decision: verdict }) });
@@ -584,7 +573,7 @@ async function decide(a, verdict) {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || "http " + r.status);
     const bounced = j.result?.reason === "plan_receipt_mismatch";
-    $("apMsg").textContent = verdict !== "approve" ? "Declined. The agent was told." : bounced ? "Cheque bounced: the plan changed after it was written. Nothing ran." : j.status === "approved_not_run" ? "Signed, but it could not run: " + (j.result?.reason || "unknown") : "Signed. It's running.";
+    $("apMsg").textContent = verdict !== "approve" ? "Declined. The agent was told." : bounced ? "The plan changed since this request. Nothing ran." : j.status === "approved_not_run" ? "Approved, but it could not run: " + (j.result?.reason || "unknown") : "Approved. Check the result in its receipt.";
     await refresh();
   } catch (e) { $("apMsg").innerHTML = `<span class="err">Couldn't ${verdict}: ${esc(e.message)}</span>`; $("apOk").disabled = $("apNo").disabled = false; }
 }
@@ -651,7 +640,7 @@ const ACCESS_CAPS = {
   "lsp.definition": "Find code definitions", "lsp.references": "Find code references",
   "repo.read": "Read repositories", "repo.diff": "Compare repository changes", "repo.pr": "Open pull requests",
 };
-const ACCESS_PAGE = 50;
+const ACCESS_PAGE = 4;
 let accessRequest = 0;
 let accessHistoryOpen = false;
 const accessOffset = { active: 0, history: 0 };
@@ -800,8 +789,8 @@ async function table(k) {
   if (S.view !== k) return;
   const shown = rows.filter((r) => (k === "worlds" ? !S.world || r.id === S.world : inWorld(r))).filter(findOk);
   $("view").innerHTML = `<p class="note" style="margin:0">${esc(v.one)}</p>
-    <div class="tblwrap">${shown.length ? `<table class="t"><thead><tr>${v.cols.map((c) => `<th scope="col"${NUMCOL.has(c) ? ' class="r"' : ""}>${esc(HEAD[c] || c.replace(/_/g, " "))}</th>`).join("")}</tr></thead><tbody>${shown.map((r) => `<tr>${v.cols.map((c) => `<td${NUMCOL.has(c) ? ' class="r"' : ""}>${cell(c, r[c], r)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : '<div class="empty">Nothing here yet.</div>'}</div>
-    <div class="hood">${shown.length} of ${rows.length} rows · newest first${S.world ? " · world " + esc(tname(S.world)) : ""}${S.q ? " · find “" + esc(S.q) + "”" : ""} · source ${esc(v.api.split("?")[0])}</div><div class="msg" id="tMsg"></div>`;
+    ${shown.length ? compactTable(shown, r => `<tr>${v.cols.map(c => `<td${NUMCOL.has(c) ? ' class="r"' : ""}>${cell(c, r[c], r)}</td>`).join("")}</tr>`, "table-" + k, v.cols.map(c => `<th scope="col"${NUMCOL.has(c) ? ' class="r"' : ""}>${esc(HEAD[c] || c.replace(/_/g, " "))}</th>`).join("")) : '<div class="empty">Nothing here yet.</div>'}
+    <div class="hood">${shown.length} matching records in ${rows.length} loaded${S.world ? " · world " + esc(tname(S.world)) : ""}${S.q ? " · find “" + esc(S.q) + "”" : ""} · source ${esc(v.api.split("?")[0])}</div><div class="msg" id="tMsg"></div>`;
   if ($("drain")) $("drain").onclick = async () => { $("drain").disabled = true; try { const j = await api("/api/admin/outbox/drain", { method: "POST" }); $("tMsg").textContent = "Drained: " + JSON.stringify(j); table("outbox"); } catch (e) { $("tMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; $("drain").disabled = false; } };
 }
 
@@ -813,19 +802,19 @@ async function guardrails() {
   if (S.view !== "guardrails") return;
   $("view").innerHTML = `<p class="note" style="margin:0">${esc(VIEWS.guardrails.one)}</p>
   <div class="three">
-    <section class="card"><div class="ch"><h2>The Crown</h2><span class="kick">Kill switch</span></div>
+    <section class="card"><div class="ch"><h2>Pause agent work</h2><span class="kick">Kill switch</span></div>
       <p class="note" style="margin:0">${pulled ? "Pulled. Every grant fails closed, approved actions included, until you resume." : "In. Agents may act inside their grants. Pull it and everything stops at once."}</p>
-      <button class="btn ${pulled ? "seal" : "crown"}" type="button" id="crown3" style="margin-top:auto">${pulled ? "Resume the movement" : "Pull the Crown"}</button></section>
-    <section class="card"><div class="ch"><h2>Floors</h2><span class="kick">Never automatic</span></div>
-      <div class="floor"><b>$</b>Money out waits for your seal</div><div class="floor"><b>↑</b>Publishing and sending wait for you</div><div class="floor"><b>×</b>Hard deletes never ride a grant</div><div class="floor"><b>#</b>Access for people is yours alone</div>
+      <button class="btn ${pulled ? "seal" : "crown"}" type="button" id="crown3" style="margin-top:auto">${pulled ? "Resume agents" : "Pause agents"}</button></section>
+    <section class="card"><div class="ch"><h2>Owner decisions</h2><span class="kick">Never automatic</span></div>
+      <div class="floor"><b>$</b>Spending needs your permission</div><div class="floor"><b>↑</b>Publishing and sending wait for you</div><div class="floor"><b>×</b>Hard deletes never ride a grant</div><div class="floor"><b>#</b>Access for people is yours alone</div>
       <p class="note" style="margin:auto 0 0;font-size:12px">Policy ${esc(h.policy || "—")} · grants only ever narrow as they are handed down.</p></section>
     <section class="card"><div class="ch"><h2>Operator</h2><span class="kick">Claude's own key</span></div>
-      <div class="row">Code-check caps<span class="tag">${S.overview && S.overview.operatorLspCaps ? "ON" : "OFF"}</span></div>
+      <div class="row">Code checks<span class="tag">${S.overview && S.overview.operatorLspCaps ? "ON" : "OFF"}</span></div>
       <div class="row">Guest door<span class="tag">${S.overview && S.overview.guest_pool ? (S.overview.guest_pool.open ? "OPEN" : "CLOSED") : "—"}</span></div>
       <div class="row">Rate limit<span class="tag">${pol ? esc(pol.rateLimitPerMin) + " / MIN" : "—"}</span></div>
-      <div class="row">Caps known<span class="tag">${pol ? esc((pol.caps || []).length) : "—"}</span></div></section>
+      <div class="row">Known permissions<span class="tag">${pol ? esc((pol.caps || []).length) : "—"}</span></div></section>
   </div>
-  <div class="tblwrap"><table class="t"><thead><tr><th scope="col">What</th><th scope="col">Armed</th></tr></thead><tbody>${ARMED.map(([k, l]) => `<tr><td>${esc(l)}</td><td>${A[k] ? '<span class="pill ok">armed</span>' : '<span class="pill">off</span>'}</td></tr>`).join("")}</tbody></table></div>
+  ${compactTable(ARMED, ([k, l]) => `<tr><td>${esc(l)}</td><td>${A[k] ? '<span class="pill ok">configured</span>' : '<span class="pill">off</span>'}</td></tr>`, "connected-services", '<th scope="col">Service</th><th scope="col">Configuration</th>')}
   ${pol ? `<div class="tblwrap"><table class="t"><thead><tr><th scope="col">Tier</th><th scope="col">Limits</th></tr></thead><tbody>${Object.entries(pol.tiers || {}).map(([k, t]) => `<tr><td><span class="pill">${esc(k)}</span></td><td class="jsn">${esc(JSON.stringify(t))}</td></tr>`).join("")}</tbody></table></div>` : ""}`;
   $("crown3").onclick = crown;
 }
@@ -862,11 +851,9 @@ async function memory() {
     $("vL").className = "btn sm" + (M.view === "ledger" ? " go" : ""); $("vM").className = "btn sm" + (M.view === "map" ? " go" : "");
     const viz = $("viz"), w = Math.max(280, viz.clientWidth - 28);
     viz.innerHTML = rows.length ? (M.view === "ledger" ? strip(rows, w) : mapView(rows, tname(M.tenant), w)) : `<span class="note">Nothing here${S.q ? " for “" + esc(S.q) + "”" : " yet"}.</span>`;
-    viz.querySelectorAll(".dot").forEach((d) => (d.onclick = () => { const e = $("e-" + d.dataset.id); if (!e) return; document.querySelectorAll(".ent.hit").forEach((x) => x.classList.remove("hit")); e.classList.add("hit", "open"); e.scrollIntoView({ behavior: "smooth", block: "center" }); }));
-    let html = "", day = "";
-    rows.forEach((r) => { const d = dayLabel(r.version); if (d !== day) { day = d; html += `<div class="day">${d}</div>`; }
-      html += `<div class="card ent ${r.deleted ? "gone" : ""}" id="e-${esc(r.id)}" tabindex="0"><div class="idc">${hhmm(r.version)}</div><div><span class="pill" style="border-color:${col(r.partition)};color:${col(r.partition)}">${esc(short(r.partition, 34))}</span> ${r.key ? `<code class="idc">${esc(r.key)}</code>` : ""}${r.deleted ? ' <span class="pill">forgotten</span>' : ""}<div class="c">${esc(r.content)}</div></div></div>`; });
-    $("entries").innerHTML = html;
+    viz.querySelectorAll(".dot").forEach((d) => (d.onclick = () => { const e = $("e-" + d.dataset.id); if (!e) return; document.querySelectorAll(".ent.hit").forEach((x) => x.classList.remove("hit")); e.classList.add("hit", "open"); for (let parent = e.parentElement; parent; parent = parent.parentElement) if (parent.tagName === "DETAILS") parent.open = true; e.scrollIntoView({ behavior: "auto", block: "center" }); }));
+    const entry = r => `<div class="card ent ${r.deleted ? "gone" : ""}" id="e-${esc(r.id)}" tabindex="0"><div class="idc">${hhmm(r.version)}</div><div><span class="pill" style="border-color:${col(r.partition)};color:${col(r.partition)}">${esc(short(r.partition, 34))}</span> ${r.key ? `<code class="idc">${esc(r.key)}</code>` : ""}${r.deleted ? ' <span class="pill">forgotten</span>' : ""}<div class="c">${esc(r.content)}</div></div></div>`;
+    replaceUI($("entries"), compactList(rows, entry, "memory-" + JSON.stringify([M.tenant,M.fam,M.gone]), "memories"));
     document.querySelectorAll(".ent").forEach((e) => { e.onclick = () => e.classList.toggle("open"); e.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); e.classList.toggle("open"); } }; });
     const A = (S.health || {}).armed || {};
     const last = tr.length ? Math.max(...tr.map((r) => r.version)) : 0;
@@ -951,7 +938,7 @@ function chrome() {
   const h = S.health || {};
   const pulled = !!h.killSwitch;
   const subs = new Set(S.grants.filter(live).filter((g) => +g.depth > 0).filter(inWorld).map((g) => g.sub));
-  $("onTxt").textContent = !h.ok ? "RUNTIME DOWN" : pulled ? "CROWN PULLED" : S.signed ? subs.size + " WITH ACCESS" : "ONLINE";
+  $("onTxt").textContent = !h.ok ? "RUNTIME DOWN" : pulled ? "PAUSED" : S.signed ? subs.size + " WITH ACCESS" : "ONLINE";
   $("onDot").className = "dot " + (!h.ok || pulled ? "gold" : "pulse");
   $("crown").className = "crownb" + (pulled ? " pulled" : "");
   $("crown").title = pulled ? "Resume agents" : "Emergency stop all agents";
@@ -970,9 +957,10 @@ function chrome() {
   if (!S.signed) $("worlds").innerHTML = '<span class="note" style="padding:0 8px;font-size:12px">Sign in to see workspaces.</span>';
   else {
     const cnt = (id) => S.grants.filter(live).filter((g) => g.tenant === id).length;
-    $("worlds").innerHTML = [`<button class="ws" type="button" data-w="" aria-pressed="${!S.world}"><span class="sw" style="background:var(--accent)"></span>All workspaces<span class="n">${S.tenants.length}</span></button>`]
-      .concat(S.tenants.filter((t) => t.status === "active").slice(0, 8).map((t, i) => `<button class="ws" type="button" data-w="${esc(t.id)}" aria-pressed="${S.world === t.id}"><span class="sw" style="background:${SW[(i + 1) % SW.length]}"></span>${esc(t.name)}<span class="n">${cnt(t.id)}</span></button>`)).join("");
-    document.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { S.world = b.dataset.w; chrome(); route(); }));
+    const spaces = [{ id: "", name: "All workspaces", total: S.tenants.length }, ...S.tenants.filter(t => t.status === "active")];
+    revealSelection("workspaces", S.world, spaces.findIndex(t => t.id === S.world) >= 4);
+    replaceUI($("worlds"), compactList(spaces, (t, i) => `<button class="ws" type="button" data-w="${esc(t.id)}" aria-pressed="${S.world === t.id}"><span class="sw" style="background:${SW[i % SW.length]}"></span>${esc(t.name)}<span class="n">${t.total ?? cnt(t.id)}</span></button>`, "workspaces", "workspaces"));
+    document.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { S.world = b.dataset.w; if (S.view === "resume") { const params = new URLSearchParams(parseRoute().qs); params.delete("tenant"); history.replaceState(null, "", "#/resume?" + params); } chrome(); route(); }));
   }
   // estate tabs, with live probes from /status.json
   const B = {}; ((S.status && S.status.bodies) || []).forEach((b) => (B[b.name] = b));
@@ -983,7 +971,7 @@ function chrome() {
     ["DD", "DevDesk", "https://devdesk.meshtool.ai/board", st("DevDesk") || "devdesk.meshtool.ai", dot("DevDesk")],
     ["MK", "MeshMarket", "https://market.meshtool.ai/", st("MeshMarket") || "market.meshtool.ai", dot("MeshMarket")],
     ["GT", "MCP gate", "", st("MCP gate (Claude sign-in)") || "Claude sign-in", dot("MCP gate (Claude sign-in)")]];
-  $("tabs").innerHTML = T.map(([i, n, href, sub, d]) => href ? `<a class="tab" href="${href}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}><span class="ini ${i === "MK" ? "gold" : ""}">${i}</span><span class="t"><b>${esc(n)}</b><span>${esc(sub)}</span></span>${d}</a>` : `<div class="tab"><span class="ini">${i}</span><span class="t"><b>${esc(n)}</b><span>${esc(sub)}</span></span>${d}</div>`).join("");
+  replaceUI($("tabs"), compactList(T, ([i, n, href, sub, d]) => href ? `<a class="tab" href="${href}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}><span class="ini ${i === "MK" ? "gold" : ""}">${i}</span><span class="t"><b>${esc(n)}</b><span>${esc(sub)}</span></span>${d}</a>` : `<div class="tab"><span class="ini">${i}</span><span class="t"><b>${esc(n)}</b><span>${esc(sub)}</span></span>${d}</div>`, "estate-links", "connections"));
   // COG panel
   const ev = S.events.filter(inWorld);
   const cogEv = ev.find((e) => String(e.type).startsWith("cog") || String(e.type).startsWith("agent"));
@@ -992,14 +980,14 @@ function chrome() {
   else {
     const fresh = cogEv && now() - new Date(cogEv.ts).getTime() < 5 * 60000;
     $("atDot").className = "dot" + (fresh ? " pulse" : " off");
-    $("atKick").textContent = fresh ? "ATELIER · AT WORK NOW" : "ATELIER · LAST MOVE";
-    $("atText").innerHTML = cogEv ? `<b style="color:${evTone(cogEv.type)}">${esc(cogEv.type)}</b> · ${esc(cogEv.actor || "")}${cogEv.tenant ? " · " + esc(tname(cogEv.tenant)) : ""} · ${ago(cogEv.ts)} ago` : "COG has not moved on this runtime yet. Every move it makes shows up here.";
-    $("marks").innerHTML = ev.slice(0, 22).map((e) => `<div class="mk"><span class="dim">${hhmm(e.ts)}</span><span style="color:${evTone(e.type)};overflow:hidden;text-overflow:ellipsis">${esc(String(e.type).split(".")[0].toUpperCase())}</span><span title="${esc(e.type + " · " + (e.actor || ""))}">${esc(String(e.type).split(".").slice(1).join(".") || e.type)} · ${esc(e.actor || "")}</span></div>`).join("") || '<span class="note">No hallmarks yet.</span>';
+    $("atKick").textContent = fresh ? "RECENT UPDATE" : "LAST UPDATE";
+    $("atText").innerHTML = cogEv ? `<b style="color:${evTone(cogEv.type)}">${esc(String(cogEv.type).replace(/[._]/g, " "))}</b> · ${esc(cogEv.actor || "")}${cogEv.tenant ? " · " + esc(tname(cogEv.tenant)) : ""} · ${ago(cogEv.ts)}` : "COG has not moved on this runtime yet. Every move it makes shows up here.";
+    replaceUI($("marks"), compactList(ev, (e) => `<div class="mk"><span class="dim">${hhmm(e.ts)}</span><span style="color:${evTone(e.type)};overflow:hidden;text-overflow:ellipsis">${esc(String(e.type).split(".")[0].toUpperCase())}</span><span title="${esc(e.type + " · " + (e.actor || ""))}">${esc(String(e.type).split(".").slice(1).join(".") || e.type)} · ${esc(e.actor || "")}</span></div>`, "activity", "updates") || '<span class="note">No recorded updates yet.</span>');
   }
 }
 
 async function crown() {
-  if (!S.signed) { location.hash = "#/"; return signin("Sign in first: only the owner holds the Crown."); }
+  if (!S.signed) { location.hash = "#/"; return signin("Sign in first to change the emergency pause."); }
   const pulled = !!(S.health && S.health.killSwitch);
   if (!pulled && !confirm("Stop all agents? Runtime blocks every grant until you resume.")) return;
   try { await api(pulled ? "/api/admin/resume" : "/api/admin/kill", { method: "POST" }); } catch (e) { alert("Couldn't: " + e.message); }
@@ -1034,9 +1022,11 @@ function resumeBrief(x) {
 }
 const R = { tenant: "", agent: "all", jobs: null, at: 0, attempt: 0, error: false };
 async function resumeLoad(force) {
+  const epoch = privateEpoch;
   if (!force && R.jobs && now() - R.at < 60000) return R.jobs;
   R.attempt = now();
   let m; try { m = await api("/api/admin/memory"); R.error = false; } catch (e) { R.error = true; throw e; }
+  if (!S.signed || epoch !== privateEpoch) return [];
   R.jobs = resumeJobs(m.memories); R.at = now();
   const n = R.jobs.filter((x) => x.lane === "wait").length; const b = $("resN"); if (b) b.textContent = n ? String(n) : "";
   return R.jobs;
@@ -1055,21 +1045,22 @@ async function resume() {
     const agentName = x => x.agent.replace(/^(agent|product|worker):/, "").toLowerCase();
     const agents = [...new Set(scoped.map(agentName))].sort();
     const rows = scoped.filter((x) => (R.agent === "all" || agentName(x) === R.agent) && (!S.q || (x.title + " " + x.why + " " + x.next).toLowerCase().includes(S.q.toLowerCase())));
-    const chips = ["all", ...agents].map((a) => `<button type="button" class="chip ${R.agent === a ? "" : "off"}" data-a="${esc(a)}" aria-pressed="${R.agent === a}">${esc(a === "all" ? "every agent" : a)} · ${a === "all" ? scoped.length : scoped.filter((x) => agentName(x) === a).length}</button>`).join("");
+    revealSelection("history-agents", R.agent, ["all", ...agents].indexOf(R.agent) >= 4);
+    const chips = compactList(["all", ...agents], (a) => `<button type="button" class="chip ${R.agent === a ? "" : "off"}" data-a="${esc(a)}" aria-pressed="${R.agent === a}">${esc(a === "all" ? "every agent" : a)} · ${a === "all" ? scoped.length : scoped.filter((x) => agentName(x) === a).length}</button>`, "history-agents", "agents");
     const card = (x) => `<div class="card rcard ${x.lane}">
       <h4>${esc(x.title)}</h4>${x.why ? `<p class="why">${esc(x.why)}</p>` : ""}
       ${x.next ? `<div class="rnext"><em>NEXT STEP</em>${esc(x.next)}</div>` : x.lane === "done" ? "" : `<div class="rnext miss"><em>NO NEXT STEP WRITTEN</em>The last agent left no next move. The brief asks the next one to write it first.</div>`}
       <div class="rmeta"><span>${esc(x.agent)}</span><span>${x.at ? esc(ago(x.at)) + " ago" : ""}</span><span class="act">
         ${x.open ? `<a class="btn sm" href="${esc(x.open)}" target="_blank" rel="noopener">${esc(x.openLabel)}</a>` : ""}
-        ${x.lane === "done" ? "" : `<button class="btn sm go" type="button" data-copy="${esc(x.id)}">Copy brief</button>`}</span></div></div>`;
-    const lane = (k, label, c) => { const L = rows.filter((x) => x.lane === k); return `<section class="rlane"><h3><span class="sw" style="background:${c}"></span>${label} · ${L.length}</h3>${L.length ? L.map(card).join("") : `<div class="card empty">Nothing here.</div>`}</section>`; };
-    $("view").innerHTML = `<p class="note" style="margin:0">${esc(VIEWS.resume.one)}</p>${loop}
+        ${x.lane === "done" ? "" : `<button class="btn sm go" type="button" data-copy="${esc(JSON.stringify([x.tenant,x.id]))}">Copy brief</button>`}</span></div></div>`;
+    const lane = (k, label, c) => { const L = rows.filter((x) => x.lane === k); return `<section class="rlane"><h3><span class="sw" style="background:${c}"></span>${label} · ${L.length}</h3>${L.length ? compactList(L, card, "history-" + k, "tasks") : `<div class="card empty">Nothing here.</div>`}</section>`; };
+    replaceUI($("view"), `<p class="note" style="margin:0">${esc(VIEWS.resume.one)}</p>${loop}
       <div class="card" style="display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px">${chips}</div>
       <div class="rlanes">${lane("wait", "Waiting on you", "var(--gold)")}${lane("open", "Open, agent can pick up", "var(--accent)")}${lane("done", "Done", "#7fe0a8")}</div>
-      <div class="hood">${jobs.length} jobs from runtime memory (estate.job) · nothing here writes or sends · DevDesk handoffs and the brain's resume card join this view when #191 Phase 3 lands</div>`;
+      <div class="hood">${jobs.length} saved task updates. Copying a brief does not start work.</div>`);
     document.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => { R.agent = b.dataset.a; draw(); }));
     document.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => {
-      const x = jobs.find((j) => j.id === b.dataset.copy); if (!x) return;
+      const x = jobs.find(j => JSON.stringify([j.tenant,j.id]) === b.dataset.copy); if (!S.signed || !x) return;
       try { await navigator.clipboard.writeText(resumeBrief(x)); b.textContent = "Copied"; } catch { b.textContent = "Copy failed"; }
       setTimeout(() => (b.textContent = "Copy brief"), 1600);
     }));
@@ -1082,24 +1073,31 @@ async function loadPublic() {
   if (!S.health) { await new Promise((r) => setTimeout(r, 800)); S.health = await pub("/health"); }
 }
 async function loadPrivate() {
+  const epoch = privateEpoch;
   try { S.overview = await api("/api/admin/overview"); S.signed = true; } catch { S.signed = false; syncEstateFrame(); return; }
   const [t, g, a, e] = await Promise.all([
     api("/api/tenants").catch(() => ({})), api("/api/admin/grants?status=active&limit=1000").catch(() => ({})),
     api("/api/admin/approvals").catch(() => ({})), api("/api/admin/events").catch(() => ({}))]);
+  if (epoch !== privateEpoch) return;
+  if (!S.signed) { clearPrivateView(); return; }
   S.tenants = t.tenants || []; S.grants = g.grants || []; S.approvals = a.approvals || []; S.events = byTime(e.events || []);
   resumeLoad().catch(() => {}).finally(() => { if (S.signed && S.view === "") renderAgentBoard(); });
 }
 async function refresh() { await loadPublic(); await loadPrivate(); chrome(); route(); }
 async function boot() { await refresh(); }
 async function tick() {
+  const epoch = privateEpoch;
   if (document.hidden) return;
   S.health = (await pub("/health")) || S.health;
+  if (epoch !== privateEpoch) return;
   if (S.signed) {
     const [a, e] = await Promise.all([api("/api/admin/approvals").catch(() => null), api("/api/admin/events").catch(() => null)]);
-    const before = S.approvals.length;
+    if (epoch !== privateEpoch) return;
+    const before = JSON.stringify(S.approvals);
+    if (!S.signed) { clearPrivateView(); return; }
     if (a) S.approvals = a.approvals || [];
     if (e) S.events = byTime(e.events || []);
-    if (S.view === "" && a && S.approvals.length !== before) overview();
+    if (S.view === "" && a && JSON.stringify(S.approvals) !== before) overview();
     if (S.view === "" && now() - R.attempt >= 60000) await resumeLoad().catch(() => {});
     if (S.view === "") renderAgentBoard();
   }
@@ -1121,7 +1119,7 @@ $("who").onclick = async () => {
   if (!confirm("Sign out of the runtime in this browser?")) return;
   $("runtimeEstate").hidden = true; $("runtimeEstate").querySelector("iframe").removeAttribute("src");
   try { await api("/api/admin/session", { method: "DELETE" }); } catch {}
-  S.K = null; ss.set("cos_admin", null); S.signed = false; syncEstateFrame(); await refresh();
+  S.K = null; ss.set("cos_admin", null); S.signed = false; clearPrivateView(); await refresh();
 };
 document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => {
   S.mode = b.dataset.mode;
