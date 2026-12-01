@@ -1,0 +1,15 @@
+[Unit]
+Description=MeshTool Comms Local Speech Sidecar - faster-whisper STT + Piper TTS (COMM-P4)
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=meshtool
+ExecStart=/home/meshtool/comms-stt/.venv/bin/python /home/meshtool/bin/speech-server.py
+Restart=always
+RestartSec=5
+Environment=SPEECH_PORT=8899
+
+[Install]
+WantedBy=multi-user.target
