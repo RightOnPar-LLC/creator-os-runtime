@@ -1,0 +1,24 @@
+[Unit]
+Description=MeshTool Communications Platform - Media Service, recording/egress (COMM-P3)
+After=nats.service
+Wants=nats.service
+
+[Service]
+Type=simple
+User=meshtool
+Group=meshtool
+WorkingDirectory=/home/meshtool
+Environment=MESH_NATS_URL=nats://100.114.162.107:4222
+Environment=MESH_NATS_NKEY_SEED_FILE=/home/meshtool/.config/agent-bus/nats-bridge.creds
+Environment=MESH_MEDIA_BUCKET=MESH_MEDIA
+Environment=MESH_LIVEKIT_URL=http://127.0.0.1:7880
+Environment=MESH_LIVEKIT_KEYS_FILE=/home/meshtool/.config/comms/livekit-keys
+Environment=MESH_EGRESS_OUT_DIR=/home/meshtool/comms-media/egress-out
+ExecStart=/home/meshtool/bin/media-service
+Restart=always
+RestartSec=5
+# No secret values here: the nkey seed and the LiveKit key/secret live in
+# their 0600 config files and are read at runtime via the env paths only.
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+# LiveKit egress config — EXAMPLE ONLY (COMM-P3)
+# Live copy: /home/meshtool/comms-livekit/egress.yaml (0600, real keys,
+# owned by uid 1001 — the egress container's user).
+# Redis bus required by egress v1.8.4 (psrpc). File output to /out.
+log_level: info
+api_key: APXXXXXXXXXXXXXXXXXXXX
+api_secret: <LIVEKIT_API_SECRET>
+ws_url: ws://127.0.0.1:7880
+redis:
+  address: 127.0.0.1:6379
