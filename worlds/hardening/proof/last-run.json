@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-01T13:35:25.368Z",
-  "finished_at": "2026-12-01T13:35:30.476Z",
+  "started_at": "2026-12-01T13:35:54.666Z",
+  "finished_at": "2026-12-01T13:35:59.657Z",
   "port": 18711,
   "passed": 7,
   "total": 7,
@@ -9,22 +9,22 @@
       "n": 1,
       "name": "restart",
       "pass": true,
-      "evidence": "killed pid 1977357 (SIGKILL); back in 2.5s as pid 1979384; /worlds/health 200, pin fed7d5a8ca74 unchanged; Restart=always held",
-      "output": "CHECK 1 restart: PASS — killed pid 1977357 (SIGKILL); back in 2.5s as pid 1979384; /worlds/health 200, pin fed7d5a8ca74 unchanged; Restart=always held"
+      "evidence": "killed pid 1979848 (SIGKILL); back in 2.5s as pid 1983431; /worlds/health 200, pin afa580766b83 unchanged; Restart=always held",
+      "output": "CHECK 1 restart: PASS — killed pid 1979848 (SIGKILL); back in 2.5s as pid 1983431; /worlds/health 200, pin afa580766b83 unchanged; Restart=always held"
     },
     {
       "n": 2,
       "name": "keys",
       "pass": true,
-      "evidence": "minted cube-gamma (gate ALLOWED), revoked it (gate DENIED: \"DENIED: cube cube-gamma: key worlds-cube-cube-gamma-1 revoked at 2026-12-01T13:35:28.240Z — path closed\"), cube-alpha still ALLOWED",
-      "output": "CHECK 2 keys: PASS — minted cube-gamma (gate ALLOWED), revoked it (gate DENIED: \"DENIED: cube cube-gamma: key worlds-cube-cube-gamma-1 revoked at 2026-12-01T13:35:28.240Z — path closed\"), cube-alpha still ALLOWED"
+      "evidence": "cube-gamma stays revoked (gate DENIED, private key in revoked/ mode 0600, absent from live path), cube-alpha still ALLOWED",
+      "output": "CHECK 2 keys: PASS — cube-gamma stays revoked (gate DENIED, private key in revoked/ mode 0600, absent from live path), cube-alpha still ALLOWED"
     },
     {
       "n": 3,
       "name": "payment-gate",
       "pass": true,
-      "evidence": "no offer -> refused (no_requirement); forged offer, wrong amount -> refused (wrong_amount); forged offer, wrong recipient -> refused (wrong_recipient); purchase cube-alpha seat, no approval -> refused (no_dw_approval); refusal receipt wrc_000003 seq=3 hash=a17037d995dd1c78… signed + verified (chain key fp bd9d6baf1255ea05…); $0 moved, no wallet signed, no PayRail call",
-      "output": "CHECK 3 payment-gate: PASS — no offer -> refused (no_requirement); forged offer, wrong amount -> refused (wrong_amount); forged offer, wrong recipient -> refused (wrong_recipient); purchase cube-alpha seat, no approval -> refused (no_dw_approval); refusal receipt wrc_000003 seq=3 hash=a17037d995dd1c78… signed + verified (chain key fp bd9d6baf1255ea05…); $0 moved, no wallet signed, no PayRail call"
+      "evidence": "no offer -> refused (no_requirement); forged offer, wrong amount -> refused (wrong_amount); forged offer, wrong recipient -> refused (wrong_recipient); purchase cube-alpha seat, no approval -> refused (no_dw_approval); refusal receipt wrc_000004 seq=4 hash=beb59f7e6fcb4a04… signed + verified (chain key fp bd9d6baf1255ea05…); $0 moved, no wallet signed, no PayRail call",
+      "output": "CHECK 3 payment-gate: PASS — no offer -> refused (no_requirement); forged offer, wrong amount -> refused (wrong_amount); forged offer, wrong recipient -> refused (wrong_recipient); purchase cube-alpha seat, no approval -> refused (no_dw_approval); refusal receipt wrc_000004 seq=4 hash=beb59f7e6fcb4a04… signed + verified (chain key fp bd9d6baf1255ea05…); $0 moved, no wallet signed, no PayRail call"
     },
     {
       "n": 4,
@@ -44,15 +44,15 @@
       "n": 6,
       "name": "drift",
       "pass": true,
-      "evidence": "drifted cube-alpha grid.x 0->9; verifier flagged it in one run (\"MISMATCH: manifest mismatch: code=f26cb4e6fa4ff384… live=9a42e1e0e1c8fb51…\"); file restored, verifier PASSES again at pin fed7d5a8ca74",
-      "output": "CHECK 6 drift: PASS — drifted cube-alpha grid.x 0->9; verifier flagged it in one run (\"MISMATCH: manifest mismatch: code=f26cb4e6fa4ff384… live=9a42e1e0e1c8fb51…\"); file restored, verifier PASSES again at pin fed7d5a8ca74"
+      "evidence": "drifted cube-alpha grid.x 0->9; verifier flagged it in one run (\"MISMATCH: manifest mismatch: code=f26cb4e6fa4ff384… live=9a42e1e0e1c8fb51…\"); file restored, verifier PASSES again at pin afa580766b83",
+      "output": "CHECK 6 drift: PASS — drifted cube-alpha grid.x 0->9; verifier flagged it in one run (\"MISMATCH: manifest mismatch: code=f26cb4e6fa4ff384… live=9a42e1e0e1c8fb51…\"); file restored, verifier PASSES again at pin afa580766b83"
     },
     {
       "n": 7,
       "name": "rollback",
       "pass": true,
-      "evidence": "drifted cube-alpha grid.x 0->9 (verifier FAILED), one command rollback.js restored pin fed7d5a8ca74, service restarted, verifier PASSES again; file bytes identical to pre-drift",
-      "output": "CHECK 7 rollback: PASS — drifted cube-alpha grid.x 0->9 (verifier FAILED), one command rollback.js restored pin fed7d5a8ca74, service restarted, verifier PASSES again; file bytes identical to pre-drift"
+      "evidence": "drifted cube-alpha grid.x 0->9 (verifier FAILED), one command rollback.js restored pin afa580766b83, service restarted, verifier PASSES again; file bytes identical to pre-drift",
+      "output": "CHECK 7 rollback: PASS — drifted cube-alpha grid.x 0->9 (verifier FAILED), one command rollback.js restored pin afa580766b83, service restarted, verifier PASSES again; file bytes identical to pre-drift"
     }
   ]
 }
