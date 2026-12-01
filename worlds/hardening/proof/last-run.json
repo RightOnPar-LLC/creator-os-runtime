@@ -1,0 +1,58 @@
+{
+  "started_at": "2026-12-01T13:35:25.368Z",
+  "finished_at": "2026-12-01T13:35:30.476Z",
+  "port": 18711,
+  "passed": 7,
+  "total": 7,
+  "results": [
+    {
+      "n": 1,
+      "name": "restart",
+      "pass": true,
+      "evidence": "killed pid 1977357 (SIGKILL); back in 2.5s as pid 1979384; /worlds/health 200, pin fed7d5a8ca74 unchanged; Restart=always held",
+      "output": "CHECK 1 restart: PASS — killed pid 1977357 (SIGKILL); back in 2.5s as pid 1979384; /worlds/health 200, pin fed7d5a8ca74 unchanged; Restart=always held"
+    },
+    {
+      "n": 2,
+      "name": "keys",
+      "pass": true,
+      "evidence": "minted cube-gamma (gate ALLOWED), revoked it (gate DENIED: \"DENIED: cube cube-gamma: key worlds-cube-cube-gamma-1 revoked at 2026-12-01T13:35:28.240Z — path closed\"), cube-alpha still ALLOWED",
+      "output": "CHECK 2 keys: PASS — minted cube-gamma (gate ALLOWED), revoked it (gate DENIED: \"DENIED: cube cube-gamma: key worlds-cube-cube-gamma-1 revoked at 2026-12-01T13:35:28.240Z — path closed\"), cube-alpha still ALLOWED"
+    },
+    {
+      "n": 3,
+      "name": "payment-gate",
+      "pass": true,
+      "evidence": "no offer -> refused (no_requirement); forged offer, wrong amount -> refused (wrong_amount); forged offer, wrong recipient -> refused (wrong_recipient); purchase cube-alpha seat, no approval -> refused (no_dw_approval); refusal receipt wrc_000003 seq=3 hash=a17037d995dd1c78… signed + verified (chain key fp bd9d6baf1255ea05…); $0 moved, no wallet signed, no PayRail call",
+      "output": "CHECK 3 payment-gate: PASS — no offer -> refused (no_requirement); forged offer, wrong amount -> refused (wrong_amount); forged offer, wrong recipient -> refused (wrong_recipient); purchase cube-alpha seat, no approval -> refused (no_dw_approval); refusal receipt wrc_000003 seq=3 hash=a17037d995dd1c78… signed + verified (chain key fp bd9d6baf1255ea05…); $0 moved, no wallet signed, no PayRail call"
+    },
+    {
+      "n": 4,
+      "name": "receipt-chain",
+      "pass": true,
+      "evidence": "offline verify: chain /home/meshtool/projects/creator-os-runtime/worlds/receipts/proof/chain.jsonl: checked=3 valid=true head=8fbde5ad175f5b83007f03c46ef49d223b52bb11a7ba0c1280afef0af9bc3e23 kid=worlds-rcpt-1 key_fp=bd9d6baf1255ea05…; tamper seq 2 result -> FAIL: broken at seq 2: envelope_invalid: check_failed (key=true hash=false signature=false)",
+      "output": "CHECK 4 receipt-chain: PASS — offline verify: chain /home/meshtool/projects/creator-os-runtime/worlds/receipts/proof/chain.jsonl: checked=3 valid=true head=8fbde5ad175f5b83007f03c46ef49d223b52bb11a7ba0c1280afef0af9bc3e23 kid=worlds-rcpt-1 key_fp=bd9d6baf1255ea05…; tamper seq 2 result -> FAIL: broken at seq 2: envelope_invalid: check_failed (key=true hash=false signature=false)"
+    },
+    {
+      "n": 5,
+      "name": "signed-out",
+      "pass": true,
+      "evidence": "/worlds/status 200, no forbidden strings, no cookie; /worlds/health 200, no forbidden strings, no cookie; /worlds/manifests/town-one 200, no forbidden strings, no cookie; /worlds/manifests/cube-alpha 200, no forbidden strings, no cookie; status lists only town-one + registry cubes (cube-alpha,cube-beta,cube-gamma); /worlds/keys 404; /worlds/keys/cube-alpha.pub 404; /worlds/keys/registry.json 404; /worlds/receipts 404; /worlds/receipts/proof/chain.jsonl 404; /worlds/receipts/chain-public-key.json 404; /.config/worlds 404; / 404; /worlds 404; BROWSER leg still open (no live browser in this lane)",
+      "output": "CHECK 5 signed-out: PASS — /worlds/status 200, no forbidden strings, no cookie; /worlds/health 200, no forbidden strings, no cookie; /worlds/manifests/town-one 200, no forbidden strings, no cookie; /worlds/manifests/cube-alpha 200, no forbidden strings, no cookie; status lists only town-one + registry cubes (cube-alpha,cube-beta,cube-gamma); /worlds/keys 404; /worlds/keys/cube-alpha.pub 404; /worlds/keys/registry.json 404; /worlds/receipts 404; /worlds/receipts/proof/chain.jsonl 404; /worlds/receipts/chain-public-key.json 404; /.config/worlds 404; / 404; /worlds 404; BROWSER leg still open (no live browser in this lane)"
+    },
+    {
+      "n": 6,
+      "name": "drift",
+      "pass": true,
+      "evidence": "drifted cube-alpha grid.x 0->9; verifier flagged it in one run (\"MISMATCH: manifest mismatch: code=f26cb4e6fa4ff384… live=9a42e1e0e1c8fb51…\"); file restored, verifier PASSES again at pin fed7d5a8ca74",
+      "output": "CHECK 6 drift: PASS — drifted cube-alpha grid.x 0->9; verifier flagged it in one run (\"MISMATCH: manifest mismatch: code=f26cb4e6fa4ff384… live=9a42e1e0e1c8fb51…\"); file restored, verifier PASSES again at pin fed7d5a8ca74"
+    },
+    {
+      "n": 7,
+      "name": "rollback",
+      "pass": true,
+      "evidence": "drifted cube-alpha grid.x 0->9 (verifier FAILED), one command rollback.js restored pin fed7d5a8ca74, service restarted, verifier PASSES again; file bytes identical to pre-drift",
+      "output": "CHECK 7 rollback: PASS — drifted cube-alpha grid.x 0->9 (verifier FAILED), one command rollback.js restored pin fed7d5a8ca74, service restarted, verifier PASSES again; file bytes identical to pre-drift"
+    }
+  ]
+}

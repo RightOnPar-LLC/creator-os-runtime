@@ -13,8 +13,14 @@ No new repo, no new project, no new service host.
   `node worlds/receipts/chain.js verify worlds/receipts/proof/chain.jsonl`
 - `worlds/keys/` — per-cube key mint, approve-and-mint only. Door check:
   `node worlds/keys/mint.js gate <cube>`
-- `worlds/trifecta/` — Builder B (verifier).
-- `worlds/hardening/` — Builder B (seven checks).
+- `worlds/trifecta/` — the verifier: one command, one pin, three legs
+  (code / running / live) must agree. `node worlds/trifecta/verify.js`;
+  roll back with `node worlds/trifecta/rollback.js`
+- `worlds/service/` — the worlds-owned status surface (loopback-only
+  `127.0.0.1:18711`, systemd unit `worlds-status`, Restart=always). The
+  trifecta's running + live legs observe it.
+- `worlds/hardening/` — the seven checks, one command:
+  `node worlds/hardening/run-all.js`
 
 ## Hard floors
 
