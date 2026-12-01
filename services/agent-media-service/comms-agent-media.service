@@ -1,0 +1,18 @@
+[Unit]
+Description=MeshTool Comms Agent Media Service (COMM-P4)
+After=network.target nats.service comms-speech.service comms-room.service
+Wants=nats.service comms-speech.service
+
+[Service]
+Type=simple
+User=meshtool
+ExecStart=/home/meshtool/bin/agent-media-service
+Restart=always
+RestartSec=5
+Environment=MESH_NATS_URL=nats://100.114.162.107:4222
+Environment=MESH_SPEECH_URL=http://127.0.0.1:8899
+Environment=MESH_ENGINE_URL=http://127.0.0.1:11434
+Environment=MESH_ENGINE_MODEL=llama3.1:8b
+
+[Install]
+WantedBy=multi-user.target
