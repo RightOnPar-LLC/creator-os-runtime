@@ -1,0 +1,76 @@
+{
+  "$id": "https://meshtool.ai/worlds/schemas/gateway.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A gateway is a framed image that is also a door: it shows a place and opens onto it.",
+  "properties": {
+    "destination": {
+      "additionalProperties": false,
+      "description": "Town the gateway opens onto; cube narrows it to one cube in that town.",
+      "properties": {
+        "cube": {
+          "pattern": "^[a-z][a-z0-9-]{1,63}$",
+          "type": "string"
+        },
+        "town": {
+          "pattern": "^[a-z][a-z0-9-]{1,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "town"
+      ],
+      "type": "object"
+    },
+    "frame": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "arch",
+            "door",
+            "portal"
+          ],
+          "type": "string"
+        },
+        "material": {
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "material"
+      ],
+      "type": "object"
+    },
+    "image": {
+      "additionalProperties": false,
+      "properties": {
+        "alt": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "src": {
+          "format": "uri",
+          "pattern": "^https://",
+          "type": "string"
+        }
+      },
+      "required": [
+        "src",
+        "alt"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "image",
+    "destination",
+    "frame"
+  ],
+  "title": "Worlds on Mesh — gateway manifest",
+  "type": "object"
+}

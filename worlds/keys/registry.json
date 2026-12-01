@@ -1,0 +1,21 @@
+{
+  "cubes": {
+    "cube-alpha": {
+      "fingerprint": "sha256:91ebae366086eb32aeb7c191b2bd9d4ec0ce8e9242b8d51ec9e603516dcf2011",
+      "kid": "worlds-cube-cube-alpha-1",
+      "pubkey_file": "worlds/keys/cube-alpha.pub",
+      "private_key": "/home/meshtool/.config/worlds/cubes/cube-alpha.key.pem",
+      "minted_at": "2026-12-01T13:29:30.354Z",
+      "status": "active"
+    },
+    "cube-beta": {
+      "fingerprint": "sha256:849b0283a1725c7db9ed40767c4e4938de3d180e3280d93d2cd344fda5e71c7d",
+      "kid": "worlds-cube-cube-beta-1",
+      "pubkey_file": "worlds/keys/cube-beta.pub",
+      "private_key": "/home/meshtool/.config/worlds/cubes/cube-beta.key.pem",
+      "minted_at": "2026-12-01T13:29:30.415Z",
+      "status": "revoked",
+      "revoked_at": "2026-12-01T13:29:30.596Z"
+    }
+  }
+}

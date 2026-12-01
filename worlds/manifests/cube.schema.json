@@ -1,0 +1,118 @@
+{
+  "$id": "https://meshtool.ai/worlds/schemas/cube.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One cube ships as script + manifest. The manifest names the cube, its town, its place on the grid, what it needs, which doors it opens, and what proof it leaves.",
+  "properties": {
+    "doors": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 80,
+            "type": "string"
+          },
+          "requires_key": {
+            "type": "boolean"
+          },
+          "to": {
+            "pattern": "^[a-z][a-z0-9-]{1,63}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "requires_key"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "grid": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "y": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "z": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "type": "object"
+    },
+    "name": {
+      "description": "Cube id, lowercase kebab. This is also the key name under worlds/keys/.",
+      "pattern": "^[a-z][a-z0-9-]{1,63}$",
+      "type": "string"
+    },
+    "needs": {
+      "description": "Capability ids the cube needs to run (e.g. chat, payments).",
+      "items": {
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "proof": {
+      "additionalProperties": false,
+      "description": "Every action in the cube leaves a signed receipt from this issuer. No receipt, no open.",
+      "properties": {
+        "issuer": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "receipt"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "issuer"
+      ],
+      "type": "object"
+    },
+    "town": {
+      "description": "Town this cube belongs to. Must match a town manifest name.",
+      "pattern": "^[a-z][a-z0-9-]{1,63}$",
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "room",
+        "hall",
+        "shop",
+        "stage",
+        "office",
+        "garden",
+        "portal"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "town",
+    "grid",
+    "type",
+    "needs",
+    "doors",
+    "proof"
+  ],
+  "title": "Worlds on Mesh — cube manifest",
+  "type": "object"
+}
