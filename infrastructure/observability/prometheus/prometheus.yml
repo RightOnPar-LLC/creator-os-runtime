@@ -1,0 +1,26 @@
+# Platform Prometheus — COMM-P5 observability (house VM only).
+# Scrapes the NATS exporter + node exporter + the Data Service's own
+# /metrics. No alerting in this job — dashboards only.
+#
+# Prometheus runs on the host network (see setup-observability.sh) so it
+# can reach the loopback-only scrape targets: the NATS monitoring port
+# (127.0.0.1:8222, via the exporter), the Data Service metrics port
+# (127.0.0.1:9108), and the node exporter (127.0.0.1:9100). Prometheus
+# itself listens on 127.0.0.1:9090 only.
+
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: nats
+    static_configs:
+      - targets: ["127.0.0.1:7777"]
+  - job_name: node
+    static_configs:
+      - targets: ["127.0.0.1:9100"]
+  - job_name: data-service
+    static_configs:
+      - targets: ["127.0.0.1:9108"]
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
