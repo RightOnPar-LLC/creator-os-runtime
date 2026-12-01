@@ -134,3 +134,38 @@ test('a signing failure never fails or repeats the paid call',async()=>{
  expect(r.json.signed_receipt).toBeNull();expect(r.json.signed_receipt_error).toBe('receipt_signing_unavailable');expect(forwards).toBe(before+1);
  expect((await req('GET','/api/mesh/receipts/'+r.json.receipt_id,{token:t.child})).json.signed_receipt_id).toBeNull();
 });
+
+// ---- The buyer may publish one receipt; private is the default (DevDesk #232) ----
+const publish=(token,id,pub=true)=>req('POST','/api/mesh/receipts/'+id+'/visibility',{token,body:{public:pub}});
+const settled=async()=>{mode='ok';const t=await mint();const r=await call(t.child);return {t,r,rc:r.json.signed_receipt.receipt.id,id:r.json.receipt_id};};
+test('private by default; only the root grant can publish, and it can withdraw again',async()=>{
+ const {t,r,rc,id}=await settled();
+ expect(r.json.signed_receipt.receipt.tenant).toBeNull();expect(r.json.signed_receipt.receipt.grant).toBeNull();
+ expect((await req('GET','/api/receipts/'+rc)).status).toBe(404);
+ const agent=await publish(t.child,id);expect(agent.status).toBe(403);expect(agent.json.error).toBe('owner_required');
+ expect((await req('GET','/api/receipts/'+rc)).status).toBe(404);
+ const owner=await publish(t.token,id);expect(owner.status).toBe(200);expect(owner.json.signed_public).toBe(true);expect(owner.json.links.proof).toBe('/verify/'+rc);
+ const seen=await req('GET','/api/receipts/'+rc);expect(seen.status).toBe(200);
+ expect(JSON.stringify(seen.json)).not.toContain(t.childId);
+ expect((await req('POST','/api/receipts/verify',{body:{id:rc}})).json.valid).toBe(true);
+ const back=await publish(t.token,id,false);expect(back.json.signed_public).toBe(false);expect(back.json.links.proof).toBeNull();
+ expect((await req('GET','/api/receipts/'+rc)).status).toBe(404);
+});
+test('another tenant cannot publish it, the body must be a real boolean, and the operator can',async()=>{
+ const {rc,id}=await settled();const other=await mint();
+ expect((await publish(other.token,id)).status).toBe(404);
+ for(const bad of ['true',1,undefined])expect((await publish(other.token,id,bad===undefined?null:bad)).status).toBe(400);
+ expect((await req('GET','/api/receipts/'+rc)).status).toBe(404);
+ const op=await admin('POST','/api/admin/mesh/receipts/'+id+'/visibility',{body:{public:true}});expect(op.status).toBe(200);
+ expect((await req('GET','/api/receipts/'+rc)).status).toBe(200);
+});
+test('a receipt that signed account ids stays private',async()=>{
+ const {t,rc,id}=await settled();
+ const row=(await dbQuery('SELECT body FROM signed_receipts WHERE id=$1',[rc])).rows[0];
+ const old={...JSON.parse(row.body),tenant:'tnt_old',grant:'grt_old'};
+ await dbQuery('UPDATE signed_receipts SET body=$1 WHERE id=$2',[JSON.stringify(old),rc]);
+ try{
+  const r=await publish(t.token,id);expect(r.status).toBe(409);expect(r.json.error).toBe('receipt_carries_account_ids');
+  expect((await req('GET','/api/receipts/'+rc)).status).toBe(404);
+ }finally{await dbQuery('UPDATE signed_receipts SET body=$1 WHERE id=$2',[row.body,rc]);}
+});

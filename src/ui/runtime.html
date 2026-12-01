@@ -769,7 +769,21 @@ async function toolReceiptView(id) {
       <dt>Operation</dt><dd>${esc(r.tool)}</dd><dt>Started</dt><dd>${esc(when(r.started_at))}</dd>
       <dt>Outcome</dt><dd>${esc(humanType(r.outcome))}</dd></dl>
       ${mesh ? `<p>Runtime checked permission and recorded this attempt before forwarding it to ${esc(mesh.capability)}.</p><p>Market result: ${esc(mesh.state)}. ${marketLink ? `<a href="${esc(marketLink)}" target="_blank" rel="noopener noreferrer">Open Market settlement receipt</a>` : "Settlement is not confirmed. Do not automatically retry."}</p>` : ""}
+      ${mesh?.signed_receipt_id ? `<p>Signed proof: <strong>${mesh.signed_public ? "Public" : "Private"}</strong>. ${mesh.signed_public
+        ? `<a href="/verify/${encodeURIComponent(mesh.signed_receipt_id)}" target="_blank" rel="noopener">Open the public proof</a>. Making it private stops this link working, but cannot take back copies.`
+        : "Making it public lets anyone with the link see the tool used, the result, the price, your price limit and the time."}</p>
+        <button class="btn" type="button" id="proofVis">${mesh.signed_public ? "Make private" : "Make public"}</button> <span class="err" id="proofMsg" role="alert"></span>` : ""}
       </article>` : '<p class="empty">Receipt unavailable.</p>'}`;
+    if ($("proofVis")) $("proofVis").onclick = async () => {
+      $("proofVis").disabled = true;
+      try {
+        await api('/api/admin/mesh/receipts/' + encodeURIComponent(id) + '/visibility', { method: "POST", body: JSON.stringify({ public: !mesh.signed_public }) });
+        toolReceiptView(id);
+      } catch (e) {
+        $("proofMsg").textContent = e.message === "receipt_carries_account_ids" ? "This older receipt includes account IDs, so it stays private." : "Could not change it. Try again.";
+        $("proofVis").disabled = false;
+      }
+    };
   } catch {
     if (new URLSearchParams(parseRoute().qs).get("toolReceipt") !== id) return;
     if (!S.signed) { chrome(); return signin(); }

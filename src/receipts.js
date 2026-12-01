@@ -89,7 +89,9 @@ function signBytes(bytes) {
 
 // Issue one receipt. The chain is serialized with a transaction-scoped advisory lock, so two
 // receipts issued at the same moment can never claim the same predecessor.
-export async function issueReceipt({ kind, subject, result = {}, evidence = [], tenant = null, grant = null, isPublic = false, issuer }) {
+// anonymous: keep the tenant in our own column but sign neither it nor the grant, so the holder can
+// later publish the receipt without publishing account ids (a signed body cannot be edited afterwards).
+export async function issueReceipt({ kind, subject, result = {}, evidence = [], tenant = null, grant = null, isPublic = false, anonymous = false, issuer }) {
   if (!privateKey) throw new HttpError(503, "receipt_signing_key_unloaded");
   kind = String(kind || "");
   if (!KIND_RE.test(kind)) throw new HttpError(400, "bad_kind", { hint: "lowercase, 2-41 chars, a-z 0-9 . _ -" });
@@ -110,8 +112,8 @@ export async function issueReceipt({ kind, subject, result = {}, evidence = [], 
       kind,
       issuer: issuer || "creator-os-runtime",
       subject,
-      tenant: tenant || null,
-      grant: grant || null,
+      tenant: anonymous ? null : tenant || null,
+      grant: anonymous ? null : grant || null,
       result,
       evidence: ev,
       issued_at: new Date().toISOString(),
@@ -137,6 +139,18 @@ export async function getPublicReceipt(id) {
   if (!/^rc_[A-Za-z0-9_-]{6,40}$/.test(String(id || ""))) return null;
   let row = (await sql`SELECT * FROM signed_receipts WHERE id = ${id} AND public = true`)[0];
   return row ? publicView(row) : null;
+}
+
+// Publish or withdraw one receipt by id. Private is the default; this is the only way to change it.
+// A receipt that signed account ids into its body is never published: they could not be removed.
+export async function setReceiptVisibility(id, isPublic) {
+  let row = (await sql`SELECT body FROM signed_receipts WHERE id = ${id}`)[0];
+  if (!row) throw new HttpError(404, "receipt_not_found");
+  if (isPublic) {
+    let body = JSON.parse(row.body);
+    if (body.tenant || body.grant) throw new HttpError(409, "receipt_carries_account_ids", { hint: "issued before receipts could be published; it stays private" });
+  }
+  await sql`UPDATE signed_receipts SET public = ${!!isPublic} WHERE id = ${id}`;
 }
 
 // Check a receipt. Every check is reported separately so a person can see exactly what held:
