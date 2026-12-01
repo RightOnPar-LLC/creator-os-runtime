@@ -11,6 +11,7 @@ ExecStart=/home/meshtool/bin/identity-service
 Restart=always
 RestartSec=5
 # Env defaults live in the binary; override here if the install moves.
+Environment=MESH_NATS_NKEY_SEED_FILE=/home/meshtool/.config/comms/identity-nats.creds
 # Environment=MESH_NATS_URL=nats://100.114.162.107:4222
 # Environment=MESH_IDENTITY_PG_HOST=127.0.0.1
 # Environment=MESH_IDENTITY_PG_PASSWORD_FILE=/home/meshtool/.config/comms/postgres-password

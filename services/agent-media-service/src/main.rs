@@ -20,7 +20,7 @@
 //! Env:
 //!   MESH_NATS_URL              NATS server (default nats://100.114.162.107:4222)
 //!   MESH_NATS_NKEY_SEED_FILE   nkey seed file (default
-//!                            /home/meshtool/.config/agent-bus/nats-bridge.creds)
+//!                            /home/meshtool/.config/comms/agent-media-nats.creds)
 //!   MESH_LIVEKIT_URL           LiveKit server (default http://127.0.0.1:7880)
 //!   MESH_LIVEKIT_KEYS_FILE     LiveKit API key/secret file, mode 0600
 //!                            (default /home/meshtool/.config/comms/livekit-keys)
@@ -368,7 +368,7 @@ async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
     let nats_url = std::env::var("MESH_NATS_URL")
         .unwrap_or_else(|_| "nats://100.114.162.107:4222".to_string());
     let seed_file = std::env::var("MESH_NATS_NKEY_SEED_FILE").unwrap_or_else(|_| {
-        "/home/meshtool/.config/agent-bus/nats-bridge.creds".to_string()
+        "/home/meshtool/.config/comms/agent-media-nats.creds".to_string()
     });
     let livekit_url = std::env::var("MESH_LIVEKIT_URL")
         .unwrap_or_else(|_| "http://127.0.0.1:7880".to_string());
