@@ -2755,6 +2755,15 @@ describe("8. extras: grants, deploys, cog, docs, status", () => {
     expect((await req("GET", "/docs/_cockpit")).status).toBe(404);
   });
 
+  // Dead-end Job 9 (2026-11-29, again 2026-12-01): the home says in plain words what the runtime is and
+  // who it is for. The same assertion in pages.test.js never ran (run.mjs does not list that file), so the
+  // line was lost in the Browser redesign without a red test. This copy runs in the main suite.
+  test("/ says in plain words what the runtime is and who it is for", async () => {
+    const home = (await req("GET", "/")).text;
+    expect(home).toContain("This is the control room for Dw's Mesh");
+    expect(home).toContain("watches his agents, hands out access, and signs off on what they do");
+  });
+
   // 2026-09-25: markdownToHtml only escaped fenced/inline code content. A
   // heading, paragraph, list item or table cell carrying raw "<...>" rendered
   // as a live tag to every unauthenticated viewer of /docs/:name — stored XSS
