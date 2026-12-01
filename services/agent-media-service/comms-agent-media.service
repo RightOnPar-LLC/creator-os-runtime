@@ -13,6 +13,7 @@ Environment=MESH_NATS_URL=nats://100.114.162.107:4222
 Environment=MESH_SPEECH_URL=http://127.0.0.1:8899
 Environment=MESH_ENGINE_URL=http://127.0.0.1:11434
 Environment=MESH_ENGINE_MODEL=llama3.1:8b
+Environment=MESH_NATS_NKEY_SEED_FILE=/home/meshtool/.config/comms/agent-media-nats.creds
 
 [Install]
 WantedBy=multi-user.target

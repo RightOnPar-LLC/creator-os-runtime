@@ -15,7 +15,7 @@
 //! Env:
 //!   MESH_NATS_URL               NATS server (default nats://100.114.162.107:4222)
 //!   MESH_NATS_NKEY_SEED_FILE   path to the nkey seed file (default
-//!                             /home/meshtool/.config/agent-bus/nats-bridge.creds)
+//!                             /home/meshtool/.config/comms/identity-nats.creds)
 //!   MESH_IDENTITY_PG_HOST / PORT / USER / DB (defaults 127.0.0.1 / 5432 /
 //!                             mesh_data / mesh_data)
 //!   MESH_IDENTITY_PG_PASSWORD_FILE path to the Postgres password file, 0600
@@ -77,7 +77,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let nats_url = std::env::var("MESH_NATS_URL")
         .unwrap_or_else(|_| "nats://100.114.162.107:4222".to_string());
     let seed_file = std::env::var("MESH_NATS_NKEY_SEED_FILE").unwrap_or_else(|_| {
-        "/home/meshtool/.config/agent-bus/nats-bridge.creds".to_string()
+        "/home/meshtool/.config/comms/identity-nats.creds".to_string()
     });
     let pg_host =
         std::env::var("MESH_IDENTITY_PG_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
