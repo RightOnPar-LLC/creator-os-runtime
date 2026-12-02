@@ -360,11 +360,11 @@ app.get("/api/admin/grants", requireAdmin, async (e) => {
         WHERE (g.status = 'active' AND g.exp > extract(epoch FROM now())) = ${active}
           AND (${tn}::text IS NULL OR g.tenant = ${tn})
           AND strpos(lower(concat_ws(' ', g.id, g.sub, t.name, g.issued_by, a.owner, a.sponsor, g.caps::text)), ${(search || "").toLowerCase()}) > 0`;
-      const page = await tx`SELECT selected.*, r.id AS last_receipt_id, r.started_at AS last_used_at, r.tool AS last_tool, r.outcome AS last_outcome
+      const page = await tx`SELECT selected.*, r.id AS last_receipt_id, r.started_at AS last_used_at
         FROM (SELECT g.id, g.tenant, g.parent, g.depth, g.sub, g.status, g.caps, g.budget, g.reserved, g.settled, g.exp,
-          g.created_at, g.issued_by, g.revoked_at, g.revoke_reason, t.name AS workspace_name, t.status AS workspace_status, a.owner AS seat_owner, a.sponsor AS seat_sponsor
+          g.created_at, g.issued_by, t.name AS workspace_name, t.status AS workspace_status, a.owner AS seat_owner, a.sponsor AS seat_sponsor
           ${match} ORDER BY g.created_at DESC, g.id DESC LIMIT ${limit} OFFSET ${offset}) selected
-        LEFT JOIN LATERAL (SELECT id, started_at, tool, outcome FROM tool_receipts WHERE grant_id = selected.id AND tenant = selected.tenant
+        LEFT JOIN LATERAL (SELECT id, started_at FROM tool_receipts WHERE grant_id = selected.id AND tenant = selected.tenant
           AND auth_decision = 'authorized' ORDER BY started_at DESC, id DESC LIMIT 1) r ON true
         ORDER BY selected.created_at DESC, selected.id DESC`;
       const [{ n }] = await tx`SELECT count(*)::int AS n ${match}`;
