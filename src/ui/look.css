@@ -1,13 +1,14 @@
 /* The Movement — one look for every runtime page (Runtime Browser, the loop, the card, the invite).
    Filigree edges carry the lexicon; colour carries meaning: teal = agents and live work, gold = the seal (only
    what needs the owner), blue = another world. */
-:root{--bg:#050608;--win:#0a0b0e;--rail:#0c0d11;--panel:#0e0f12;--sunk:#0a0b0d;--line:#1e1f24;--line2:#1b1c21;--line3:#2f3036;
+:root{--bg:#000;--win:#040507;--rail:#050608;--panel:#171920;--sunk:#020304;--line:#17181d;--line2:#141519;--line3:#26272d;
 --text:#e9e7e2;--text2:#d6d4cf;--muted:#b9b8b3;--dim:#9a9aa3;--accent:#36e0c8;--accent-hi:#7cf0de;--accent-ink:#0d0e11;
 --teal-bg:#101d1a;--teal-line:#26403a;--teal-sunk:#0c1412;--gold:#e9b949;--gold-bg:#221d10;--blue:#8fa8ff;--bad:#ff7a7a;--bad-bg:#2a1416;
 --mono:'IBM Plex Mono',ui-monospace,monospace;--sans:'Space Grotesk',system-ui,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;background:var(--bg);background-image:radial-gradient(900px 500px at 12% -10%,rgba(54,224,200,.14),transparent 60%),radial-gradient(700px 420px at 105% 110%,rgba(233,185,73,.10),transparent 60%);background-attachment:fixed;color:var(--text);font:15px/1.5 var(--sans)}
+body{margin:0;min-height:100vh;background:var(--bg);background-image:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.55) 100%),radial-gradient(900px 500px at 12% -10%,rgba(54,224,200,.08),transparent 60%),radial-gradient(700px 420px at 105% 110%,rgba(233,185,73,.06),transparent 60%);background-attachment:fixed;color:var(--text);font:15px/1.5 var(--sans)}
+body::before{content:"";position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 a{color:var(--accent)}a:hover{color:var(--accent-hi)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -76,69 +77,110 @@ button:disabled{cursor:default;opacity:.55}
   .ring.tl,.ring.bl{left:12px;gap:12px;letter-spacing:.24em;overflow:hidden;max-width:calc(100% - 24px)}
 }
 
-/* look v2 — deep iron: bolts, plate seams, floating layers, grown cards, engraved wordmark
-   (runtime look, 2026-12-02). Same Movement tokens, darkened; nothing here invents a palette.
-   Techniques: layered ambient + key + contact shadows (vinish.dev); a 4-step elevation scale
-   (romanchursin.dev); brushed metal from repeating gradients (learnhowto.vercel.app);
+/* look v3 — UNMISTAKABLE iron: 18px bolts straddling every plate corner, the title on a
+   bolted plate, sunk vs towering levels, near-black bed with lit groove edges, brushed
+   metal + grain (runtime look, 2026-12-02). Same Movement tokens, darkened; no new palette.
+   Techniques: layered ambient + key + contact shadows (vinish.dev); a 4-step elevation
+   scale (romanchursin.dev); brushed metal from repeating gradients (learnhowto.vercel.app);
    hull-steel height-field thinking — seams darken, rivets stand proud, plates at different
    thicknesses (origozero.ai); hover-intent bridge, 120ms show / 150ms hide with
    cancel-on-reenter (webdevpuneet.com, DaniWeb); metal gradient text via background-clip
-   (thenewcode.com). */
-:root{--elv-1:0 1px 0 rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.45),0 12px 28px rgba(0,0,0,.4);
+   (thenewcode.com); skeuomorphic shadow stack — 2 outer + 2 inset, 3-stop gradients,
+   fractalNoise grain at 0.04 opacity (superdesign.dev); brushed metal with a diagonal
+   specular band + stretched turbulence streaks (clipmagic.tech); near-black stage with
+   chrome-gradient type and beveled edges (claude-design-skills.convoke.software).
+   v3.2 fix, proved by computed style: the page's own .card rule loads after look.css,
+   so look.css plates use .win .card to win; and a v3.2 patch bug (multi-line rules cut
+   at the first newline) left orphaned gradient layers that dropped the lhead rule —
+   this file was rebuilt clean from v2 with brace-matched replacement. */
+:root{--elv-1:inset 0 4px 14px rgba(0,0,0,.85),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4);
 --elv-2:0 1px 0 rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.55),0 24px 48px rgba(0,0,0,.5);
 --elv-3:0 2px 0 rgba(0,0,0,.6),0 16px 32px rgba(0,0,0,.65),0 36px 72px rgba(0,0,0,.6);
 --elv-4:0 2px 0 rgba(0,0,0,.65),0 24px 48px rgba(0,0,0,.7),0 56px 112px rgba(0,0,0,.65);
 --elv-5:0 2px 0 rgba(0,0,0,.65),0 36px 72px rgba(0,0,0,.8),0 90px 180px rgba(0,0,0,.75);
---seam:#0a0b0d;--iron-hi:rgba(255,255,255,.05)}
+--seam:#020304;--iron-hi:rgba(255,255,255,.08)}
 /* plates, not a flat sheet — the bed is iron plates with a dark groove and a lit edge */
-main.loupe{background-color:var(--win);background-image:repeating-linear-gradient(180deg,transparent 0 258px,rgba(0,0,0,.5) 258px 259px,rgba(255,255,255,.05) 259px 260px,transparent 260px),repeating-linear-gradient(90deg,transparent 0 338px,rgba(0,0,0,.5) 338px 339px,rgba(255,255,255,.05) 339px 340px,transparent 340px)}
-aside.rail{background-color:var(--rail);background-image:repeating-linear-gradient(180deg,transparent 0 118px,rgba(0,0,0,.45) 118px 119px,rgba(255,255,255,.04) 119px 120px,transparent 120px)}
+main.loupe{background-color:var(--win);background-image:repeating-linear-gradient(180deg,transparent 0 254px,#000 254px 260px,rgba(255,255,255,.2) 260px 261px,transparent 261px),repeating-linear-gradient(90deg,transparent 0 334px,#000 334px 340px,rgba(255,255,255,.2) 340px 341px,transparent 341px)}
+aside.rail{background-color:#000;background-image:repeating-linear-gradient(180deg,transparent 0 115px,#000 115px 120px,rgba(255,255,255,.16) 120px 121px,transparent 121px);box-shadow:inset -6px 0 0 #000,inset -7px 0 0 rgba(255,255,255,.06)}
 /* the card — an iron plate, bolted down, floating at its own level, never touching its neighbours */
-.card{position:relative;border-color:var(--line2);background:linear-gradient(180deg,#101114 0%,var(--panel) 34%,#0b0c0e 100%);box-shadow:inset 0 1px 0 var(--iron-hi),inset 0 -2px 0 rgba(0,0,0,.5),var(--elv,var(--elv-2));transform:translateY(var(--lift,0));transition:transform .3s cubic-bezier(.2,.9,.3,1.15),box-shadow .3s ease,border-color .3s ease}
+.win .card{position:relative;border:1px solid #000;border-radius:14px;background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.08) 40%,rgba(255,255,255,.02) 48%,transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),linear-gradient(180deg,var(--plate-top,#23252d) 0%,#171920 30%,#101216 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.7),var(--elv,var(--elv-2));transform:translateY(var(--lift,0));transition:transform .3s cubic-bezier(.2,.9,.3,1.15),box-shadow .3s ease,border-color .3s ease}
 /* every card floats at a different level — the shadow underneath proves it is not touching */
-.loupe .three .card:nth-child(3n+1){--elv:var(--elv-1);--lift:1px}
-.loupe .three .card:nth-child(3n+2){--elv:var(--elv-2);--lift:0}
-.loupe .three .card:nth-child(3n){--elv:var(--elv-3);--lift:-2px}
+.loupe .three{gap:28px}
+.loupe .three .card:nth-child(3n+1){--elv:var(--elv-1);--lift:2px;--plate-top:#181a20}
+.loupe .three .card:nth-child(3n+2){--elv:var(--elv-2);--lift:0;--plate-top:#23252d}
+.loupe .three .card:nth-child(3n){--elv:var(--elv-3);--lift:-6px;--plate-top:#2e313a}
 /* grown: a small card becomes a workspace — biggest shadow, gold working edge, on top of everything */
 .card.grown{transform:translateY(var(--lift,0)) scale(1.35);z-index:60;border-color:rgba(233,185,73,.5);box-shadow:inset 0 1px 0 var(--iron-hi),inset 0 -2px 0 rgba(0,0,0,.5),0 0 0 1px rgba(233,185,73,.35),var(--elv-5)}
 /* bolts — four per plate, domed, slotted, standing proud: bright top, dark socket below.
    Pure CSS, no images, no HTML change: one ::before per plate carries all four bolts. */
-.card::before,.cell-private::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:
-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.55) 3px 4px,transparent 4px 8px) 6px 6px/8px 8px no-repeat,
-radial-gradient(circle 1.5px at 9px 9px,rgba(255,255,255,.95),transparent 2px) 0 0/100% 100% no-repeat,
-radial-gradient(circle 4px at 10px 10px,#eef1f5 0 1px,#a7adb8 1.5px,#5d626d 3px,#23252b 3.5px,rgba(0,0,0,.65) 4px,transparent 4.5px) 0 0/100% 100% no-repeat,
-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.55) 3px 4px,transparent 4px 8px) calc(100% - 14px) 6px/8px 8px no-repeat,
-radial-gradient(circle 1.5px at calc(100% - 11px) 9px,rgba(255,255,255,.95),transparent 2px) 0 0/100% 100% no-repeat,
-radial-gradient(circle 4px at calc(100% - 10px) 10px,#eef1f5 0 1px,#a7adb8 1.5px,#5d626d 3px,#23252b 3.5px,rgba(0,0,0,.65) 4px,transparent 4.5px) 0 0/100% 100% no-repeat,
-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.55) 3px 4px,transparent 4px 8px) 6px calc(100% - 14px)/8px 8px no-repeat,
-radial-gradient(circle 1.5px at 9px calc(100% - 11px),rgba(255,255,255,.95),transparent 2px) 0 0/100% 100% no-repeat,
-radial-gradient(circle 4px at 10px calc(100% - 10px),#eef1f5 0 1px,#a7adb8 1.5px,#5d626d 3px,#23252b 3.5px,rgba(0,0,0,.65) 4px,transparent 4.5px) 0 0/100% 100% no-repeat,
-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.55) 3px 4px,transparent 4px 8px) calc(100% - 14px) calc(100% - 14px)/8px 8px no-repeat,
-radial-gradient(circle 1.5px at calc(100% - 11px) calc(100% - 11px),rgba(255,255,255,.95),transparent 2px) 0 0/100% 100% no-repeat,
-radial-gradient(circle 4px at calc(100% - 10px) calc(100% - 10px),#eef1f5 0 1px,#a7adb8 1.5px,#5d626d 3px,#23252b 3.5px,rgba(0,0,0,.65) 4px,transparent 4.5px) 0 0/100% 100% no-repeat}
+.card::before,.cell-private::before{content:"";position:absolute;inset:-9px;border-radius:inherit;pointer-events:none;background:linear-gradient(45deg,transparent 0 7.5px,rgba(0,0,0,.8) 7.5px 10.5px,transparent 10.5px) 0 0/18px 18px no-repeat,
+radial-gradient(circle 3px at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%) 0 0/18px 18px no-repeat,
+radial-gradient(circle 9px at 50% 50%,#f4f6f9 0 1.5px,#c9ced6 3px,#878d99 5.5px,#454a54 7px,#14161a 8.5px,#000 9px,transparent 9.5px) 0 0/18px 18px no-repeat,
+radial-gradient(circle 11px at 50% 54%,rgba(0,0,0,.8),rgba(0,0,0,0) 72%) -2px 1px/22px 22px no-repeat,
+linear-gradient(45deg,transparent 0 7.5px,rgba(0,0,0,.8) 7.5px 10.5px,transparent 10.5px) calc(100% - 18px) 0/18px 18px no-repeat,
+radial-gradient(circle 3px at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%) calc(100% - 18px) 0/18px 18px no-repeat,
+radial-gradient(circle 9px at 50% 50%,#f4f6f9 0 1.5px,#c9ced6 3px,#878d99 5.5px,#454a54 7px,#14161a 8.5px,#000 9px,transparent 9.5px) calc(100% - 18px) 0/18px 18px no-repeat,
+radial-gradient(circle 11px at 50% 54%,rgba(0,0,0,.8),rgba(0,0,0,0) 72%) calc(100% - 20px) 1px/22px 22px no-repeat,
+linear-gradient(45deg,transparent 0 7.5px,rgba(0,0,0,.8) 7.5px 10.5px,transparent 10.5px) 0 calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 3px at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%) 0 calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 9px at 50% 50%,#f4f6f9 0 1.5px,#c9ced6 3px,#878d99 5.5px,#454a54 7px,#14161a 8.5px,#000 9px,transparent 9.5px) 0 calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 11px at 50% 54%,rgba(0,0,0,.8),rgba(0,0,0,0) 72%) -2px calc(100% - 21px)/22px 22px no-repeat,
+linear-gradient(45deg,transparent 0 7.5px,rgba(0,0,0,.8) 7.5px 10.5px,transparent 10.5px) calc(100% - 18px) calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 3px at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%) calc(100% - 18px) calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 9px at 50% 50%,#f4f6f9 0 1.5px,#c9ced6 3px,#878d99 5.5px,#454a54 7px,#14161a 8.5px,#000 9px,transparent 9.5px) calc(100% - 18px) calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 11px at 50% 54%,rgba(0,0,0,.8),rgba(0,0,0,0) 72%) calc(100% - 20px) calc(100% - 21px)/22px 22px no-repeat}
 .cell-private{position:relative}
 /* the vault's bolts are gold-rimmed — the seal's bolts, not the plates' */
-.vault::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:
-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.55) 3px 4px,transparent 4px 8px) 5px 5px/8px 8px no-repeat,
-radial-gradient(circle 1.5px at 8px 8px,rgba(255,255,255,.95),transparent 2px) 0 0/100% 100% no-repeat,
-radial-gradient(circle 4px at 9px 9px,#f6d47a 0 1px,#caa64a 1.5px,#6d5a24 3px,#2a2414 3.5px,rgba(0,0,0,.65) 4px,transparent 4.5px) 0 0/100% 100% no-repeat,
-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.55) 3px 4px,transparent 4px 8px) calc(100% - 13px) 5px/8px 8px no-repeat,
-radial-gradient(circle 1.5px at calc(100% - 10px) 8px,rgba(255,255,255,.95),transparent 2px) 0 0/100% 100% no-repeat,
-radial-gradient(circle 4px at calc(100% - 9px) 9px,#f6d47a 0 1px,#caa64a 1.5px,#6d5a24 3px,#2a2414 3.5px,rgba(0,0,0,.65) 4px,transparent 4.5px) 0 0/100% 100% no-repeat,
-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.55) 3px 4px,transparent 4px 8px) 5px calc(100% - 13px)/8px 8px no-repeat,
-radial-gradient(circle 1.5px at 8px calc(100% - 10px),rgba(255,255,255,.95),transparent 2px) 0 0/100% 100% no-repeat,
-radial-gradient(circle 4px at 9px calc(100% - 9px),#f6d47a 0 1px,#caa64a 1.5px,#6d5a24 3px,#2a2414 3.5px,rgba(0,0,0,.65) 4px,transparent 4.5px) 0 0/100% 100% no-repeat,
-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.55) 3px 4px,transparent 4px 8px) calc(100% - 13px) calc(100% - 13px)/8px 8px no-repeat,
-radial-gradient(circle 1.5px at calc(100% - 10px) calc(100% - 10px),rgba(255,255,255,.95),transparent 2px) 0 0/100% 100% no-repeat,
-radial-gradient(circle 4px at calc(100% - 9px) calc(100% - 9px),#f6d47a 0 1px,#caa64a 1.5px,#6d5a24 3px,#2a2414 3.5px,rgba(0,0,0,.65) 4px,transparent 4.5px) 0 0/100% 100% no-repeat}
+.vault::before{content:"";position:absolute;inset:-9px;border-radius:inherit;pointer-events:none;background:linear-gradient(45deg,transparent 0 7.5px,rgba(0,0,0,.8) 7.5px 10.5px,transparent 10.5px) 0 0/18px 18px no-repeat,
+radial-gradient(circle 3px at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%) 0 0/18px 18px no-repeat,
+radial-gradient(circle 9px at 50% 50%,#fbe9a8 0 1.5px,#f6d47a 3px,#caa64a 5.5px,#6d5a24 7px,#2a2414 8.5px,#000 9px,transparent 9.5px) 0 0/18px 18px no-repeat,
+radial-gradient(circle 11px at 50% 54%,rgba(0,0,0,.8),rgba(0,0,0,0) 72%) -2px 1px/22px 22px no-repeat,
+linear-gradient(45deg,transparent 0 7.5px,rgba(0,0,0,.8) 7.5px 10.5px,transparent 10.5px) calc(100% - 18px) 0/18px 18px no-repeat,
+radial-gradient(circle 3px at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%) calc(100% - 18px) 0/18px 18px no-repeat,
+radial-gradient(circle 9px at 50% 50%,#fbe9a8 0 1.5px,#f6d47a 3px,#caa64a 5.5px,#6d5a24 7px,#2a2414 8.5px,#000 9px,transparent 9.5px) calc(100% - 18px) 0/18px 18px no-repeat,
+radial-gradient(circle 11px at 50% 54%,rgba(0,0,0,.8),rgba(0,0,0,0) 72%) calc(100% - 20px) 1px/22px 22px no-repeat,
+linear-gradient(45deg,transparent 0 7.5px,rgba(0,0,0,.8) 7.5px 10.5px,transparent 10.5px) 0 calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 3px at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%) 0 calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 9px at 50% 50%,#fbe9a8 0 1.5px,#f6d47a 3px,#caa64a 5.5px,#6d5a24 7px,#2a2414 8.5px,#000 9px,transparent 9.5px) 0 calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 11px at 50% 54%,rgba(0,0,0,.8),rgba(0,0,0,0) 72%) -2px calc(100% - 21px)/22px 22px no-repeat,
+linear-gradient(45deg,transparent 0 7.5px,rgba(0,0,0,.8) 7.5px 10.5px,transparent 10.5px) calc(100% - 18px) calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 3px at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%) calc(100% - 18px) calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 9px at 50% 50%,#fbe9a8 0 1.5px,#f6d47a 3px,#caa64a 5.5px,#6d5a24 7px,#2a2414 8.5px,#000 9px,transparent 9.5px) calc(100% - 18px) calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 11px at 50% 54%,rgba(0,0,0,.8),rgba(0,0,0,0) 72%) calc(100% - 20px) calc(100% - 21px)/22px 22px no-repeat}
+/* the loupe head is a plate too — the title sits on bolted iron, so the first
+   phone screen reads as a machine before a word is read. Highest of the loupe
+   plates; the vault still floats above it. */
+main.loupe .lhead{position:relative;padding:26px 18px 22px;border:1px solid #000;border-radius:14px;
+background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.08) 40%,rgba(255,255,255,.02) 48%,transparent 60%),
+repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),
+linear-gradient(180deg,#23252d 0%,#171920 30%,#101216 100%);
+box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.7),0 4px 4px rgba(0,0,0,.9),0 26px 54px rgba(0,0,0,.7),0 70px 140px rgba(0,0,0,.65)}
+main.loupe .lhead::before{content:"";position:absolute;inset:-9px;border-radius:inherit;pointer-events:none;background:linear-gradient(45deg,transparent 0 7.5px,rgba(0,0,0,.8) 7.5px 10.5px,transparent 10.5px) 0 0/18px 18px no-repeat,
+radial-gradient(circle 3px at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%) 0 0/18px 18px no-repeat,
+radial-gradient(circle 9px at 50% 50%,#f4f6f9 0 1.5px,#c9ced6 3px,#878d99 5.5px,#454a54 7px,#14161a 8.5px,#000 9px,transparent 9.5px) 0 0/18px 18px no-repeat,
+radial-gradient(circle 11px at 50% 54%,rgba(0,0,0,.8),rgba(0,0,0,0) 72%) -2px 1px/22px 22px no-repeat,
+linear-gradient(45deg,transparent 0 7.5px,rgba(0,0,0,.8) 7.5px 10.5px,transparent 10.5px) calc(100% - 18px) 0/18px 18px no-repeat,
+radial-gradient(circle 3px at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%) calc(100% - 18px) 0/18px 18px no-repeat,
+radial-gradient(circle 9px at 50% 50%,#f4f6f9 0 1.5px,#c9ced6 3px,#878d99 5.5px,#454a54 7px,#14161a 8.5px,#000 9px,transparent 9.5px) calc(100% - 18px) 0/18px 18px no-repeat,
+radial-gradient(circle 11px at 50% 54%,rgba(0,0,0,.8),rgba(0,0,0,0) 72%) calc(100% - 20px) 1px/22px 22px no-repeat,
+linear-gradient(45deg,transparent 0 7.5px,rgba(0,0,0,.8) 7.5px 10.5px,transparent 10.5px) 0 calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 3px at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%) 0 calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 9px at 50% 50%,#f4f6f9 0 1.5px,#c9ced6 3px,#878d99 5.5px,#454a54 7px,#14161a 8.5px,#000 9px,transparent 9.5px) 0 calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 11px at 50% 54%,rgba(0,0,0,.8),rgba(0,0,0,0) 72%) -2px calc(100% - 21px)/22px 22px no-repeat,
+linear-gradient(45deg,transparent 0 7.5px,rgba(0,0,0,.8) 7.5px 10.5px,transparent 10.5px) calc(100% - 18px) calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 3px at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%) calc(100% - 18px) calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 9px at 50% 50%,#f4f6f9 0 1.5px,#c9ced6 3px,#878d99 5.5px,#454a54 7px,#14161a 8.5px,#000 9px,transparent 9.5px) calc(100% - 18px) calc(100% - 18px)/18px 18px no-repeat,
+radial-gradient(circle 11px at 50% 54%,rgba(0,0,0,.8),rgba(0,0,0,0) 72%) calc(100% - 20px) calc(100% - 21px)/22px 22px no-repeat}
 /* the frame and the bar — deeper seams, deeper shadows */
-.win{border-color:#222329;box-shadow:0 40px 120px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) inset,0 0 0 7px var(--bg),0 0 0 8px rgba(233,185,73,.18),inset 0 1px 0 var(--iron-hi)}
-.bar{background:linear-gradient(180deg,#0f1013 0%,#08090b 100%);box-shadow:inset 0 -2px 0 var(--seam),inset 0 -3px 0 rgba(255,255,255,.03)}
-.foot{background:#08090b;box-shadow:inset 0 1px 0 var(--iron-hi)}
+.win{border:2px solid #000;box-shadow:0 0 0 1px rgba(233,185,73,.4),0 0 0 8px var(--bg),0 0 0 9px rgba(233,185,73,.18),0 40px 120px rgba(0,0,0,.8),inset 0 1px 0 var(--iron-hi)}
+.bar{min-height:64px;background:linear-gradient(180deg,#0d0e12 0%,#040507 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.14),inset 0 -5px 0 #000,inset 0 -6px 0 rgba(255,255,255,.05)}
+/* the omni is a recessed slot cut into the iron, not a plate sitting on it */
+.bar .omni{background:#000;box-shadow:inset 0 3px 8px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.06)}
+.foot{background:#020304;box-shadow:inset 0 2px 0 rgba(255,255,255,.06),inset 0 4px 0 #000}
 /* tactile: only what is actually interactive moves */
-.btn{box-shadow:inset 0 1px 0 var(--iron-hi),0 1px 0 rgba(0,0,0,.4)}
-.btn:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.4)}
-.btn:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(0,0,0,.3)}
+.btn{box-shadow:inset 0 2px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.55)}
+.btn:hover{box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -2px 0 rgba(0,0,0,.6),0 8px 22px rgba(0,0,0,.6)}
+.btn:active{transform:translateY(1px);box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
 .btn.go{box-shadow:0 0 18px rgba(54,224,200,.25),inset 0 1px 0 rgba(255,255,255,.25)}
 .btn.seal{box-shadow:0 0 18px rgba(233,185,73,.25),inset 0 1px 0 rgba(255,255,255,.25)}
 /* the vault — iron-clad dock for the runtime's secure store (grants / keys / seal) */
