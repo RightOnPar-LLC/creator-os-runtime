@@ -58,4 +58,7 @@ const payments = run(["payments.test.js"]);
 const meshRail = run(["mesh-rail.test.js"]);
 const payReplay = run(["pay-replay.test.js"]);
 const approvalExpiry = run(["approval-expiry.test.js"]);
-process.exit((mesh.status ?? 1) || (main.status ?? 1) || (market.status ?? 1) || (identity.status ?? 1) || (access.status ?? 1) || (seats.status ?? 1) || (oidc.status ?? 1) || (staging.status ?? 1) || (receipts.status ?? 1) || (gauntlet.status ?? 1) || (proof.status ?? 1) || (escrowSwitch.status ?? 1) || (payments.status ?? 1) || (meshRail.status ?? 1) || (payReplay.status ?? 1) || (approvalExpiry.status ?? 1));
+const onboarding = run(["onboarding-flow.test.js"]);
+// The AWS anchor kit's own offline tests (plain node, no runtime): signature, links, tamper cases.
+const anchorKit = spawnSync(process.execPath, [join(root, "deploy", "aws-anchor", "test.mjs")], { cwd: root, stdio: "inherit" });
+process.exit((mesh.status ?? 1) || (main.status ?? 1) || (market.status ?? 1) || (identity.status ?? 1) || (access.status ?? 1) || (seats.status ?? 1) || (oidc.status ?? 1) || (staging.status ?? 1) || (receipts.status ?? 1) || (gauntlet.status ?? 1) || (proof.status ?? 1) || (escrowSwitch.status ?? 1) || (payments.status ?? 1) || (meshRail.status ?? 1) || (payReplay.status ?? 1) || (approvalExpiry.status ?? 1) || (onboarding.status ?? 1) || (anchorKit.status ?? 1));

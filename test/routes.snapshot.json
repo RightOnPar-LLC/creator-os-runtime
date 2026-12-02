@@ -1,5 +1,5 @@
 {
-  "count": 267,
+  "count": 268,
   "appRoutes": [
     "ALL /api/*",
     "ALL /auth/*",
@@ -233,6 +233,7 @@
     "POST /api/admin/identity/oidc-token",
     "POST /api/admin/identity/oidc-token",
     "GET /.well-known/receipt-keys.json",
+    "GET /api/receipts/head",
     "GET /api/receipts/:id",
     "POST /api/receipts/verify",
     "GET /verify",
@@ -402,6 +403,7 @@
     "GET /.well-known/jwks.json :: public",
     "POST /api/admin/identity/oidc-token :: admin",
     "GET /.well-known/receipt-keys.json :: public",
+    "GET /api/receipts/head :: public",
     "GET /api/receipts/:id :: public",
     "POST /api/receipts/verify :: public",
     "GET /verify :: public",
