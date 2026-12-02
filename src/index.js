@@ -29,6 +29,7 @@ import "./routes/mcp.js";
 import "./routes/oauth.js";
 import "./routes/sso.js";
 import "./routes/a2a.js";
+import "./routes/tap.js";
 import "./routes/cockpit.js";
 import "./routes/identity.js";
 import "./routes/seats.js";

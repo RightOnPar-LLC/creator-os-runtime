@@ -16,12 +16,17 @@ import loop from "./loop.html" with { type: "text" };
 import card from "./card.html" with { type: "text" };
 import invite from "./invite.html" with { type: "text" };
 import verify from "./verify.html" with { type: "text" };
+import tap from "./tap.html" with { type: "text" };
+import signature from "./signature.js" with { type: "text" };
 
 // The Movement iron (look.css) is the one look for every runtime page. The Piano Neon seat
 // theme used to be injected here after it and painted over the iron tokens, so the runtime
 // never looked iron-clad. These pages no longer load it, and the Movement fonts stay linked.
 const fill = (html) => html.replace("/*LOOK*/", () => look).replace("/*KIT*/", () => kit)
   .replace("/*AGENTS*/", () => estateMap + "\n" + agents).replace("/*AGENT_LOOK*/", () => agentLook);
+// The Tap Tray (routes/tap.js) is self-contained: its own iron, plus the estate signature served beside it.
+export const TAP_PAGE = tap;
+export const TAP_SIGNATURE = signature;
 export const PAGES = { runtime: fill(runtime), loop: fill(loop), card: fill(card), invite: fill(invite), verify: fill(verify) };
 
 // Sent with every page: no referrer leaking a /?connect=… request id, and the browser never caches a page
