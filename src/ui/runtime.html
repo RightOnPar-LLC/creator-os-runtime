@@ -10,18 +10,18 @@
 <style>
 /*LOOK*/
 :root{--agent:var(--blue);--worker:#c9a7ff;--fan:#f0a868;--line-2:var(--line2);--text-2:var(--muted);--muted-2:var(--dim)}
-.omni{flex:1 1 360px;min-width:0;height:42px;display:flex;align-items:center;gap:8px;padding:0 5px 0 6px;border-radius:12px;border:1px solid #2f3037;background:#121317;box-shadow:0 0 0 4px rgba(54,224,200,.06)}
+.omni{flex:1 1 360px;min-width:0;height:42px;display:flex;align-items:center;gap:8px;padding:0 5px 0 6px;border-radius:12px;border:1px solid #2f3037;background:#0d0e11;box-shadow:0 0 0 4px rgba(54,224,200,.06)}
 .omni .cell{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;background:rgba(54,224,200,.12);color:var(--accent);font:400 11px var(--mono);letter-spacing:.08em;white-space:nowrap}
 .omni .cell i{width:7px;height:7px;border-radius:2px;background:var(--accent)}
 .omni input{flex:1;min-width:0;height:36px;border:0;background:transparent;font:14px var(--mono);outline:none}
-.omni .modes{display:flex;gap:2px;padding:3px;border-radius:9px;background:#0b0c0f;border:1px solid var(--line)}
+.omni .modes{display:flex;gap:2px;padding:3px;border-radius:9px;background:#08090b;border:1px solid var(--line)}
 .omni .modes button{height:28px;padding:0 10px;border-radius:6px;border:0;background:transparent;color:var(--muted);font:500 12px var(--sans)}
 .omni .modes button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .hist{display:flex;gap:2px}
 .icon{width:36px;height:36px;border-radius:9px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;padding:0}
-.icon:hover{background:#1b1c22;color:var(--text)}
+.icon:hover{background:#14151a;color:var(--text)}
 .on-pill{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--teal-line);background:var(--teal-sunk);font:400 11px var(--mono);color:#b9e9e1;white-space:nowrap}
-.crownb{width:36px;height:36px;border-radius:50%;border:1px solid rgba(233,185,73,.55);background:radial-gradient(circle at 50% 40%,#2a2414,#121317 70%);color:var(--gold);display:grid;place-items:center;padding:0}
+.crownb{width:36px;height:36px;border-radius:50%;border:1px solid rgba(233,185,73,.55);background:radial-gradient(circle at 50% 40%,#2a2414,#0d0e11 70%);color:var(--gold);display:grid;place-items:center;padding:0}
 .crownb.pulled{background:var(--gold);color:var(--accent-ink)}
 .who{min-width:36px;height:36px;padding:0 10px;border-radius:999px;border:2px solid var(--gold);background:#1f2026;display:grid;place-items:center;font:600 12px var(--sans);color:var(--text)}
 .who.out{border-color:var(--line3);font-weight:500}
@@ -30,12 +30,12 @@
 .rail .grp{display:flex;flex-direction:column;gap:2px}
 .rail .grp>.kick{padding:0 8px 6px}
 .ws{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 8px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);font:500 13px var(--sans);text-align:left;width:100%}
-.ws:hover{background:#1b1c22;color:var(--text)}
+.ws:hover{background:#14151a;color:var(--text)}
 .ws[aria-pressed=true]{border-color:var(--teal-line);background:var(--teal-bg);color:var(--text)}
 .ws .sw{width:10px;height:10px;border-radius:3px;flex-shrink:0}
 .ws .n{margin-left:auto;font:400 10px var(--mono);color:var(--dim)}
 .tab{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px;border-radius:9px;color:var(--text);text-decoration:none;text-align:left}
-.tab:hover{background:#1b1c22;color:var(--text)}
+.tab:hover{background:#14151a;color:var(--text)}
 .tab .ini{width:22px;height:22px;border-radius:6px;background:#22332f;color:var(--accent);display:grid;place-items:center;font:600 10px var(--mono);flex-shrink:0}
 .tab .ini.gold{background:var(--gold-bg);color:var(--gold)}
 .tab .t{display:flex;flex-direction:column;min-width:0}
@@ -44,7 +44,7 @@
 .tab .dot{margin-left:auto}
 .cell-private .btn{white-space:normal;text-align:center;line-height:1.3;padding:8px 12px}
 .cell-private{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
-.loupe{min-width:0;display:flex;flex-direction:column;gap:14px;padding:18px 20px;background:var(--win)}
+.loupe{min-width:0;display:flex;flex-direction:column;gap:18px;padding:18px 20px;background:var(--win)}
 .lhead{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px 16px}
 .lhead h1{margin:0;font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
 .lhead .k{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -53,7 +53,7 @@
 .secnav a{padding:10px 12px;font-size:13px;color:var(--dim);text-decoration:none;white-space:nowrap}
 .secnav a:hover{color:var(--text)}
 .secnav a[aria-current=page]{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .three .card{display:flex;flex-direction:column;gap:9px;min-height:250px}
 .ch{display:flex;align-items:baseline;gap:8px}
 .ch h2{margin:0;font-size:15px;font-weight:600}
@@ -204,7 +204,7 @@ table.t tr:last-child td{border-bottom:0}
 
   <div class="win">
     <header class="bar">
-      <a class="brand" href="/" aria-label="Runtime home"><span class="gem" aria-hidden="true"></span><span><b>RUNTIME</b><span>THE MESH BROWSER</span></span></a>
+      <a class="brand" href="/" aria-label="Runtime home"><span class="gem" aria-hidden="true"></span><span><b>RUNTIME</b><span class="wm2">THE MESH BROWSER</span><span class="tag">EVERY RUN, PROVEN.</span></span></a>
       <nav class="hist" aria-label="History">
         <button class="icon" type="button" id="back" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
         <button class="icon" type="button" id="fwd" aria-label="Forward"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -254,7 +254,7 @@ table.t tr:last-child td{border-bottom:0}
           <div style="display:flex;flex-direction:column;gap:4px">
             <span class="k"><span class="kick" id="lexKick">MeshTool Runtime</span><span class="stamp" id="hall"><i></i>Runtime status</span></span>
             <h1 id="title">Your agents</h1>
-            <p class="plain-what" id="plainWhat" style="margin:0;font-size:14px;color:var(--text);line-height:1.45">This is the control room for Dw's Mesh — the place where he watches his agents, hands out access, and signs off on what they do.</p>
+            <p class="plain-what" id="plainWhat" style="margin:0;font-size:14px;color:var(--text);line-height:1.45">This is the control room for Dw's Mesh — it watches his agents, hands out access, and signs off on what they do. Watch your agents work. See the receipt.</p>
             <p style="margin:0;font-size:14px;color:var(--text2);line-height:1.45">See what is happening, review a request, or pick up a task.</p>
           </div>
           <div class="act" id="headAct"></div>
@@ -1038,6 +1038,7 @@ function chrome() {
     replaceUI($("marks"), compactList(ev, (e) => `<div class="mk"><span class="dim">${hhmm(e.ts)}</span><span style="color:${evTone(e.type)};overflow:hidden;text-overflow:ellipsis">${esc(String(e.type).split(".")[0].toUpperCase())}</span><span title="${esc(e.type + " · " + (e.actor || ""))}">${esc(String(e.type).split(".").slice(1).join(".") || e.type)} · ${esc(e.actor || "")}</span></div>`, "activity", "updates") || '<span class="note">No recorded updates yet.</span>');
   }
   vault();
+  growCards();
 }
 
 // ---- the vault: the runtime's secure store, docked bottom-left -------------------------
@@ -1053,6 +1054,23 @@ function vault() {
   st.textContent = !h.ok ? "RUNTIME DOWN" : pulled ? "WORK PAUSED" : S.signed ? "OPERATOR SIGNED IN" : "PUBLIC VIEW";
   st.className = "vstate" + (pulled || !h.ok ? " paused" : "");
   $("vSeal").className = "stamp" + (h.ok ? "" : " off");
+}
+
+// ---- grow cards: a small card grows into a workspace on hover, shrinks when the pointer truly leaves ----
+// Hover-intent bridge (120ms show / 150ms hide, cancel-on-reenter) so sweeping across cards does not
+// flicker; the leave is judged against the GROWN bounds, so the card stays grown while the pointer
+// is anywhere inside it. Touch: tap toggles. Keyboard: focus grows, blur shrinks. Escape closes all.
+function growCards() {
+  if (growCards.done) return; growCards.done = true;
+  let showT = 0, hideT = 0, current = null;
+  const show = (c) => { clearTimeout(hideT); clearTimeout(showT); showT = setTimeout(() => { if (current && current !== c) current.classList.remove("grown"); current = c; c.classList.add("grown"); }, 120); };
+  const hide = (c) => { clearTimeout(showT); clearTimeout(hideT); hideT = setTimeout(() => { if (current === c) { c.classList.remove("grown"); current = null; } }, 150); };
+  document.addEventListener("pointerover", (e) => { const c = e.target.closest && e.target.closest(".card"); if (!c || e.pointerType === "touch") return; if (current === c) { clearTimeout(hideT); return; } show(c); });
+  document.addEventListener("pointerout", (e) => { const c = e.target.closest && e.target.closest(".card"); if (!c || e.pointerType === "touch") return; if (c.contains(e.relatedTarget)) return; hide(c); });
+  document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "touch") return; const c = e.target.closest && e.target.closest(".card"); if (!c) { if (current) { current.classList.remove("grown"); current = null; } return; } if (e.target.closest("a,button,input,select,textarea,[data-w]")) return; if (current === c) { c.classList.remove("grown"); current = null; } else { if (current) current.classList.remove("grown"); current = c; c.classList.add("grown"); } });
+  document.addEventListener("focusin", (e) => { const c = e.target.closest && e.target.closest(".card"); if (c && current !== c) { if (current) current.classList.remove("grown"); current = c; c.classList.add("grown"); } });
+  document.addEventListener("focusout", (e) => { const c = e.target.closest && e.target.closest(".card"); if (c && !c.contains(e.relatedTarget)) { c.classList.remove("grown"); if (current === c) current = null; } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && current) { current.classList.remove("grown"); current = null; } });
 }
 
 async function crown() {
