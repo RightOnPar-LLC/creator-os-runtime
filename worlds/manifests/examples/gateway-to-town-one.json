@@ -1,0 +1,14 @@
+{
+  "destination": {
+    "cube": "cube-alpha",
+    "town": "town-one"
+  },
+  "frame": {
+    "kind": "arch",
+    "material": "oak"
+  },
+  "image": {
+    "alt": "Stone arch gate opening onto Town One",
+    "src": "https://market.meshtool.ai/worlds/town-one/gate.png"
+  }
+}

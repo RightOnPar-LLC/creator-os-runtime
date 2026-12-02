@@ -1,0 +1,87 @@
+{
+  "$id": "https://meshtool.ai/worlds/schemas/town.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A town is a named set of cubes with prices, doors, and one governor agent.",
+  "properties": {
+    "cubes": {
+      "description": "Cube names in this town. Each must have a cube manifest whose town matches this name.",
+      "items": {
+        "pattern": "^[a-z][a-z0-9-]{1,63}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "doors": {
+      "description": "Doors out of the town (to another town or a gateway).",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 80,
+            "type": "string"
+          },
+          "requires_key": {
+            "type": "boolean"
+          },
+          "to": {
+            "pattern": "^[a-z][a-z0-9-]{1,63}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "requires_key"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "governor": {
+      "additionalProperties": false,
+      "description": "The agent that governs this town, identified by its public agent card.",
+      "properties": {
+        "agent": {
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string"
+        },
+        "card": {
+          "format": "uri",
+          "pattern": "^https://",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agent",
+        "card"
+      ],
+      "type": "object"
+    },
+    "name": {
+      "pattern": "^[a-z][a-z0-9-]{1,63}$",
+      "type": "string"
+    },
+    "prices": {
+      "additionalProperties": {
+        "description": "Decimal string, never a float. Amounts are strings so signers and verifiers agree.",
+        "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,18})?$",
+        "type": "string"
+      },
+      "description": "Named prices (entry, seat, ...). Currency is MESH unless the key says otherwise.",
+      "minProperties": 1,
+      "type": "object"
+    }
+  },
+  "required": [
+    "name",
+    "cubes",
+    "prices",
+    "doors",
+    "governor"
+  ],
+  "title": "Worlds on Mesh — town manifest",
+  "type": "object"
+}

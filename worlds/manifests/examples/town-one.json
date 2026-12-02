@@ -1,0 +1,22 @@
+{
+  "cubes": [
+    "cube-alpha",
+    "cube-beta"
+  ],
+  "doors": [
+    {
+      "label": "main hall",
+      "requires_key": true,
+      "to": "cube-alpha"
+    }
+  ],
+  "governor": {
+    "agent": "mesh",
+    "card": "https://market.meshtool.ai/.well-known/agent-card.json"
+  },
+  "name": "town-one",
+  "prices": {
+    "entry": "0",
+    "seat": "10"
+  }
+}

@@ -1,0 +1,16 @@
+[Unit]
+Description=Worlds on Mesh status surface (loopback-only)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/home/meshtool/.nvm/versions/node/v22.23.4/bin/node /home/meshtool/projects/creator-os-runtime/worlds/service/server.js
+WorkingDirectory=/home/meshtool/projects/creator-os-runtime
+Restart=always
+RestartSec=2
+Environment=WORLDS_PORT=18711
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

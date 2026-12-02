@@ -1,0 +1,9 @@
+{
+  "kty": "OKP",
+  "crv": "Ed25519",
+  "x": "n-MSrMAt2oHbNMmKIsH2XWKCyNjBMHoZI1gMwgGx2B0",
+  "kid": "worlds-rcpt-1",
+  "use": "sig",
+  "alg": "EdDSA",
+  "fingerprint": "sha256:bd9d6baf1255ea059118ecea528a4b5aed65ac17811f2067dbb2d8454220040f"
+}
