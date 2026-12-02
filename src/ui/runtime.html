@@ -343,7 +343,7 @@ function who(sub) {
   const i = s.indexOf(":");
   return i > 0 ? [cap(s.slice(i + 1)), s.slice(0, i)] : [cap(s), ""];
 }
-const NAMES = { cog: "COG", chatgpt: "ChatGPT", codex: "Codex", claude: "Claude", cline: "Cline", frank: "Frank", grok: "Grok", muse: "Muse" };
+const NAMES = { cog: "COG", chatgpt: "ChatGPT", codex: "Codex", claude: "Claude", cline: "Cline", frank: "Frank", grok: "Grok", muse: "Muse", devdesk: "DevDesk" };
 function cap(s) { s = String(s || ""); return NAMES[s.toLowerCase()] || (s ? s[0].toUpperCase() + s.slice(1) : "—"); }
 const LEVEL = ["observe", "ask", "act"];
 const lvl = (v) => (typeof v === "number" || /^[0-9]$/.test(String(v)) ? LEVEL[+v] || String(v) : String(v ?? "ask"));
@@ -386,6 +386,8 @@ function setHead(k) {
   replaceUI($("secnav"), compactList(sections, key => `<a href="#/${key}" ${key === k ? 'aria-current="page"' : ""}>${esc(VIEWS[key].nav)}</a>`, "sections", "sections"));
   $("q").value = S.mode === "find" ? S.q : "runtime.meshtool.ai / " + (k || "overview");
   $("headAct").innerHTML = "";
+  $("plainWhat").hidden = k === "grants";
+  $("plainWhat").nextElementSibling.hidden = k === "grants";
 }
 
 function syncEstateFrame() {
@@ -424,6 +426,29 @@ async function route() {
 }
 
 // ---- sign in ---------------------------------------------------------------------------------
+function accessSignInReturn() {
+  const back = new URL(location.href);
+  const { k, qs } = parseRoute();
+  if (k === "grants" || (k === "receipts" && new URLSearchParams(qs).has("toolReceipt"))) {
+    const key = crypto.randomUUID();
+    const receipt = new URLSearchParams(qs).get("toolReceipt");
+    const route = k === "receipts" && /^tr_[A-Za-z0-9_-]{1,64}$/.test(receipt || "") ? "#/receipts?toolReceipt=" + receipt : "#/grants";
+    ss.set("accessReturn", key + "|" + route);
+    back.searchParams.set("accessReturn", key);
+  }
+  return back.pathname + back.search;
+}
+function restoreAccessReturn() {
+  const back = new URL(location.href);
+  const key = back.searchParams.get("accessReturn");
+  if (!key) return;
+  const [stored, route] = (ss.get("accessReturn") || "").split("|");
+  if (stored === key) ss.set("accessReturn", null);
+  back.searchParams.delete("accessReturn");
+  if (!back.hash) back.hash = stored === key && /^#\/receipts\?toolReceipt=tr_[A-Za-z0-9_-]{1,64}$/.test(route) ? route : "#/grants";
+  history.replaceState(null, "", back.pathname + back.search + back.hash);
+}
+const agentGuide = '<details class="card"><summary>Read access with an agent grant</summary><p>Send a GET request to <code>/agent/access</code> on this Runtime with your existing bearer grant. Browser clients can request HTML. For JSON, use <code>/agent/access?format=json</code>.</p><p>The response identifies your workspace, grant, permissions, limits and next action. With <code>ledger.read</code> it also includes your latest recorded tool outcome and a link to its receipt. Use the same grant to read that link.</p></details>';
 function signin(note) {
   const h = S.health || {};
   const sso = new URLSearchParams(location.search).get("sso");
@@ -433,13 +458,13 @@ function signin(note) {
     <p class="note">Runtime checks what an app or agent is allowed to do and records activity you can review.</p>
     <ul><li><b>Workspaces</b> keep each team's activity together.</li><li><b>Grants</b> give specific permissions for a limited time.</li><li><b>Receipts</b> show recorded actions and their outcomes.</li></ul>
     <p class="note"><b>Example grant</b> A scheduling assistant can read its workspace for one hour.</p>
-    <p class="note"><a href="/status">Check public service status</a></p>
+    <p class="note"><a href="/status">Check public service status</a></p>${agentGuide}
   </section><div class="signin">
     <div class="card">
       <span class="kick">The Seal · owner only</span>
       <h2>Sign in to manage access</h2>
       <p class="note" style="margin:0">Sign in as the owner to see your workspaces, access grants, receipts and pending approvals.</p>
-      <a class="btn go" href="/sso/start?return=${encodeURIComponent(location.pathname + location.search)}">Sign in with MeshTool (Face ID)</a>
+      <a class="btn go" href="/sso/start?return=${encodeURIComponent(accessSignInReturn())}">Sign in with MeshTool (Face ID)</a>
       <form id="keyForm" style="display:flex;flex-direction:column;gap:8px">
         <label for="k" class="note">Or the admin key, once. This browser stays signed in for 30 days; the key is not kept.</label>
         <div style="display:flex;gap:8px"><input id="k" class="field" type="password" autocomplete="off"><button class="btn" type="submit">Unlock</button></div>
@@ -640,6 +665,8 @@ const ACCESS_CAPS = {
   "code.write": "Write code", "lsp.diagnose": "Check code for problems", "lsp.hover": "Read code hints",
   "lsp.definition": "Find code definitions", "lsp.references": "Find code references",
   "repo.read": "Read repositories", "repo.diff": "Compare repository changes", "repo.pr": "Open pull requests",
+  "payments.x402": "Pay for x402 calls", "payments.meshmarket": "Pay for MeshMarket calls",
+  "mesh.call": "Call a MeshMarket capability", "gauntlet.report": "Submit gauntlet results",
 };
 const ACCESS_PAGE = 4;
 let accessRequest = 0;
@@ -652,25 +679,30 @@ function accessCard(g, active) {
     /^(agent|connector):/.test(g.sub) || g.seat_owner || g.seat_sponsor ? "Agent access" : "Delegated access";
   const state = active ? "Active" : g.status === "active" ? "Expired" : cap(g.status);
   const caps = Array.isArray(g.caps) ? g.caps : [];
-  const capList = (items) => items.map((c) => `<li title="${esc(c)}">${esc(Object.hasOwn(ACCESS_CAPS, c) ? ACCESS_CAPS[c] : c)}</li>`).join("");
-  const issuer = g.issued_by === "admin" ? "Runtime administrator" : g.issued_by === "tenant:root" ? "Workspace owner grant" : g.issued_by;
-  return `<article class="card access-card">
+  const capList = (items) => items.map((c) => `<li>${Object.hasOwn(ACCESS_CAPS, c) ? esc(ACCESS_CAPS[c]) + " · " : ""}<code>${esc(c)}</code></li>`).join("");
+  const tasks = /^(agent|product|worker):/.test(g.sub)
+    ? "#/resume?" + new URLSearchParams({ tenant: g.tenant, agent: g.sub }) : "";
+  const issuer = g.issued_by === "admin" ? "Runtime administrator" : g.issued_by === "tenant:root" ? "Workspace owner grant" : g.issued_by === "oauth" ? "OAuth consent" : g.issued_by;
+  return `<article class="card access-card" aria-label="${esc(holder)} grant in ${esc(g.workspace_name)}">
     <div class="ch"><h4>${esc(holder === "World root" ? "Workspace owner grant" : holder)}</h4><span class="pill ${tone(state.toLowerCase())}">${esc(state)}</span></div>
     <p class="note">${role}${g.workspace_status !== "active" ? " · Workspace " + esc(g.workspace_status) : ""}</p>
     <dl class="access-facts">
-      <dt>Workspace owner</dt><dd>Ownership unverified</dd>
+      <dt>Workspace</dt><dd>${esc(g.workspace_name)} · <code>${esc(g.tenant)}</code></dd>
       <dt>Access holder</dt><dd>${esc(g.sub)}</dd>
       <dt>Granted by</dt><dd>${esc(issuer || "Issuer unavailable")}</dd>
       ${g.seat_owner ? `<dt>Recorded seat owner</dt><dd>${esc(g.seat_owner)}</dd>` : ""}
       ${g.seat_sponsor ? `<dt>Recorded seat sponsor</dt><dd>${esc(g.seat_sponsor)}</dd>` : ""}
-      ${+g.depth > 0 ? "<dt>Connected account</dt><dd>Account unverified</dd>" : ""}
-      <dt>Last used</dt><dd>${g.last_receipt_id ? `<a href="#/receipts?toolReceipt=${encodeURIComponent(g.last_receipt_id)}">${esc(when(g.last_used_at))} · View receipt</a>` : "No authorized receipt recorded"}</dd>
+      <dt>Latest authorized action</dt><dd>${g.last_receipt_id ? `${esc(g.last_tool)} · <strong>${esc(humanType(g.last_outcome || "unknown"))}</strong>
+        <br>${esc(when(g.last_used_at))} · <a href="#/receipts?toolReceipt=${encodeURIComponent(g.last_receipt_id)}">View receipt ${esc(g.last_receipt_id)}</a>` : "No authorized receipt recorded"}</dd>
       ${active ? `<dt>Remaining limits</dt><dd>${cell("remaining", g.remaining, g)}</dd>` : ""}
       <dt>${active ? "Expires" : "Scheduled expiry"}</dt><dd>${esc(when(g.exp))}</dd>
+      ${g.status === "revoked" ? `<dt>Revoked</dt><dd>${g.revoked_at ? esc(when(g.revoked_at)) : "Time unavailable"}${g.revoke_reason ? " · " + esc(g.revoke_reason) : ""}</dd>` : ""}
+      <dt>Grant ID</dt><dd><code>${esc(g.id)}</code></dd>
     </dl>
     <div><b>What ${active ? "they can" : "it could"} do</b>${caps.length ? `<ul class="access-caps">${capList(caps.slice(0, 3))}</ul>` : '<p class="note">No permissions listed</p>'}
       ${caps.length > 3 ? `<details><summary>Show ${caps.length - 3} more permissions</summary><ul class="access-caps">${capList(caps.slice(3))}</ul></details>` : ""}</div>
-    <div class="access-bottom"><span class="note" title="${esc(g.id)}">Grant ${esc(shortId(g.id))}</span>
+    <div class="access-bottom">
+      ${tasks ? `<a class="btn sm" href="${esc(tasks)}">Open ${esc(holder)} tasks</a>` : ""}
       ${active && +g.depth > 0 ? `<button class="btn sm bad" type="button" aria-label="Revoke access for ${esc(holder)}" data-rv="${esc(g.id)}">Revoke access</button>` : ""}</div>
   </article>`;
 }
@@ -687,7 +719,7 @@ function accessGroup({ grants, total, offset }, section) {
     <div class="acts"><button type="button" class="btn" data-access-page="${section}" data-offset="${offset - ACCESS_PAGE}" ${offset === 0 ? "disabled" : ""}>Previous</button>
     <button type="button" class="btn" data-access-page="${section}" data-offset="${offset + ACCESS_PAGE}" ${offset + grants.length >= total ? "disabled" : ""}>Next</button></div></div>` : "");
 }
-async function accessView() {
+async function accessView(notice = "") {
   const request = ++accessRequest;
   const filter = JSON.stringify([S.world, S.q]);
   if (filter !== accessFilter) {
@@ -708,13 +740,15 @@ async function accessView() {
       if (!history.grants.length) accessOffset.history = 0;
       return accessView();
     }
-    view.innerHTML = `<p class="note">A grant gives a person, app, or agent permission to act in a workspace.</p>
-      <p class="note">Active grants are current and within their expiry time. Runtime also checks workspace and agent restrictions before each action.</p>
+    view.innerHTML = `<p>Check a grant’s holder, permissions and latest authorized tool outcome. A grant can be active before the holder has done any work.</p>
+      <nav class="acts" aria-label="Access actions"><a class="btn" href="#/">Review pending requests</a><a class="btn" href="/invite">Agent onboarding options</a></nav>
+      ${agentGuide}
+      <p class="note">Grant status is checked at ${esc(when(Date.now()))}. Runtime checks workspace and agent restrictions on each call. Personal account and workspace ownership are unverified unless independently confirmed.</p>
       ${S.world || S.q ? `<p class="note">Showing ${S.world ? esc(tname(S.world)) : "all workspaces"}${S.q ? " · Matching “" + esc(S.q) + "”" : ""}</p>` : ""}
-      <section class="access-section" aria-labelledby="active-access"><h2 id="active-access" tabindex="-1">Active access (${active.total})</h2>${accessGroup(active, "active")}</section>
+      <p class="msg" id="tMsg" role="status">${esc(notice)}</p>
+      <section class="access-section" aria-labelledby="active-access"><h2 id="active-access" tabindex="-1">Active grants (${active.total})</h2>${accessGroup(active, "active")}</section>
       <details class="card access-section" id="access-history" ${accessHistoryOpen ? "open" : ""}><summary>Access history (${history.total})</summary>
-        <p class="note">Expired, revoked, and completed grants.</p>${accessGroup(history, "history")}</details>
-      <p class="msg" id="tMsg" role="status"></p>`;
+        <p class="note">Expired, revoked, and completed grants.</p>${accessGroup(history, "history")}</details>`;
     $("access-history").ontoggle = (e) => { accessHistoryOpen = e.currentTarget.open; };
     view.querySelectorAll("[data-access-page]").forEach((b) => (b.onclick = async () => {
       const section = b.dataset.accessPage;
@@ -723,21 +757,30 @@ async function accessView() {
       (section === "active" ? $("active-access") : $("access-history")?.querySelector("summary"))?.focus();
     }));
     view.querySelectorAll("[data-rv]").forEach((b) => (b.onclick = async () => {
-      if (!confirm("Revoke this grant? Access ends immediately, including any grants it issued.")) return;
+      const grant = active.grants.find(g => g.id === b.dataset.rv);
+      if (!grant || !confirm("Revoke " + grant.id + " for " + grant.sub + " in " + grant.workspace_name + "? This also revokes its child grants.")) return;
       b.disabled = true;
       try {
-        await api(`/api/admin/grants/${encodeURIComponent(b.dataset.rv)}/revoke`, { method: "POST", body: JSON.stringify({ reason: "owner pulled it in the runtime browser" }) });
+        const result = await api(`/api/admin/grants/${encodeURIComponent(grant.id)}/revoke`, { method: "POST", body: JSON.stringify({ reason: "Owner revoked access in Runtime" }) });
+        if (S.view !== "grants" || request !== accessRequest) return;
         accessOffset.active = accessOffset.history = 0;
-        await refresh();
+        accessHistoryOpen = true;
+        await loadPrivate();
+        if (S.view !== "grants" || !S.signed || request !== accessRequest) return;
+        chrome();
+        await accessView(result.revoked.includes(grant.id)
+          ? "Revoked " + grant.id + " for " + grant.sub + ". Grants revoked: " + result.revoked.length + "."
+          : "Grant " + grant.id + " had already ended.");
       } catch (e) {
         b.disabled = false;
-        if ($("tMsg")) $("tMsg").textContent = "Could not revoke access. " + e.message;
+        if (request === accessRequest && $("tMsg")) $("tMsg").textContent = "Revocation could not be confirmed. Reload the grant status before retrying.";
       }
     }));
   } catch (e) {
     if (request !== accessRequest || S.view !== "grants") return;
     if (!S.signed) { chrome(); return signin(); }
-    view.innerHTML = '<p class="err" role="alert">Could not load access. Reload to try again.</p>';
+    view.innerHTML = '<p class="err" role="alert">Could not load access.</p><button type="button" class="btn" id="retryAccess">Retry loading grants</button>';
+    $("retryAccess").onclick = () => accessView(notice);
   }
 }
 async function toolReceiptView(id) {
@@ -746,7 +789,7 @@ async function toolReceiptView(id) {
   try {
     const { receipts } = await api("/api/admin/tool-receipts?id=" + encodeURIComponent(id));
     if (new URLSearchParams(parseRoute().qs).get("toolReceipt") !== id || !S.signed) return;
-    const r = receipts[0];
+    const r = receipts.find(receipt => receipt.id === id);
     let mesh = null;
     if (r?.tool === 'POST /api/mesh/call') {
       try { mesh = await api('/api/admin/mesh/receipts/' + encodeURIComponent(id)); } catch {}
@@ -756,6 +799,7 @@ async function toolReceiptView(id) {
       ? 'https://market.meshtool.ai/receipts/' + mesh.market_call_id : null;
     view.innerHTML = `<a href="#/grants">Back to access</a>${r ? `<article class="card access-card"><h2>Tool receipt</h2>
       <dl class="access-facts"><dt>Receipt</dt><dd>${esc(r.id)}</dd><dt>Workspace</dt><dd>${esc(tname(r.tenant))}</dd>
+      <dt>Grant ID</dt><dd>${esc(r.grant_id || "Unavailable")}</dd><dt>Authorization</dt><dd>${esc(humanType(r.auth_decision))}</dd>
       <dt>Operation</dt><dd>${esc(r.tool)}</dd><dt>Started</dt><dd>${esc(when(r.started_at))}</dd>
       <dt>Outcome</dt><dd>${esc(humanType(r.outcome))}</dd></dl>
       ${mesh ? `<p>Runtime checked permission and recorded this attempt before forwarding it to ${esc(mesh.capability)}.</p><p>Market result: ${esc(mesh.state)}. ${marketLink ? `<a href="${esc(marketLink)}" target="_blank" rel="noopener noreferrer">Open Market settlement receipt</a>` : "Settlement is not confirmed. Do not automatically retry."}</p>` : ""}
@@ -939,7 +983,8 @@ function chrome() {
   const h = S.health || {};
   const pulled = !!h.killSwitch;
   const subs = new Set(S.grants.filter(live).filter((g) => +g.depth > 0).filter(inWorld).map((g) => g.sub));
-  $("onTxt").textContent = !h.ok ? "RUNTIME DOWN" : pulled ? "PAUSED" : S.signed ? subs.size + " WITH ACCESS" : "ONLINE";
+  $("onTxt").textContent = !h.ok ? "RUNTIME DOWN" : pulled ? "PAUSED" : S.signed ? subs.size + " DELEGATED HOLDERS" : "ONLINE";
+  $("onPill").title = "Distinct holder IDs on loaded active grants, excluding workspace root grants.";
   $("onDot").className = "dot " + (!h.ok || pulled ? "gold" : "pulse");
   $("crown").className = "crownb" + (pulled ? " pulled" : "");
   $("crown").title = pulled ? "Resume agents" : "Emergency stop all agents";
@@ -1116,7 +1161,10 @@ $("reload").onclick = () => {
 $("crown").onclick = crown;
 $("crown2").onclick = crown;
 $("who").onclick = async () => {
-  if (!S.signed) { location.hash = "#/"; return signin(); }
+  if (!S.signed) {
+    if (S.view !== "grants" && S.view !== "receipts") location.hash = "#/";
+    return signin();
+  }
   if (!confirm("Sign out of the runtime in this browser?")) return;
   $("runtimeEstate").hidden = true; $("runtimeEstate").querySelector("iframe").removeAttribute("src");
   try { await api("/api/admin/session", { method: "DELETE" }); } catch {}
@@ -1144,6 +1192,7 @@ addEventListener("hashchange", () => { S.q = S.mode === "find" ? S.q : ""; route
 setInterval(tick, 8000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 const w0 = new URLSearchParams(location.search).get("world"); if (w0) S.world = w0;
+restoreAccessReturn();
 boot();
 </script>
 </body>
