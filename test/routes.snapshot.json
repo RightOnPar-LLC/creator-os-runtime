@@ -1,5 +1,5 @@
 {
-  "count": 265,
+  "count": 267,
   "appRoutes": [
     "ALL /api/*",
     "ALL /auth/*",
@@ -67,6 +67,8 @@
     "GET /api/admin/events",
     "GET /api/admin/tool-receipts",
     "GET /api/admin/tool-receipts",
+    "GET /agent/access",
+    "GET /agent/access",
     "GET /api/grants/verify",
     "GET /api/grants/verify",
     "POST /api/grants/settle",
@@ -301,6 +303,7 @@
     "GET /api/admin/webhooks :: admin",
     "GET /api/admin/events :: admin",
     "GET /api/admin/tool-receipts :: admin",
+    "GET /agent/access :: grant",
     "GET /api/grants/verify :: grant",
     "POST /api/grants/settle :: grant",
     "POST /api/grants :: grant:grant.issue",
