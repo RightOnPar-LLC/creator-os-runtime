@@ -239,22 +239,3 @@ Next owner: Codex/release. File paired Runtime/Foundry UI PRs, verify source che
 then follow Foundry desk/RELEASE.md for the exact merged SHA. Verify the combined
 signed-in surface after rollout. Adapter work229 remains NOT BUILT and held until
 that UI check; retain prior NATS durability proof. No live UI claim from fixtures.
-
-## 2026-12-01 Runtime Grants and agent handoff
-
-Ready for owner review on `codex/grants-finish-20261201`. The owner page now
-links each supported holder to workspace-filtered tasks and identifies the
-operation, outcome and receipt for the latest authorized action. An agent
-using its own bearer grant can read `GET /agent/access` as HTML or JSON.
-Receipt visibility follows the grant. The response changes with the evidence
-and reading it preserves the latest tool receipt.
-
-Local verification against the source suite passed 545 tests. The bundled
-access tests passed all 39 assertions. Chromium followed a disposable agent
-from HTML to the exact receipt and JSON against the built Runtime. Operator
-navigation and revocation feedback passed at 320, 390 and 1360 pixels with
-fixture data. The sign-in browser check used a simulated identity-provider
-return.
-
-Next owner action is to approve a staging release and verify the same receipt
-after real sign-in. Production rollout follows that check.

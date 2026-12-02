@@ -120,12 +120,11 @@ async function recordInvocation(c, next, tool) {
     c.header("X-Runtime-Receipt", id);
 }
 
-export async function readToolReceipts(auth, limit = 50, id = null) {
+export async function readToolReceipts(auth, limit = 50) {
   const n = Math.min(200, Math.max(1, Number.isInteger(limit) ? limit : 50));
   return sql`WITH RECURSIVE sub AS (
     SELECT id FROM grants WHERE id = ${auth.row.id}
     UNION ALL SELECT g.id FROM grants g JOIN sub ON g.parent = sub.id)
     SELECT * FROM tool_receipts WHERE tenant = ${auth.tenant.id} AND grant_id IN (SELECT id FROM sub)
-      AND (${id}::text IS NULL OR id = ${id})
     ORDER BY started_at DESC, id DESC LIMIT ${n}`;
 }
