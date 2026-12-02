@@ -75,3 +75,29 @@ button:disabled{cursor:default;opacity:.55}
   .ring.vl,.ring.vr,.ring.tr,.ring.br{display:none}
   .ring.tl,.ring.bl{left:12px;gap:12px;letter-spacing:.24em;overflow:hidden;max-width:calc(100% - 24px)}
 }
+
+/* hardened iron — dark seams, layered depth, tactile 3D (runtime look, 2026-12-02).
+   Same Movement tokens; nothing here invents a palette. */
+:root{--seam:#101114;--iron-hi:rgba(255,255,255,.05)}
+/* seams: panel joints read as dark joints between iron plates */
+.card{border-color:var(--line2);background:linear-gradient(180deg,#15161b 0%,var(--panel) 34%,#101115 100%);box-shadow:inset 0 1px 0 var(--iron-hi),inset 0 -1px 0 rgba(0,0,0,.35),0 1px 0 rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.45)}
+.win{box-shadow:0 40px 120px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.03) inset,0 0 0 7px var(--bg),0 0 0 8px rgba(233,185,73,.18),inset 0 1px 0 var(--iron-hi)}
+.bar{background:linear-gradient(180deg,#14151a 0%,#0e0f12 100%);box-shadow:inset 0 -1px 0 var(--seam)}
+.foot{box-shadow:inset 0 1px 0 var(--iron-hi)}
+/* tactile: only what is actually interactive moves */
+.btn{box-shadow:inset 0 1px 0 var(--iron-hi),0 1px 0 rgba(0,0,0,.4)}
+.btn:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.4)}
+.btn:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(0,0,0,.3)}
+.btn.go{box-shadow:0 0 18px rgba(54,224,200,.25),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.seal{box-shadow:0 0 18px rgba(233,185,73,.25),inset 0 1px 0 rgba(255,255,255,.25)}
+/* the vault — iron-clad dock for the runtime's secure store (grants / keys / seal) */
+.vault{position:sticky;bottom:12px;margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;border:1px solid rgba(233,185,73,.45);background:linear-gradient(180deg,#1a1c22 0%,#121317 55%,#0d0e11 100%);box-shadow:inset 0 1px 0 var(--iron-hi),inset 0 -1px 0 rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4)}
+.vault .vhead{display:flex;align-items:center;gap:8px}
+.vault .vhead .kick{color:var(--gold)}
+.vault .vrow{display:flex;align-items:baseline;gap:8px;font-size:13px}
+.vault .vrow b{font:600 15px var(--mono);color:var(--text);margin-left:auto}
+.vault .vrow .lbl{color:var(--muted)}
+.vault .vstate{font:500 10px var(--mono);letter-spacing:.08em;color:var(--accent)}
+.vault .vstate.paused{color:var(--gold)}
+.vault .btn{width:100%}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
