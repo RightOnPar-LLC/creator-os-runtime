@@ -239,3 +239,31 @@ Next owner: Codex/release. File paired Runtime/Foundry UI PRs, verify source che
 then follow Foundry desk/RELEASE.md for the exact merged SHA. Verify the combined
 signed-in surface after rollout. Adapter work229 remains NOT BUILT and held until
 that UI check; retain prior NATS durability proof. No live UI claim from fixtures.
+# 2026-12-01 — simple Worlds creator dashboard (Codex)
+
+- **State:** READY FOR REVIEW — built and verified locally; not pushed, merged or deployed.
+- **Owner:** codex@solidity-slop; HQ claim 767.
+- **Intent:** DW requested a page as simple as the supplied itch.io creator dashboard;
+  proceeded with Worlds on Mesh / PR121 following confirmation in this chat.
+- **Delta:** `worlds/dashboard/index.html` and its README on
+  `codex/worlds-creator-dashboard`, based on PR121 head `37b2e0c`.
+  Compact project list, counts, draft create/edit, browser persistence, JSON export,
+  responsive layout and honest unavailable analytics. Initial Mesh City link/title
+  come from DW's example. The thumbnail is an illustration.
+- **Proof:** headless Chromium 1248 on Windows, desktop1360 and mobile390:
+  no overflow/page errors; create/edit/reload, export content, keyboard tabs,
+  HTTPS rejection, text-only user content, failed-save form retention and corrupt
+  storage preservation passed. `git diff --check` passed. No server, auth, payment,
+  deployment or manifest code changed; the Worlds systemd/hardening suite was not
+  run because this standalone file does not participate in those routes.
+- **Destination:** standalone preview delivered in the chat outputs; source belongs
+  under Worlds in Runtime. Existing service remains unchanged and does not serve it.
+- **Next route/owner:** next Runtime agent reviews this local branch and integrates
+  the page with the existing scoped project store/authentication before any member
+  rollout. Live analytics requires an actual data source. Do not treat local drafts
+  as server persistence or a published project. PR121 remains unchanged.
+- **Waiting on DW:** no local implementation decision pending; no deployment requested.
+- **Do not touch:** unrelated staging logs/tmp files or the original staging branch.
+- **Synchronization:** shared:estate handoff reader returned401 during this chat;
+  owning tracked record retained here, brain handoff remains unsynced. HQ claim
+  outcome carries the continuation reference. Harvest: no new skill/tool warranted.
