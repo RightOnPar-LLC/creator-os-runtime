@@ -6,7 +6,7 @@
 // Every page reads only this runtime's own API. Signed out they show only what /health and /status.json
 // already make public; signed in, /api/admin/* rides on the operator session cookie.
 import look from "./look.css" with { type: "text" };
-import seat from "./seat.css" with { type: "text" };
+// seat.css (Piano Neon) stays in the repo for seat surfaces; runtime pages wear the Movement iron.
 import estateMap from "./estate-map.js" with { type: "text" };
 import agents from "./agents.js" with { type: "text" };
 import agentLook from "./agents.css" with { type: "text" };
@@ -17,10 +17,11 @@ import card from "./card.html" with { type: "text" };
 import invite from "./invite.html" with { type: "text" };
 import verify from "./verify.html" with { type: "text" };
 
+// The Movement iron (look.css) is the one look for every runtime page. The Piano Neon seat
+// theme used to be injected here after it and painted over the iron tokens, so the runtime
+// never looked iron-clad. These pages no longer load it, and the Movement fonts stay linked.
 const fill = (html) => html.replace("/*LOOK*/", () => look).replace("/*KIT*/", () => kit)
-  .replace("/*AGENTS*/", () => estateMap + "\n" + agents).replace("/*AGENT_LOOK*/", () => agentLook)
-  .replace("</head>", () => `<style id="meshtool-seat-theme" data-palette-fingerprint="ef1ab3a1">${seat}</style></head>`)
-  .replace("family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700", "family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500");
+  .replace("/*AGENTS*/", () => estateMap + "\n" + agents).replace("/*AGENT_LOOK*/", () => agentLook);
 export const PAGES = { runtime: fill(runtime), loop: fill(loop), card: fill(card), invite: fill(invite), verify: fill(verify) };
 
 // Sent with every page: no referrer leaking a /?connect=… request id, and the browser never caches a page

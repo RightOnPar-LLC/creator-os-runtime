@@ -240,6 +240,13 @@ table.t tr:last-child td{border-bottom:0}
           <span class="note" style="font-size:12px">Review what an agent can access before connecting a tool.</span>
           <button class="btn crown" type="button" id="crown2">Emergency stop all agents</button>
         </div>
+        <div class="vault" id="vault" aria-label="Vault — the runtime's secure store">
+          <div class="vhead"><span class="kick">Vault</span><span class="stamp" id="vSeal"><i></i>Seal</span></div>
+          <div class="vrow"><span class="lbl">Live grants</span><b id="vGrants">—</b></div>
+          <div class="vrow"><span class="lbl">Awaiting decision</span><b id="vApprovals">—</b></div>
+          <div class="vrow"><span class="lbl">State</span><span class="vstate" id="vState">—</span></div>
+          <a class="btn sm" href="#/grants">Review access</a>
+        </div>
       </aside>
 
       <main class="loupe" id="main" tabindex="-1">
@@ -985,6 +992,22 @@ function chrome() {
     $("atText").innerHTML = cogEv ? `<b style="color:${evTone(cogEv.type)}">${esc(String(cogEv.type).replace(/[._]/g, " "))}</b> · ${esc(cogEv.actor || "")}${cogEv.tenant ? " · " + esc(tname(cogEv.tenant)) : ""} · ${ago(cogEv.ts)}` : "COG has not moved on this runtime yet. Every move it makes shows up here.";
     replaceUI($("marks"), compactList(ev, (e) => `<div class="mk"><span class="dim">${hhmm(e.ts)}</span><span style="color:${evTone(e.type)};overflow:hidden;text-overflow:ellipsis">${esc(String(e.type).split(".")[0].toUpperCase())}</span><span title="${esc(e.type + " · " + (e.actor || ""))}">${esc(String(e.type).split(".").slice(1).join(".") || e.type)} · ${esc(e.actor || "")}</span></div>`, "activity", "updates") || '<span class="note">No recorded updates yet.</span>');
   }
+  vault();
+}
+
+// ---- the vault: the runtime's secure store, docked bottom-left -------------------------
+// Reads only what the page already loads (S.health, S.status, S.grants, S.approvals).
+// Signed out it shows em-dashes, never a zero — no data is not zero data.
+function vault() {
+  const v = $("vault"); if (!v) return;
+  const h = S.health || {};
+  const pulled = !!h.killSwitch;
+  $("vGrants").textContent = S.signed ? String(S.grants.filter(live).length) : "—";
+  $("vApprovals").textContent = S.signed ? String(S.approvals.length) : "—";
+  const st = $("vState");
+  st.textContent = !h.ok ? "RUNTIME DOWN" : pulled ? "WORK PAUSED" : S.signed ? "OPERATOR SIGNED IN" : "PUBLIC VIEW";
+  st.className = "vstate" + (pulled || !h.ok ? " paused" : "");
+  $("vSeal").className = "stamp" + (h.ok ? "" : " off");
 }
 
 async function crown() {
