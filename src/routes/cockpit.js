@@ -11,6 +11,13 @@ const page = (name) => (e) => {
   for (const [k, v] of Object.entries(PAGE_HEADERS)) e.header(k, v);
   return e.html(PAGES[name]);
 };
+// tap.meshtool.ai is a short door to the Tap Tray. The session cookie is host-only, so the tray itself
+// lives on this runtime's own host and the short name only points at it.
+const TAP_HOST = "tap.meshtool.ai";
+app.get("/", (e, next) => {
+  const host = String(e.req.header("x-forwarded-host") || e.req.header("host") || "").split(",")[0].trim().split(":")[0].toLowerCase();
+  return host === TAP_HOST ? e.redirect("https://runtime.meshtool.ai/tap", 302) : next();
+});
 app.get("/", page("runtime"));
 app.get("/loop", page("loop"));
 app.get("/card", page("card"));

@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today — Tap Tray</title>
+<style>
+:root{--bg:#010407;--panel:#131418;--line:#26272d;--line2:#22232a;--line3:#3a3b42;--text:#F4F2EC;--text2:#DEDCD6;--muted:#B9B8B3;--dim:#9a9aa3;
+  --accent:#36E0C8;--accent-hi:#7CF0DE;--teal-line:#2f4a45;--teal-sunk:#0f1a18;--gold:#E9B949;--gold-bg:#2a2414;--blue:#8FA8FF;--bad:#FF7A7A;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;--sans:'Space Grotesk',system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+html{background:#010407}
+body{margin:0;background:#010407;color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+#sigLava,#sigLens{z-index:0}
+.mesh-word{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:-1;pointer-events:none;user-select:none;
+  font:900 clamp(120px,31vw,560px)/0.8 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-0.04em;text-align:center;white-space:nowrap;
+  color:transparent;-webkit-background-clip:text;background-clip:text;
+  background-image:radial-gradient(circle var(--lr,26vw) at var(--lx,70%) var(--ly,50%),rgba(255,240,205,var(--la,.42)) 0%,rgba(233,185,73,calc(var(--la,.42)*.55)) 38%,rgba(54,224,200,calc(var(--la,.42)*.18)) 62%,transparent 100%);
+  -webkit-text-stroke:1px rgba(255,255,255,.018)}
+@media (prefers-reduced-motion:reduce){.mesh-word{--lr:30vw}}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent-hi);outline-offset:3px}
+.kick{font:500 10px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+
+/* runtime filigree: frame, lexicon ring, gold ticks, guilloché, sealed window */
+.frame{position:relative;z-index:1;height:100dvh;padding:26px 30px;display:flex}
+.ring{position:absolute;font:400 9px/1 var(--mono);letter-spacing:.32em;text-transform:uppercase;color:#6b6b74;white-space:nowrap;display:flex;gap:22px;pointer-events:none}
+.ring b{color:var(--gold);font-weight:500}
+.ring.tl{left:58px;top:9px}.ring.tr{right:58px;top:9px}.ring.bl{left:58px;bottom:9px}.ring.br{right:58px;bottom:9px}
+.tick{position:absolute;width:10px;height:10px;border:0 solid rgba(233,185,73,.6);pointer-events:none}
+.tick.a{left:22px;top:20px;border-left-width:1px;border-top-width:1px}.tick.b{right:22px;top:20px;border-right-width:1px;border-top-width:1px}
+.tick.c{left:22px;bottom:20px;border-left-width:1px;border-bottom-width:1px}.tick.d{right:22px;bottom:20px;border-right-width:1px;border-bottom-width:1px}
+.shell{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid #2a2b31;border-radius:18px;overflow:hidden;background:rgba(14,15,18,.35);
+  box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset,0 0 0 7px var(--bg),0 0 0 8px rgba(233,185,73,.22)}
+.guill{height:3px;flex:0 0 auto;background-image:repeating-linear-gradient(90deg,rgba(54,224,200,.22) 0 1px,transparent 1px 7px),repeating-linear-gradient(90deg,transparent 0 3px,rgba(233,185,73,.16) 3px 4px,transparent 4px 7px)}
+
+/* the bar: brand + pills by importance */
+.bar{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 18px;background:rgba(19,20,24,.94);border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand canvas{width:40px;height:40px;flex:0 0 auto}
+.brand b{display:block;font-size:14px;letter-spacing:.18em}
+.brand span{display:block;font:400 10px var(--mono);color:var(--dim);letter-spacing:.12em}
+.pills{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 520px;min-width:0}
+.pillb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line3);background:#0e0f12;
+  font:600 13px var(--sans);white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.pillb .n{min-width:24px;height:22px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;font:600 11px var(--mono);background:#1b1c22;color:var(--muted)}
+.pillb.seal .n{background:var(--gold-bg);color:var(--gold)}
+.pillb.hot .n{background:#2a1416;color:var(--bad)}
+.pillb:hover{border-color:var(--muted)}
+.pillb[aria-current=page]{border-color:var(--gold);background:#1c170e;color:var(--text);box-shadow:0 0 0 3px rgba(233,185,73,.15)}
+.stamp{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:3px;border:1px solid rgba(233,185,73,.45);color:var(--gold);font:500 9px var(--mono);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+.stamp i{width:4px;height:4px;border-radius:50%;background:currentColor;display:inline-block}
+
+/* one view at a time */
+.view{flex:1;min-height:0;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:18px;scrollbar-width:thin}
+.view[hidden]{display:none}
+.vhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+.vhead h2{margin:0;font-size:22px;font-weight:700}
+
+/* iron: brushed steel, rust blooms, domed rivets */
+.iron{position:relative;background:#16171c;border:1px solid #3d3129;border-radius:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 0 rgba(0,0,0,.6),0 14px 34px rgba(0,0,0,.55)}
+.iron::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:
+   radial-gradient(circle at 12px 12px,#a9aab2 0 1.5px,#55565e 2.5px,#1c1d22 4px,rgba(122,59,28,.45) 6px,transparent 12px),
+   radial-gradient(circle at calc(100% - 12px) 12px,#a9aab2 0 1.5px,#55565e 2.5px,#1c1d22 4px,rgba(122,59,28,.45) 6px,transparent 12px),
+   radial-gradient(circle at 12px calc(100% - 12px),#a9aab2 0 1.5px,#55565e 2.5px,#1c1d22 4px,rgba(122,59,28,.5) 6px,transparent 14px),
+   radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#a9aab2 0 1.5px,#55565e 2.5px,#1c1d22 4px,rgba(122,59,28,.5) 6px,transparent 14px),
+   radial-gradient(ellipse 60% 40% at 100% 100%,rgba(122,59,28,.22),transparent 70%),
+   repeating-linear-gradient(90deg,rgba(255,255,255,.017) 0 1px,transparent 1px 3px),
+   linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.2))}
+.iron>*{position:relative}
+
+/* the hatch: a riveted iron plate with a real hole in it */
+.hatch{position:relative;overflow:hidden;isolation:isolate;flex:0 0 auto;border-radius:26px;padding:30px 36px;display:flex;flex-wrap:wrap;gap:30px;align-items:center;
+  background:transparent;border:2px solid #4a3a2e;box-shadow:0 0 0 1px #0b0c10,0 30px 80px rgba(0,0,0,.7)}
+.hatch::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  background:
+   radial-gradient(circle at 20px 20px,#c2c3ca 0 2px,#66676f 3px,#1c1d22 5.5px,rgba(140,66,28,.55) 8px,transparent 18px),
+   radial-gradient(circle at calc(100% - 20px) 20px,#c2c3ca 0 2px,#66676f 3px,#1c1d22 5.5px,rgba(140,66,28,.55) 8px,transparent 18px),
+   radial-gradient(circle at 20px calc(100% - 20px),#c2c3ca 0 2px,#66676f 3px,#1c1d22 5.5px,rgba(140,66,28,.6) 8px,transparent 22px),
+   radial-gradient(circle at calc(100% - 20px) calc(100% - 20px),#c2c3ca 0 2px,#66676f 3px,#1c1d22 5.5px,rgba(140,66,28,.6) 8px,transparent 22px),
+   radial-gradient(ellipse 40% 30% at 0% 100%,rgba(122,59,28,.3),transparent 70%),
+   radial-gradient(ellipse 30% 25% at 100% 0%,rgba(122,59,28,.18),transparent 70%),
+   repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px),
+   linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.3));
+  -webkit-mask:radial-gradient(circle var(--hr,0px) at var(--hx,-999px) var(--hy,-999px),transparent 99%,#000 100%);
+  mask:radial-gradient(circle var(--hr,0px) at var(--hx,-999px) var(--hy,-999px),transparent 99%,#000 100%)}
+.hatch.lift{animation:lift .95s cubic-bezier(.5,0,.8,.4) forwards}
+.hatch.enter{animation:enter .5s ease-out}
+@keyframes lift{0%{transform:none;opacity:1;border-radius:26px}38%{transform:scale(.5);opacity:1;border-radius:50%}100%{transform:translateY(-75vh) scale(.1);opacity:0;border-radius:50%}}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hatch.lift,.hatch.enter{animation:none}}
+
+/* the porthole: clear glass onto the lava; everything around it is the plate */
+.win{position:relative;z-index:1;flex:0 0 auto;width:168px;height:168px;border-radius:50%;margin:0 auto;background:transparent;
+  box-shadow:0 0 0 3px #0b0c10,0 0 0 13px #3a3b42,0 0 0 14px #6a6b73,0 0 0 17px #0b0c10,0 0 0 3000px #16171c}
+.win canvas{display:block;width:100%;height:100%;border-radius:50%}
+.glass{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse 45% 28% at 34% 22%,rgba(255,255,255,.22),transparent 70%),radial-gradient(circle,transparent 62%,rgba(54,224,200,.08) 80%,rgba(0,0,0,.55) 100%);
+  box-shadow:inset 0 0 26px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,255,255,.12)}
+.bolt{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#d4d5db,#6a6b73 55%,#25262b);box-shadow:0 0 0 1px #0b0c10,0 0 6px rgba(140,66,28,.6);
+  transform:rotate(var(--a)) translateY(-92px)}
+.body{position:relative;z-index:3;flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.tag{font:600 11px var(--mono);letter-spacing:.14em}
+.k-ready{color:#36E0C8}.k-ask{color:#E9B949}.k-pick{color:#8FA8FF}.k-due{color:#FF7A7A}
+.ttl{margin:0;font-size:clamp(22px,3vw,32px);line-height:1.2;font-weight:700;text-shadow:0 1px 0 #000}
+.txt{margin:0;font-size:16px;line-height:1.55;color:var(--text2)}
+.src{font:400 12px var(--mono);color:var(--muted)}
+.src a{color:var(--accent-hi)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.tap{min-height:56px;min-width:190px;padding:0 28px;border-radius:999px;border:0;font-size:18px;font-weight:800;color:#1E1505;
+  background:linear-gradient(180deg,#f3c75f,#E9B949 55%,#c99a2e);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.25),0 0 0 4px rgba(233,185,73,.2),0 8px 28px rgba(233,185,73,.25)}
+.tap:hover{filter:brightness(1.06)}
+.signin{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.later{min-height:56px;padding:0 22px;border-radius:999px;border:2px solid #64656D;background:rgba(11,12,16,.6);font-size:16px;font-weight:600}
+.later:hover{border-color:var(--muted)}
+
+
+/* list views: each row clicks through to the hatch */
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
+.rowb{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 16px 12px 14px;text-align:left;border-radius:14px}
+.rowb .dot{flex:0 0 auto;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 8px rgba(0,0,0,.8),0 0 0 3px var(--ring),0 0 0 5px #3a3b42}
+.rowb .dot.k-ready{--ring:#36E0C8}.rowb .dot.k-ask{--ring:#E9B949}.rowb .dot.k-pick{--ring:#8FA8FF}.rowb .dot.k-due{--ring:#FF7A7A}
+.rowb .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rowb .t b{font-size:15px;line-height:1.3}
+.rowb .t span{font:400 11px var(--mono);color:var(--muted);letter-spacing:.06em}
+.rowb .go{flex:0 0 auto;font:600 12px var(--mono);color:var(--gold);letter-spacing:.1em}
+.rowb:hover{border-color:var(--gold)}
+
+.plates{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.plate{padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.plate b{font-size:16px;letter-spacing:.02em}
+.role{font:400 11px var(--mono);color:var(--muted)}
+.lines{font-size:14px;line-height:1.55;white-space:pre-line;color:var(--text2)}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.st i{width:9px;height:9px;border-radius:50%;background:currentColor;display:inline-block;box-shadow:0 0 8px currentColor}
+.ok{color:#36E0C8}.wait{color:#E9B949}.off{color:var(--muted)}.bad{color:#FF7A7A}
+.wide{padding:8px 22px}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:12px 0;border-bottom:1px solid #2c2622;font-size:14px}
+.row:last-child{border-bottom:0}
+.row small{display:block;font:400 11px var(--mono);color:var(--muted);margin-top:2px}
+.note{font:400 11px var(--mono);color:var(--muted)}
+.pager{display:flex;align-items:center;gap:12px}
+.pager:empty{display:none}
+.pg{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line3);background:#0e0f12;font:600 13px var(--sans)}
+.pg:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+details.wired{padding:4px 22px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:600 13px var(--sans)}
+
+@media (max-width:760px){
+  .frame{padding:8px}.ring,.tick{display:none}
+  .shell{border-radius:14px;box-shadow:0 0 0 1px rgba(233,185,73,.22)}
+  .bar{padding:10px 12px;gap:8px}.brand canvas{width:32px;height:32px}
+  .pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex-basis:100%}.pillb{min-height:44px;padding:0 13px}
+  .view{padding:14px;gap:14px}
+  .hatch{padding:22px 18px;gap:16px}.win{width:96px;height:96px}.bolt{transform:rotate(var(--a)) translateY(-56px)}
+  .plates{grid-template-columns:1fr;gap:10px}.plate{padding:12px 16px;gap:4px}.plate .lines,.plate .role{display:none}.row{padding:9px 0}.view .kick{display:none}
+  .ttl{font-size:21px}.txt{font-size:15px}.acts .tap,.acts .later{flex:1 1 100%}.acts .later{min-height:50px}
+}
+</style>
+</head>
+<body>
+<div class="mesh-word" id="meshWord" aria-hidden="true">TAP</div>
+<div class="frame">
+  <div class="ring tl" aria-hidden="true"><span><b>TAP TRAY</b></span><span>ONLY WHAT NEEDS THE OWNER</span></div>
+  <div class="ring tr" aria-hidden="true"><span>GOLD IS THE SEAL</span><span>TEAL IS LIVE WORK</span></div>
+  <div class="ring bl" aria-hidden="true"><span>NOTHING LANDS WITHOUT A TAP</span></div>
+  <div class="ring br" aria-hidden="true"><span>PARKED IS NOT FORGOTTEN</span></div>
+  <i class="tick a"></i><i class="tick b"></i><i class="tick c"></i><i class="tick d"></i>
+
+  <div class="shell">
+    <header class="bar">
+      <div class="brand"><canvas data-orb="quiet" data-n="60" aria-hidden="true"></canvas><div><b>TAP TRAY</b><span id="count" aria-live="polite"></span></div></div>
+      <nav class="pills" id="pills" aria-label="Sections, most important first"></nav>
+      <span class="stamp"><i></i>Owner only · sealed by the runtime</span>
+    </header>
+    <div class="guill" aria-hidden="true"></div>
+
+    <section class="view" id="v-now" aria-label="Now">
+      <div class="hatch" id="hatch" aria-live="polite">
+        <div class="win" id="win" aria-hidden="true">
+          <canvas class="heroorb" data-orb="quiet" data-n="260" data-s="1.1"></canvas>
+          <div class="glass"></div>
+          <i class="bolt" style="--a:0deg"></i><i class="bolt" style="--a:45deg"></i><i class="bolt" style="--a:90deg"></i><i class="bolt" style="--a:135deg"></i>
+          <i class="bolt" style="--a:180deg"></i><i class="bolt" style="--a:225deg"></i><i class="bolt" style="--a:270deg"></i><i class="bolt" style="--a:315deg"></i>
+        </div>
+        <div class="body">
+          <div class="tag" id="tag"></div>
+          <h1 class="ttl" id="ttl"></h1>
+          <p class="txt" id="txt"></p>
+          <div class="src" id="src"></div>
+          <div class="acts"><button type="button" class="tap" id="tap"></button><a class="tap signin" id="signin" hidden>Sign in with MeshTool</a><button type="button" class="later" id="later">Not now</button></div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="view" id="v-land" aria-label="To land" hidden>
+      <div class="vhead"><h2>To land</h2><span class="kick">Deadline first · tap one to bring it into the hatch</span></div>
+      <div class="rows" id="r-land"></div>
+      <div class="pager" data-for="r-land"></div>
+    </section>
+
+    <section class="view" id="v-answer" aria-label="To answer" hidden>
+      <div class="vhead"><h2>To answer</h2><span class="kick">Your picks, then questions · one tap each</span></div>
+      <div class="rows" id="r-answer"></div>
+      <div class="pager" data-for="r-answer"></div>
+    </section>
+
+    <section class="view" id="v-hull" aria-label="Hull" hidden>
+      <div class="vhead"><h2>Hull check</h2><span class="kick">Your computers</span></div>
+      <div class="plates" id="plates"></div>
+      <div class="kick">Threat watch</div>
+      <div class="iron wide" id="threats"></div>
+    </section>
+
+    <section class="view" id="v-receipts" aria-label="Receipts" hidden>
+      <div class="vhead"><h2>Receipts</h2><span class="kick">Taps are sealed by the runtime · other clicks are noted for this visit</span></div>
+      <div class="iron wide" id="rlog"></div>
+      <div class="pager" data-for="rlog"></div>
+      <details class="iron wide wired"><summary>Wired from · where every number comes from</summary><div id="feeds"></div></details>
+    </section>
+
+    <section class="view" id="v-parked" aria-label="Parked" hidden>
+      <div class="vhead"><h2>Parked, not forgotten</h2><span class="kick">Logged in DevDesk · comes forward when ready</span></div>
+      <div class="iron wide" id="parked"></div>
+      <div class="pager" data-for="parked"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var T = { items: [], hull: [], threats: [], feeds: [], parked: [] }, signedIn = false, changed = false, sealed = [], clicks = [], seq = 0, pageOf = {};
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function open() { return T.items.filter(function (x) { return !x.done; }); }
+  function isLand(x) { return x.kind === 'due' || x.kind === 'ready'; }
+  var order = [], VIEWS = [
+    ['now', 'Now', function () { return queue().length ? 1 : 0; }],
+    ['land', 'To land', function () { return open().filter(isLand).length; }],
+    ['answer', 'To answer', function () { return open().filter(function (x) { return !isLand(x); }).length; }],
+    ['hull', 'Hull', function () { return T.hull.length; }],
+    ['receipts', 'Receipts', function () { return sealed.length + clicks.length; }],
+    ['parked', 'Parked', function () { return T.parked.length; }]
+  ];
+  // The queue keeps the tray's own order (deadline first); "Not now" and "open" only reorder this visit.
+  function queue() {
+    var o = open(), ids = o.map(function (x) { return x.id; });
+    order = order.filter(function (id) { return ids.indexOf(id) > -1; });
+    ids.forEach(function (id) { if (order.indexOf(id) < 0) order.push(id); });
+    return order.map(function (id) { return o[ids.indexOf(id)]; });
+  }
+  function current() { var h = (location.hash || '').slice(1); return VIEWS.some(function (v) { return v[0] === h; }) ? h : 'now'; }
+  function go(id) { if (location.hash !== '#' + id) location.hash = id; else show(); }
+  addEventListener('hashchange', show);
+
+  function pills() {
+    var p = $('pills'), a = current(); p.textContent = '';
+    var hot = open().some(function (x) { return x.kind === 'due'; });
+    VIEWS.forEach(function (v, i) {
+      var b = el('button', 'pillb ' + (i === 1 && hot ? 'hot' : i < 3 ? 'seal' : '')); b.type = 'button';
+      b.append(el('span', null, v[1]), el('span', 'n', String(v[2]())));
+      if (v[0] === a) b.setAttribute('aria-current', 'page');
+      b.setAttribute('data-what', 'Opened ' + v[1]); b.onclick = function () { go(v[0]); }; p.append(b);
+    });
+  }
+  function show() {
+    var a = current(); VIEWS.forEach(function (v) { $('v-' + v[0]).hidden = v[0] !== a; });
+    pills(); if (a === 'now') requestAnimationFrame(hole); if (a === 'receipts') drawReceipts(); requestAnimationFrame(fit);
+  }
+
+  // every click is noted for this visit; a tap is sealed by the runtime and comes back with a receipt id
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button,a,summary'); if (!t || t.id === 'tap') return;
+    seq++; clicks.unshift({ id: 'c' + String(seq).padStart(3, '0'), at: new Date().toTimeString().slice(0, 8), what: t.getAttribute('data-what') || t.textContent.trim().replace(/\s+/g, ' ') });
+    if (clicks.length > 200) clicks.pop();
+    if (!$('v-receipts').hidden) drawReceipts(); pills();
+  }, true);
+  function st(state, label) { var s = el('span', 'st ' + state); s.append(el('i'), label); return s; }
+  function drawReceipts() {
+    var box = $('rlog'); box.textContent = '';
+    sealed.forEach(function (r) {
+      var row = el('div', 'row'), left = el('span', null, r.what);
+      left.append(el('small', null, (r.at || '').replace('T', ' ').slice(0, 19) + (r.receipt ? ' · receipt ' + r.receipt : ' · sealing')));
+      row.append(left, st('ok', 'Sealed by the runtime')); box.append(row);
+    });
+    clicks.forEach(function (r) {
+      var row = el('div', 'row'), left = el('span', null, r.what); left.append(el('small', null, r.id + ' · ' + r.at));
+      row.append(left, st('off', 'This visit only')); box.append(row);
+    });
+    if (!box.children.length) box.append(el('div', 'row', 'No taps yet. Each tap is sealed by the runtime and listed here.'));
+    paginate('rlog');
+  }
+
+  // no scrolling: a list that does not fit is cut into pages that do
+  function paginate(id) {
+    var box = $(id), pager = document.querySelector('.pager[data-for="' + id + '"]'); if (!pager) return;
+    var kids = Array.prototype.slice.call(box.children); kids.forEach(function (k) { k.hidden = false; }); pager.textContent = '';
+    var view = box.closest('.view'); if (!view || view.hidden || !kids.length) return;
+    var room = view.clientHeight - (box.getBoundingClientRect().top - view.getBoundingClientRect().top) - 70;
+    if (view.id === 'v-receipts') room -= 80;
+    var r0 = kids[0].getBoundingClientRect(), cols = 1, gap = 12;
+    kids.forEach(function (k, i) { if (Math.abs(k.getBoundingClientRect().top - r0.top) < 2) cols = Math.max(cols, i + 1); });
+    var per = Math.max(cols, Math.floor((room + gap) / (r0.height + gap)) * cols), pages = Math.ceil(kids.length / per);
+    var pg = Math.min(pageOf[id] || 0, pages - 1); pageOf[id] = pg;
+    kids.forEach(function (k, i) { k.hidden = Math.floor(i / per) !== pg; });
+    if (pages < 2) return;
+    var prev = el('button', 'pg', '‹ Back'), next = el('button', 'pg', 'Next ›'); prev.type = next.type = 'button';
+    prev.disabled = pg === 0; next.disabled = pg === pages - 1;
+    prev.setAttribute('data-what', 'Page back: ' + id); next.setAttribute('data-what', 'Page forward: ' + id);
+    prev.onclick = function () { pageOf[id] = pg - 1; paginate(id); }; next.onclick = function () { pageOf[id] = pg + 1; paginate(id); };
+    pager.append(prev, el('span', 'note', (pg + 1) + ' of ' + pages), next);
+  }
+  function fit() { ['r-land', 'r-answer', 'parked', 'rlog'].forEach(paginate); }
+  function hole() {
+    var h = $('hatch').getBoundingClientRect(), w = $('win').getBoundingClientRect(); if (!h.width) return;
+    $('hatch').style.setProperty('--hx', (w.left - h.left + w.width / 2) + 'px');
+    $('hatch').style.setProperty('--hy', (w.top - h.top + w.height / 2) + 'px');
+    $('hatch').style.setProperty('--hr', (w.width / 2 + 17) + 'px');
+  }
+  addEventListener('resize', function () { hole(); fit(); });
+  if (window.ResizeObserver) new ResizeObserver(hole).observe($('hatch'));
+
+  function rowsFor(id, list) {
+    var box = $(id); box.textContent = '';
+    list.forEach(function (x) {
+      var b = el('button', 'iron rowb'); b.type = 'button';
+      var t = el('span', 't'); t.append(el('b', null, x.title), el('span', null, [x.tag, x.src].filter(Boolean).join(' · ')));
+      b.append(el('span', 'dot k-' + x.kind), t, el('span', 'go', 'OPEN ›'));
+      b.setAttribute('data-what', 'Brought into the hatch: ' + (x.label || x.title));
+      b.onclick = function () { order = [x.id].concat(order.filter(function (i) { return i !== x.id; })); render(); go('now'); };
+      box.append(b);
+    });
+  }
+  function facts(id, list) {
+    var box = $(id); box.textContent = '';
+    list.forEach(function (t) { var r = el('div', 'row'), left = el('span', null, t.title); if (t.sub) left.append(el('small', null, t.sub)); r.append(left, st(t.state, t.status)); box.append(r); });
+  }
+  function hatch(tag, kind, title, text) {
+    $('tag').className = 'tag k-' + kind; $('tag').textContent = tag; $('ttl').textContent = title; $('txt').textContent = text;
+    $('src').textContent = ''; $('tap').hidden = true; $('later').hidden = true; $('signin').hidden = true;
+  }
+  function render() {
+    var q = queue(), land = q.filter(isLand).length, h = q[0];
+    $('count').textContent = signedIn ? land + ' to land · ' + (q.length - land) + ' to answer · ' + sealed.length + ' sealed' : 'Owner only';
+    if (!signedIn) { hatch('OWNER ONLY', 'ask', 'Sign in to open the tray', 'The tray holds what is waiting on the owner. Nothing is shown until you sign in.'); $('signin').hidden = false; }
+    else if (h) {
+      hatch(h.tag, h.kind, h.title, h.text);
+      var s = $('src'); if (h.src) s.textContent = 'From ' + h.src;
+      if (h.url) { if (h.src) s.append(' · '); var a = el('a', null, 'Open on GitHub'); a.href = h.url; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('data-what', 'Opened link: ' + (h.label || h.title)); s.append(a); }
+      $('tap').textContent = h.cta || 'TAP'; $('tap').hidden = false; $('later').hidden = q.length < 2; $('later').setAttribute('data-what', 'Not now: ' + (h.label || h.title));
+    } else hatch('ALL CLEAR', 'ready', 'Nothing waiting. You’re clear.', T.updated ? 'Tray last written ' + T.updated.replace('T', ' ').slice(0, 16) + ' UTC.' : 'The tray has not been written yet.');
+    rowsFor('r-land', q.filter(isLand));
+    rowsFor('r-answer', q.filter(function (x) { return x.kind === 'pick'; }).concat(q.filter(function (x) { return x.kind === 'ask'; })));
+    var p = $('plates'); p.textContent = '';
+    T.hull.forEach(function (m) { var d = el('div', 'iron plate'); d.append(el('b', null, m.name), el('div', 'role', m.role), st(m.state, m.status), el('div', 'lines', m.lines)); p.append(d); });
+    facts('threats', T.threats); facts('feeds', T.feeds); facts('parked', T.parked);
+    pills(); requestAnimationFrame(hole); requestAnimationFrame(fit);
+  }
+
+  function load() {
+    return fetch('/api/admin/tap', { credentials: 'same-origin', headers: { accept: 'application/json' } }).then(function (r) {
+      if (r.status === 401 || r.status === 403 || r.status === 503) { signedIn = false; return null; }
+      if (!r.ok) throw new Error('tray ' + r.status);
+      signedIn = true; return r.json();
+    }).then(function (d) {
+      if (d) { T = d; sealed = T.items.filter(function (x) { return x.done; }).map(function (x) { return { what: x.title, receipt: x.done.receipt, at: x.done.at }; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; }); }
+      render(); show();
+    }).catch(function () { hatch('COULD NOT LOAD', 'due', 'The tray did not load', 'The runtime did not answer. Nothing was changed. Reload to try again.'); });
+  }
+  $('later').onclick = function () { order.push(order.shift()); render(); };
+  $('tap').onclick = function () {
+    var h = queue()[0]; if (!h) return; $('tap').disabled = true;
+    fetch('/api/admin/tap/' + encodeURIComponent(h.id), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rev: h.rev }) }).then(function (r) {
+      return r.json().then(function (j) { if (r.status === 409 && j.error === 'item_changed') { changed = true; return j; } if (!r.ok && r.status !== 409) throw new Error(j.error || r.status); return j; });
+    }).then(function (j) {
+      if (changed) { changed = false; $('tap').disabled = false; return load().then(function () { $('tag').className = 'tag k-due'; $('tag').textContent = 'THIS ITEM CHANGED · READ IT AGAIN'; }); }
+      var done = function () { $('hatch').classList.remove('lift'); $('tap').disabled = false; load().then(function () { if (!reduce) { $('hatch').classList.add('enter'); setTimeout(function () { $('hatch').classList.remove('enter'); }, 520); } }); };
+      if (reduce) done(); else { $('hatch').classList.add('lift'); setTimeout(done, 950); }
+    }).catch(function () { $('tap').disabled = false; $('txt').textContent = 'That tap did not go through, so nothing was recorded. Try again.'; $('tag').className = 'tag k-due'; $('tag').textContent = 'NOT RECORDED'; });
+  };
+  $('signin').href = '/sso/start?return=' + encodeURIComponent('/tap');
+  load();
+})();
+</script>
+<script src="/tap/signature.js" data-word="TAP" data-accent="#E9B949" data-accent2="#36E0C8" data-bg="#010407"></script>
+</body>
+</html>
