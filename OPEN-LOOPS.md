@@ -267,3 +267,27 @@ that UI check; retain prior NATS durability proof. No live UI claim from fixture
 - **Synchronization:** shared:estate handoff reader returned401 during this chat;
   owning tracked record retained here, brain handoff remains unsynced. HQ claim
   outcome carries the continuation reference. Harvest: no new skill/tool warranted.
+
+## 2026-12-01 — open-source shelf extension (Codex, claim768)
+
+- **State:** READY FOR REVIEW, locally built and verified. Supersedes the simple
+  dashboard checkpoint's feature scope; PR121 remains unchanged, no live rollout.
+- **Intent/delta:** DW asked for a creative way to share open-source projects for
+  use and collaboration on this page. `worlds/dashboard/index.html` now includes
+  a searchable, categorized shelf, local project cards, a collaboration idea,
+  save-to-projects, GitHub README/issues links and copy/download/import sharing.
+  Source remains `codex/worlds-creator-dashboard`; parent checkpoint5200262.
+- **Proof:** Chromium1248 Windows desktop1360/mobile390; prior draft flows plus
+  shelf search/filter, save deduplication, clipboard-denial fallback, JSON round
+  trip, duplicate/hostile-domain rejection, text-only rendering, persisted cards
+  and corrupt-storage preservation PASS. No page errors or mobile overflow.
+  JavaScript syntax and diff whitespace checks PASS. Backend routes unchanged.
+- **Destination/stop:** updated standalone chat HTML and screenshots. This is a
+  personal browser shelf; it does not publish listings or create GitHub activity.
+- **Next owner/route:** Runtime agent reviews this branch, then uses existing scoped
+  project persistence and identity for a shared directory and on-page collaboration.
+  Keep portable card validation and do not imply curator ideas are maintainer asks.
+- **Waiting on DW:** none for the delivered preview. No deployment requested.
+- **Do not touch:** unrelated staging artifacts. Brain still returned401 on pickup;
+  this tracked continuation and HQ outcome are retained, shared:estate unsynced.
+  Harvest: no additional skill/tool warranted by this bounded UI change.
