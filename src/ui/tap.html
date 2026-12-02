@@ -236,7 +236,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:600 
 
 <script>
 (function () {
-  var T = { items: [], hull: [], threats: [], feeds: [], parked: [] }, signedIn = false, sealed = [], clicks = [], seq = 0, pageOf = {};
+  var T = { items: [], hull: [], threats: [], feeds: [], parked: [] }, signedIn = false, changed = false, sealed = [], clicks = [], seq = 0, pageOf = {};
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -287,9 +287,8 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:600 
   function drawReceipts() {
     var box = $('rlog'); box.textContent = '';
     sealed.forEach(function (r) {
-      var row = el('div', 'row'), left = el('span', null, r.what), a = el('a', null, r.receipt);
-      a.href = '/verify/' + encodeURIComponent(r.receipt); a.setAttribute('data-what', 'Opened receipt ' + r.receipt);
-      var sm = el('small', null, (r.at || '').replace('T', ' ').slice(0, 19) + ' · '); sm.append(a); left.append(sm);
+      var row = el('div', 'row'), left = el('span', null, r.what);
+      left.append(el('small', null, (r.at || '').replace('T', ' ').slice(0, 19) + (r.receipt ? ' · receipt ' + r.receipt : ' · sealing')));
       row.append(left, st('ok', 'Sealed by the runtime')); box.append(row);
     });
     clicks.forEach(function (r) {
@@ -379,9 +378,10 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:600 
   $('later').onclick = function () { order.push(order.shift()); render(); };
   $('tap').onclick = function () {
     var h = queue()[0]; if (!h) return; $('tap').disabled = true;
-    fetch('/api/admin/tap/' + encodeURIComponent(h.id), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }).then(function (r) {
-      return r.json().then(function (j) { if (!r.ok && r.status !== 409) throw new Error(j.error || r.status); return j; });
+    fetch('/api/admin/tap/' + encodeURIComponent(h.id), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rev: h.rev }) }).then(function (r) {
+      return r.json().then(function (j) { if (r.status === 409 && j.error === 'item_changed') { changed = true; return j; } if (!r.ok && r.status !== 409) throw new Error(j.error || r.status); return j; });
     }).then(function (j) {
+      if (changed) { changed = false; $('tap').disabled = false; return load().then(function () { $('tag').className = 'tag k-due'; $('tag').textContent = 'THIS ITEM CHANGED · READ IT AGAIN'; }); }
       var done = function () { $('hatch').classList.remove('lift'); $('tap').disabled = false; load().then(function () { if (!reduce) { $('hatch').classList.add('enter'); setTimeout(function () { $('hatch').classList.remove('enter'); }, 520); } }); };
       if (reduce) done(); else { $('hatch').classList.add('lift'); setTimeout(done, 950); }
     }).catch(function () { $('tap').disabled = false; $('txt').textContent = 'That tap did not go through, so nothing was recorded. Try again.'; $('tag').className = 'tag k-due'; $('tag').textContent = 'NOT RECORDED'; });

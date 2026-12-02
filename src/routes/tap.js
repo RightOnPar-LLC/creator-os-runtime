@@ -12,6 +12,7 @@ import { app, readJsonBody, requireAdmin } from "../http.js";
 import { publicBaseUrl } from "../oauth.js";
 import { HttpError } from "../util.js";
 import { recordEvent, sql } from "../db.js";
+import { createHash } from "node:crypto";
 import { issueReceipt } from "../receipts.js";
 import { PAGE_HEADERS, TAP_PAGE, TAP_SIGNATURE } from "../ui/pages.js";
 
@@ -27,6 +28,9 @@ const safeUrl = (v) => {
     return u.protocol === "https:" && (u.hostname === "github.com" || u.hostname === "meshtool.ai" || u.hostname.endsWith(".meshtool.ai")) ? u.href : "";
   } catch { return ""; }
 };
+// What the owner saw when they tapped. The page sends it back, so a tap can never land on an item that was
+// rewritten under the same id after the owner read it.
+export const itemRev = (x) => createHash("sha256").update([x.kind, x.title, x.text, x.cta, x.url, x.src].join("\u0000")).digest("hex").slice(0, 16);
 const row = (r) => ({ title: str(r?.title, 160), sub: str(r?.sub, 200), state: STATES.has(r?.state) ? r.state : "off", status: str(r?.status, 60) });
 const rows = (list) => (Array.isArray(list) ? list.slice(0, MAX_ROWS).map(row).filter((r) => r.title) : []);
 
@@ -46,13 +50,16 @@ export function cleanTray(body) {
   return { updated: str(body?.updated, 40), items, hull, threats: rows(body?.threats), feeds: rows(body?.feeds), parked: rows(body?.parked) };
 }
 
-async function readTray() {
-  const r = await sql`SELECT content FROM docs WHERE name = ${TAP_DOC}`;
+// Every change to the tray takes this lock first, inside a transaction, so two taps (or a tap and a rewrite)
+// can never both act on the same unread copy. It is released when the transaction ends.
+const lockTray = (tx) => tx`SELECT pg_advisory_xact_lock(hashtext('cos.tap.tray'))`;
+async function readTray(q = sql) {
+  const r = await q`SELECT content FROM docs WHERE name = ${TAP_DOC}`;
   if (!r.length) return cleanTray({});
   try { return cleanTray(JSON.parse(r[0].content)); } catch { return cleanTray({}); }
 }
-const writeTray = (tray) =>
-  sql`INSERT INTO docs (name, content, updated_at) VALUES (${TAP_DOC}, ${JSON.stringify(tray)}, now())
+const writeTray = (tray, q = sql) =>
+  q`INSERT INTO docs (name, content, updated_at) VALUES (${TAP_DOC}, ${JSON.stringify(tray)}, now())
       ON CONFLICT (name) DO UPDATE SET content = EXCLUDED.content, updated_at = now()`;
 
 const html = (e) => {
@@ -63,7 +70,11 @@ app.get("/tap", html);
 app.get("/tap/signature.js", (e) =>
   e.body(TAP_SIGNATURE, 200, { "content-type": "application/javascript; charset=utf-8", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" }));
 
-app.get("/api/admin/tap", requireAdmin, async (e) => e.json(await readTray(), 200, { "cache-control": "no-store" }));
+app.get("/api/admin/tap", requireAdmin, async (e) => {
+  const tray = await readTray();
+  for (const x of tray.items) x.rev = itemRev(x);
+  return e.json(tray, 200, { "cache-control": "no-store" });
+});
 
 app.put("/api/admin/tap", requireAdmin, async (e) => {
   const raw = await e.req.text();
@@ -71,31 +82,58 @@ app.put("/api/admin/tap", requireAdmin, async (e) => {
   let body;
   try { body = JSON.parse(raw); } catch { throw new HttpError(400, "bad_json"); }
   const tray = cleanTray(body);
-  // A tap already given stays given: a rewrite cannot quietly un-tap or re-open an item.
-  const before = new Map((await readTray()).items.filter((x) => x.done).map((x) => [x.id, x.done]));
-  for (const x of tray.items) x.done = before.get(x.id) || null;
   if (!tray.updated) tray.updated = new Date().toISOString();
-  await writeTray(tray);
+  await sql.begin(async (tx) => {
+    await lockTray(tx);
+    // A tap already given stays given: a rewrite cannot quietly un-tap or re-open an item.
+    const before = new Map((await readTray(tx)).items.filter((x) => x.done).map((x) => [x.id, x.done]));
+    for (const x of tray.items) x.done = before.get(x.id) || null;
+    await writeTray(tray, tx);
+  });
   await recordEvent("tap.tray.written", { items: tray.items.length }, null, "admin");
   return e.json({ ok: true, items: tray.items.length, open: tray.items.filter((x) => !x.done).length });
 });
 
+// One tray step under the lock: read, change, write. Kept short on purpose: nothing else is awaited while
+// the lock is held, so a burst of taps can never tie up the connection pool waiting on each other.
+const withTray = (fn) => sql.begin(async (tx) => {
+  await lockTray(tx);
+  const tray = await readTray(tx);
+  const out = await fn(tray);
+  await writeTray(tray, tx);
+  return out;
+});
+
 app.post("/api/admin/tap/:id", requireAdmin, async (e) => {
   const id = e.req.param("id");
-  const tray = await readTray();
-  const item = tray.items.find((x) => x.id === id);
-  if (!item) throw new HttpError(404, "tap_item_not_found");
-  if (item.done) throw new HttpError(409, "already_tapped", { receipt: item.done.receipt });
-  const out = await issueReceipt({
-    kind: "owner.tap",
-    subject: `tap:${id}`,
-    result: { title: item.title, action: item.cta, kind: item.kind, source: item.src, url: item.url || null },
-    evidence: [],
-    isPublic: false,
-    issuer: publicBaseUrl(e),
+  const rev = String((await readJsonBody(e))?.rev || "");
+  const at = new Date().toISOString();
+  // 1. Claim the item. Only one tap can ever get past this point for it.
+  const item = await withTray((tray) => {
+    const x = tray.items.find((i) => i.id === id);
+    if (!x) throw new HttpError(404, "tap_item_not_found");
+    if (x.done) throw new HttpError(409, "already_tapped", { receipt: x.done.receipt });
+    if (rev !== itemRev(x)) throw new HttpError(409, "item_changed", { hint: "the item was rewritten since it was shown; read it again" });
+    x.done = { at, receipt: "" };
+    return { ...x };
   });
-  item.done = { at: new Date().toISOString(), receipt: out.receipt.id };
-  await writeTray(tray);
+  // 2. Seal it. If signing fails the claim is given back, so the owner can tap again and nothing reads as done.
+  let out;
+  try {
+    out = await issueReceipt({
+      kind: "owner.tap",
+      subject: `tap:${id}`,
+      result: { title: item.title, action: item.cta, kind: item.kind, source: item.src, url: item.url || null, rev },
+      evidence: [],
+      isPublic: false,
+      issuer: publicBaseUrl(e),
+    });
+  } catch (err) {
+    await withTray((tray) => { const x = tray.items.find((i) => i.id === id); if (x?.done && !x.done.receipt) x.done = null; });
+    throw err;
+  }
+  // 3. Write the receipt id onto the item.
+  await withTray((tray) => { const x = tray.items.find((i) => i.id === id); if (x?.done) x.done.receipt = out.receipt.id; });
   await recordEvent("owner.tap", { item: id, receipt: out.receipt.id, seq: out.receipt.seq }, null, "admin");
-  return e.json({ ok: true, item: id, receipt: out.receipt.id, seq: out.receipt.seq, at: item.done.at }, 201);
+  return e.json({ ok: true, item: id, receipt: out.receipt.id, seq: out.receipt.seq, at }, 201);
 });

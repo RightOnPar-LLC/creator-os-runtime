@@ -33,6 +33,7 @@ describe("tap tray: the page", () => {
     expect(r.text).not.toMatch(/<link[^>]+href=["'](?:https?:)?\/\//i);
     expect(r.text).toContain("html,body{height:100%;overflow:hidden}"); // one screen, no scroll page
     expect((r.text.match(/innerHTML/g) || []).length).toBe(0); // tray text only ever goes in as text
+    expect(r.text).not.toContain("/verify/"); // tap receipts are private: the page shows the id, it does not link a public viewer
     expect(r.text).not.toContain("Spend the grant");
   });
 
@@ -82,7 +83,13 @@ describe("tap tray: the data is owner only", () => {
   });
 
   test("a tap is sealed: signed private receipt, item marked done, and it cannot be tapped twice", async () => {
-    const r = await admin("POST", "/api/admin/tap/pr-147", { body: {} });
+    const shown = (await admin("GET", "/api/admin/tap")).json.items.find((x) => x.id === "pr-147");
+    expect(shown.rev).toMatch(/^[0-9a-f]{16}$/);
+    // a tap must name what the owner saw: none, or a stale one, is refused and nothing is sealed
+    expect((await admin("POST", "/api/admin/tap/pr-147", { body: {} })).json.error).toBe("item_changed");
+    expect((await admin("POST", "/api/admin/tap/pr-147", { body: { rev: "0".repeat(16) } })).status).toBe(409);
+    expect((await dbQuery("SELECT count(*)::int AS n FROM signed_receipts WHERE kind = 'owner.tap'")).rows[0].n).toBe(0);
+    const r = await admin("POST", "/api/admin/tap/pr-147", { body: { rev: shown.rev } });
     expect(r.status).toBe(201);
     expect(r.json.receipt).toBeTruthy();
     const row = await dbQuery("SELECT kind, public, body FROM signed_receipts WHERE id = $1", [r.json.receipt]);
@@ -92,8 +99,9 @@ describe("tap tray: the data is owner only", () => {
     expect((await req("GET", `/api/receipts/${r.json.receipt}`)).status).toBe(404); // private: not readable from outside
     const t = (await admin("GET", "/api/admin/tap")).json;
     expect(t.items.find((x) => x.id === "pr-147").done.receipt).toBe(r.json.receipt);
-    const again = await admin("POST", "/api/admin/tap/pr-147", { body: {} });
+    const again = await admin("POST", "/api/admin/tap/pr-147", { body: { rev: shown.rev } });
     expect(again.status).toBe(409);
+    expect(again.json.error).toBe("already_tapped");
     expect((await admin("POST", "/api/admin/tap/nope", { body: {} })).status).toBe(404);
     expect((await admin("GET", "/api/admin/receipts/audit")).json.ok).not.toBe(false);
   });
@@ -103,6 +111,23 @@ describe("tap tray: the data is owner only", () => {
     const t = (await admin("GET", "/api/admin/tap")).json;
     expect(t.items.find((x) => x.id === "pr-147").done).toBeTruthy();
     expect(t.items.find((x) => x.id === "grant-63").done).toBeNull();
+  });
+
+  test("an item rewritten under the same id cannot be tapped with the old view of it", async () => {
+    const old = (await admin("GET", "/api/admin/tap")).json.items.find((x) => x.id === "grant-63");
+    await admin("PUT", "/api/admin/tap", { body: { items: [{ ...TRAY.items[0], title: "Spend ten times the grant" }, TRAY.items[1]] } });
+    const stale = await admin("POST", "/api/admin/tap/grant-63", { body: { rev: old.rev } });
+    expect(stale.status).toBe(409);
+    expect(stale.json.error).toBe("item_changed");
+  });
+
+  test("ten taps at once on one item seal exactly one receipt", async () => {
+    const it = (await admin("GET", "/api/admin/tap")).json.items.find((x) => x.id === "grant-63");
+    const res = await Promise.all(Array.from({ length: 10 }, () => admin("POST", "/api/admin/tap/grant-63", { body: { rev: it.rev } })));
+    expect(res.filter((r) => r.status === 201).length).toBe(1);
+    expect(res.filter((r) => r.status === 409).length).toBe(9);
+    const n = await dbQuery("SELECT count(*)::int AS n FROM signed_receipts WHERE kind = 'owner.tap' AND body LIKE '%tap:grant-63%'");
+    expect(n.rows[0].n).toBe(1);
   });
 
   test("a tray that is not JSON, or too large, is refused", async () => {
