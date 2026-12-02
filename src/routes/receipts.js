@@ -1,6 +1,7 @@
 // Routes: the public trust engine (src/receipts.js holds the signing). Registration order is significant.
 //
 //   GET  /.well-known/receipt-keys.json   public Ed25519 key(s) — PUBLIC; fetch once, verify offline forever
+//   GET  /api/receipts/head               chain head {seq, hash, kid} — PUBLIC; what the AWS anchor job pins
 //   GET  /api/receipts/:id                one PUBLIC receipt by id (private ones answer 404, same as missing)
 //   POST /api/receipts/verify             check a receipt: key, signature, ledger, chain — PUBLIC, rate-limited
 //   GET  /verify  and  /verify/:id        the human page: paste a receipt, see each check (also re-checked
@@ -10,14 +11,23 @@
 import { app, readJsonBody, requireAdmin } from "../http.js";
 import { publicBaseUrl } from "../oauth.js";
 import { HttpError } from "../util.js";
-import { recordEvent } from "../db.js";
+import { recordEvent, sql } from "../db.js";
 import { checkNamedRateLimit } from "../grants.js";
-import { auditChain, getPublicReceipt, issueReceipt, receiptKeys, verifyReceipt } from "../receipts.js";
+import { RECEIPT_KID, auditChain, getPublicReceipt, issueReceipt, receiptKeys, verifyReceipt } from "../receipts.js";
 import { PAGES, PAGE_HEADERS } from "../ui/pages.js";
 
 var PUBLIC_CORS = { "access-control-allow-origin": "*", "cache-control": "public, max-age=300" };
 
 app.get("/.well-known/receipt-keys.json", (e) => e.json(receiptKeys(), 200, PUBLIC_CORS));
+
+// Must be registered before /api/receipts/:id, or "head" would be read as an id.
+// The head hash is a sha256 of a signed body: it reveals nothing about any receipt's contents.
+app.get("/api/receipts/head", async (e) => {
+  if (!(await checkNamedRateLimit("receipts:head", 600))) throw new HttpError(429, "rate_limited");
+  let h = (await sql`SELECT seq, hash FROM signed_receipts ORDER BY seq DESC LIMIT 1`)[0];
+  if (!h) throw new HttpError(404, "no_receipts");
+  return e.json({ seq: Number(h.seq), hash: h.hash, kid: RECEIPT_KID }, 200, { "access-control-allow-origin": "*", "cache-control": "public, max-age=30" });
+});
 
 app.get("/api/receipts/:id", async (e) => {
   let r = await getPublicReceipt(e.req.param("id"));
