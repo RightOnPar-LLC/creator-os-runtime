@@ -91,7 +91,7 @@ function signBytes(bytes) {
 // receipts issued at the same moment can never claim the same predecessor.
 // anonymous: keep the tenant in our own column but sign neither it nor the grant, so the holder can
 // later publish the receipt without publishing account ids (a signed body cannot be edited afterwards).
-export async function issueReceipt({ kind, subject, result = {}, evidence = [], tenant = null, grant = null, isPublic = false, anonymous = false, issuer }) {
+export async function issueReceipt({ kind, subject, result = {}, evidence = [], tenant = null, grant = null, isPublic = false, anonymous = false, issuer, reuseSubject = false }) {
   if (!privateKey) throw new HttpError(503, "receipt_signing_key_unloaded");
   kind = String(kind || "");
   if (!KIND_RE.test(kind)) throw new HttpError(400, "bad_kind", { hint: "lowercase, 2-41 chars, a-z 0-9 . _ -" });
@@ -103,6 +103,10 @@ export async function issueReceipt({ kind, subject, result = {}, evidence = [], 
   let id = newId("rc");
   return sql.begin(async (tx) => {
     await tx`SELECT pg_advisory_xact_lock(7413201)`;
+    if (reuseSubject && kind === "devdesk.receipt-check" && tenant) {
+      const prior = (await tx`SELECT * FROM signed_receipts WHERE kind = ${kind} AND tenant = ${tenant} AND (body::jsonb ->> 'subject') = ${subject} LIMIT 1`)[0];
+      if (prior) return publicView(prior);
+    }
     let head = (await tx`SELECT seq, hash FROM signed_receipts ORDER BY seq DESC LIMIT 1`)[0];
     let seq = head ? Number(head.seq) + 1 : 1;
     let body = {
