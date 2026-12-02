@@ -1,0 +1,17 @@
+import { generateKeyPairSync, sign } from "node:crypto";
+import { canon, sha, buildAnchor, verifyAnchor } from "./anchor-lib.mjs";
+const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+const der = publicKey.export({ type: "spki", format: "der" }).toString("base64");
+const a1 = buildAnchor({ seq: 10, hash: "ab".repeat(32) }, null);
+const s1 = sign(null, Buffer.from(canon(a1)), privateKey).toString("base64");
+const a2 = buildAnchor({ seq: 25, hash: "cd".repeat(32) }, sha(canon(a1)));
+const s2 = sign(null, Buffer.from(canon(a2)), privateKey).toString("base64");
+const ok = (n, c) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) process.exitCode = 1; };
+const r1 = verifyAnchor({ body: a1, sig: s1 }, der, null);
+ok("anchor 1 signature", r1.signature); ok("anchor 1 genesis link", r1.link === true);
+const r2 = verifyAnchor({ body: a2, sig: s2 }, der, r1.hash);
+ok("anchor 2 signature", r2.signature); ok("anchor 2 links to 1", r2.link === true);
+const bad = { ...a1, head_hash: "ee".repeat(32) };
+ok("tampered head hash fails", verifyAnchor({ body: bad, sig: s1 }, der, null).signature === false);
+ok("wrong prev link detected", verifyAnchor({ body: a2, sig: s2 }, der, "00".repeat(32)).link === false);
+ok("key order does not matter", canon({ b: 1, a: { d: 2, c: 3 } }) === canon({ a: { c: 3, d: 2 }, b: 1 }));

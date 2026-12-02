@@ -1,0 +1,136 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Receipt anchor - KMS Ed25519 key, Object Lock bucket, CloudTrail, hourly Lambda (DevDesk #253). DRAFT, untested in AWS.
+Parameters:
+  RuntimeUrl: {Type: String, Default: "https://runtime.meshtool.ai"}
+  LockDays: {Type: Number, Default: 7, Description: "GOVERNANCE retention. Compliance mode is a separate, deliberate change."}
+Resources:
+  AnchorKey:
+    Type: AWS::KMS::Key
+    Properties:
+      KeySpec: ECC_NIST_EDWARDS25519
+      KeyUsage: SIGN_VERIFY
+      Description: Signs receipt-chain anchors
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - {Sid: Admin, Effect: Allow, Principal: {AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"}, Action: "kms:*", Resource: "*"}
+  AnchorKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties: {AliasName: alias/receipt-anchor, TargetKeyId: !Ref AnchorKey}
+  AnchorBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub "rop-anchors-${AWS::AccountId}"
+      ObjectLockEnabled: true
+      VersioningConfiguration: {Status: Enabled}
+      ObjectLockConfiguration: {ObjectLockEnabled: Enabled, Rule: {DefaultRetention: {Mode: GOVERNANCE, Days: !Ref LockDays}}}
+      PublicAccessBlockConfiguration: {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}
+      BucketEncryption: {ServerSideEncryptionConfiguration: [{ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}}]}
+  TrailBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub "rop-trail-${AWS::AccountId}"
+      ObjectLockEnabled: true
+      VersioningConfiguration: {Status: Enabled}
+      ObjectLockConfiguration: {ObjectLockEnabled: Enabled, Rule: {DefaultRetention: {Mode: GOVERNANCE, Days: !Ref LockDays}}}
+      PublicAccessBlockConfiguration: {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}
+  TrailBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref TrailBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - {Sid: AclCheck, Effect: Allow, Principal: {Service: cloudtrail.amazonaws.com}, Action: "s3:GetBucketAcl", Resource: !GetAtt TrailBucket.Arn}
+          - Sid: Write
+            Effect: Allow
+            Principal: {Service: cloudtrail.amazonaws.com}
+            Action: "s3:PutObject"
+            Resource: !Sub "${TrailBucket.Arn}/AWSLogs/${AWS::AccountId}/*"
+            Condition: {StringEquals: {"s3:x-amz-acl": bucket-owner-full-control}}
+  Trail:
+    Type: AWS::CloudTrail::Trail
+    DependsOn: TrailBucketPolicy
+    Properties:
+      TrailName: rop-main
+      S3BucketName: !Ref TrailBucket
+      IsLogging: true
+      IsMultiRegionTrail: true
+      IncludeGlobalServiceEvents: true
+      EnableLogFileValidation: true
+  AnchorRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: "sts:AssumeRole"}]
+      ManagedPolicyArns: ["arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"]
+      Policies:
+        - PolicyName: anchor
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - {Effect: Allow, Action: "kms:Sign", Resource: !GetAtt AnchorKey.Arn}
+              - {Effect: Allow, Action: ["s3:PutObject", "s3:PutObjectRetention"], Resource: !Sub "${AnchorBucket.Arn}/anchors/*"}
+              - {Effect: Allow, Action: ["s3:ListBucket"], Resource: !GetAtt AnchorBucket.Arn}
+              - {Effect: Allow, Action: "s3:GetObject", Resource: !Sub "${AnchorBucket.Arn}/anchors/*"}
+  AnchorFn:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: receipt-anchor
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Timeout: 30
+      Role: !GetAtt AnchorRole.Arn
+      Environment: {Variables: {RUNTIME_URL: !Ref RuntimeUrl, BUCKET: !Ref AnchorBucket, KEY_ID: !Ref AnchorKey}}
+      Code:
+        ZipFile: |
+          import {KMSClient,SignCommand} from "@aws-sdk/client-kms";
+          import {S3Client,PutObjectCommand,ListObjectsV2Command,GetObjectCommand} from "@aws-sdk/client-s3";
+          import {createHash} from "node:crypto";
+          const k=new KMSClient(),s=new S3Client(),E=process.env;
+          const C=v=>v===null?"null":Array.isArray(v)?"["+v.map(C).join(",")+"]":typeof v==="object"?"{"+Object.keys(v).sort().map(x=>JSON.stringify(x)+":"+C(v[x])).join(",")+"}":JSON.stringify(v);
+          const H=x=>createHash("sha256").update(x).digest("hex");
+          export const handler=async()=>{
+            const r=await fetch(E.RUNTIME_URL+"/api/receipts/head");
+            if(!r.ok)throw new Error("head "+r.status);
+            const h=await r.json();
+            if(!h.seq||!/^[a-f0-9]{64}$/.test(h.hash))throw new Error("bad head");
+            const l=await s.send(new ListObjectsV2Command({Bucket:E.BUCKET,Prefix:"anchors/",MaxKeys:1}));
+            let prev=null;
+            if(l.Contents?.length){
+              const o=await s.send(new GetObjectCommand({Bucket:E.BUCKET,Key:l.Contents[0].Key}));
+              const p=JSON.parse(await o.Body.transformToString());
+              if(p.body.head_hash===h.hash)return{skipped:"head unchanged"};
+              prev=H(C(p.body));
+            }
+            const now=new Date();
+            const body={v:1,kind:"chain.anchor",issuer:"runtime.meshtool.ai",head_seq:h.seq,head_hash:h.hash,at:now.toISOString(),prev_anchor:prev};
+            const g=await k.send(new SignCommand({KeyId:E.KEY_ID,Message:Buffer.from(C(body)),MessageType:"RAW",SigningAlgorithm:"ED25519_SHA_512"}));
+            const key="anchors/"+String(99999999999999-now.getTime()).padStart(14,"0")+".json";
+            await s.send(new PutObjectCommand({Bucket:E.BUCKET,Key:key,ContentType:"application/json",Body:JSON.stringify({body,sig:Buffer.from(g.Signature).toString("base64")})}));
+            return{anchored:h.seq,key};
+          };
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: scheduler.amazonaws.com}, Action: "sts:AssumeRole"}]
+      Policies:
+        - PolicyName: invoke
+          PolicyDocument: {Version: "2012-10-17", Statement: [{Effect: Allow, Action: "lambda:InvokeFunction", Resource: !GetAtt AnchorFn.Arn}]}
+  Hourly:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: receipt-anchor-hourly
+      ScheduleExpression: "rate(1 hour)"
+      FlexibleTimeWindow: {Mode: "OFF"}
+      Target: {Arn: !GetAtt AnchorFn.Arn, RoleArn: !GetAtt SchedulerRole.Arn}
+Outputs:
+  KeyId: {Value: !Ref AnchorKey}
+  AnchorBucket: {Value: !Ref AnchorBucket}
