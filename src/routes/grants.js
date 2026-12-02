@@ -1,4 +1,5 @@
 import { readToolReceipts } from "../tool-receipts.js";
+import { accessHandoff, handoffHtml } from "../access-handoff.js";
 import { MARKET_ACTION, startMarketJob } from "../meshmarket.js";
 // Routes: grant-holder API: grants, cog, deploys, ledger, events, tenant. Registration order is significant.
 import { HttpError, nowSec, parseJson, withRedactedIntent } from "../util.js";
@@ -13,6 +14,18 @@ import { openEscrow, serializeEscrow } from "../escrow.js";
 import { deleteDeploy, deployWorker, refreshDeployStatus, restartDeploy, TEMPLATES } from "../railway.js";
 import { cogExecute, cogPlan } from "../cog.js";
 import { app, readJsonBody, requireGrant } from "../http.js";
+
+app.get("/agent/access", requireGrant(null), async (e) => {
+  const handoff = await accessHandoff(e.get("auth"));
+  e.header("Cache-Control", "private, no-store");
+  e.header("Vary", "Accept, Authorization");
+  e.header("Referrer-Policy", "no-referrer");
+  if (e.req.query("format") !== "json" && (e.req.header("accept") || "").includes("text/html")) {
+    e.header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
+    return e.html(handoffHtml(handoff));
+  }
+  return e.json(handoff);
+});
 
 app.get("/api/grants/verify", requireGrant(null), (e) => {
   let t = e.get("auth");
@@ -390,5 +403,8 @@ app.get("/api/hosts/:id", requireGrant(null), async (e) => {
 // Anonymous/authentication failures are visible only to the operator endpoint.
 app.get("/api/tool-receipts", requireGrant("ledger.read"), async (e) => {
   const auth = e.get("auth");
-  return e.json({ receipts: await readToolReceipts(auth, 200) });
+  const id = e.req.query("id");
+  if (id !== undefined && !/^tr_[A-Za-z0-9_-]{1,64}$/.test(id)) throw new HttpError(400, "receipt_id_invalid");
+  e.header("Cache-Control", "private, no-store");
+  return e.json({ receipts: await readToolReceipts(auth, 200, id) });
 });
