@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meshtool.ai/specs/receipt-v1/grant-entitlement.schema.json",
+  "title": "scope.entitlement on an existing runtime grant",
+  "description": "Added to the existing grants table scope. Holder, status, budget {usd_cents, calls, deploys}, reserved/settled, exp, attenuation, revoke and reaper are unchanged and remain the live state. This block only says which artifact and which rights.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "artifact_hash", "rights", "activation"],
+  "properties": {
+    "schema": { "const": "meshtool.entitlement/v1" },
+    "artifact_hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "record_id": { "type": "string", "pattern": "^rc_[A-Za-z0-9_-]{6,40}$", "description": "id of the artifact.record receipt for this hash." },
+    "rights": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": { "enum": ["execute", "modify", "fork", "commercial_use", "redistribute", "resell", "publish_derivative"] }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "executions": { "type": "integer", "minimum": 1, "description": "Counted through the grant's existing calls budget, not a separate counter." }
+      }
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requires_settlement"],
+      "properties": {
+        "requires_settlement": { "type": "boolean" },
+        "settlement_ref": {
+          "type": "string",
+          "pattern": "^(square|stripe|paypal|moonpay|x402):[A-Za-z0-9_:.-]{3,120}$",
+          "description": "Pointer to a provider payment event. Never an amount the runtime holds. See settlement.md."
+        }
+      }
+    },
+    "license_ref": { "type": "string", "description": "URL or hash of the human-readable license terms the rights summarize." }
+  }
+}

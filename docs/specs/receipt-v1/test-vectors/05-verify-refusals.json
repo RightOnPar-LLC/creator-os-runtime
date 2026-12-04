@@ -1,0 +1,15 @@
+{
+  "description": "Each request must refuse with the code. Nothing runs, nothing is reserved. Mirrors verification.md.",
+  "cases": [
+    { "case": "kill switch on", "expect": "kill_switch" },
+    { "case": "grant revoked", "expect": "grant_revoked" },
+    { "case": "grant expired", "expect": "grant_expired" },
+    { "case": "fork requested on an execute-only grant", "expect": "right_not_held" },
+    { "case": "artifact bytes hash differs from grant artifact_hash", "expect": "artifact_mismatch" },
+    { "case": "artifact.record signature invalid or kid unknown", "expect": "provenance_invalid" },
+    { "case": "requires_settlement and provider event pending", "expect": "settlement_pending" },
+    { "case": "provider event refunded or charged back", "expect": "settlement_reversed" },
+    { "case": "execution limit used up", "expect": "usage_exhausted" },
+    { "case": "database or provider unreachable", "expect": "unavailable", "note": "fail closed: 503, never allow" }
+  ]
+}

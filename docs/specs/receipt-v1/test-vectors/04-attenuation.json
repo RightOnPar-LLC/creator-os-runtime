@@ -1,0 +1,11 @@
+{
+  "description": "rights(child) must be a subset of rights(parent); limits and expiry no larger; same artifact. Each case: allow, or refuse with the code.",
+  "parent": { "artifact_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "rights": ["execute", "fork"], "limits": { "executions": 1000 }, "expires_at": "2027-12-04T00:00:00Z" },
+  "cases": [
+    { "child": { "rights": ["execute"], "limits": { "executions": 100 }, "expires_at": "2027-06-01T00:00:00Z" }, "expect": "allow" },
+    { "child": { "rights": ["execute", "resell"], "limits": { "executions": 100 } }, "expect": "refuse", "code": "right_not_held" },
+    { "child": { "rights": ["execute"], "limits": { "executions": 5000 } }, "expect": "refuse", "code": "limit_exceeds_parent" },
+    { "child": { "rights": ["execute"], "expires_at": "2028-01-01T00:00:00Z" }, "expect": "refuse", "code": "expiry_exceeds_parent" },
+    { "child": { "rights": ["execute"], "artifact_hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222" }, "expect": "refuse", "code": "artifact_mismatch" }
+  ]
+}

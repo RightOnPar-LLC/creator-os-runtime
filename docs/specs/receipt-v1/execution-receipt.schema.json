@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meshtool.ai/specs/receipt-v1/execution-receipt.schema.json",
+  "title": "Execution Receipt (result block of a signed receipt, kind execution)",
+  "description": "Issued by the runtime after each authorized execution, via issueReceipt({kind:'execution', subject: artifact_hash, result}). Chained like every receipt. Holds hashes of inputs/outputs, never the private inputs. Publishable only when issued anonymous (no tenant/grant ids in the signed body), as receipts.js already enforces.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "artifact_hash", "grant_ref", "right", "runtime_version", "policy_version", "input_hash", "output_hash", "status", "usage"],
+  "properties": {
+    "schema": { "const": "meshtool.execution/v1" },
+    "artifact_hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "grant_ref": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$", "description": "sha256 of the grant id, so a public receipt does not expose account ids but the holder can match it." },
+    "right": { "enum": ["execute", "modify", "fork"] },
+    "runtime_version": { "type": "string" },
+    "policy_version": { "type": "string" },
+    "input_hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "output_hash": { "oneOf": [{ "type": "null" }, { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }] },
+    "status": { "enum": ["completed", "failed", "timed_out"] },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calls"],
+      "properties": { "calls": { "type": "integer", "minimum": 0 }, "usd_cents": { "type": "integer", "minimum": 0 } }
+    },
+    "settlement_ref": { "type": "string" },
+    "reason": { "type": "string", "maxLength": 200, "description": "Plain-words cause when status is failed or timed_out." }
+  }
+}

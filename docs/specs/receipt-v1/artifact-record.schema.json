@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meshtool.ai/specs/receipt-v1/artifact-record.schema.json",
+  "title": "Artifact Record (result block of a signed receipt, kind artifact.record)",
+  "description": "Issued once per artifact version through src/receipts.js issueReceipt({kind:'artifact.record', subject: artifact_hash, result}). The receipt envelope supplies issuer, kid, alg, sig, issued_at and chain position. Immutable.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "artifact_hash", "name", "version", "parent", "creator", "build", "deps"],
+  "properties": {
+    "schema": { "const": "meshtool.artifact/v1" },
+    "artifact_hash": { "$ref": "#/$defs/hash", "description": "sha256 of canonical JSON of the manifest ($defs/manifest)." },
+    "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" },
+    "version": { "type": "string", "maxLength": 40 },
+    "parent": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/hash" }], "description": "artifact_hash this was forked or versioned from; null for an original." },
+    "creator": { "type": "string", "description": "seat or agent id, e.g. seat:dw. Not a legal owner." },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "builder"],
+      "properties": {
+        "source": { "type": "string", "description": "e.g. github:Org/repo@commit" },
+        "builder": { "type": "string", "description": "e.g. devdesk" },
+        "ci_ref": { "type": "string" }
+      }
+    },
+    "deps": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/hash" } }
+  },
+  "$defs": {
+    "hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "manifest": {
+      "title": "Artifact manifest (what artifact_hash is computed over)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "name", "version", "files"],
+      "properties": {
+        "schema": { "const": "meshtool.artifact-manifest/v1" },
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256"],
+            "properties": {
+              "path": { "type": "string" },
+              "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            }
+          },
+          "description": "Sorted by path. Each file hashed over its raw bytes."
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ref"],
+            "properties": { "ref": { "type": "string", "pattern": "^vault:[A-Z0-9_]{1,64}$" } }
+          },
+          "description": "Names of secrets the artifact needs at run time. Names only; values never appear (invariant 10)."
+        }
+      }
+    }
+  }
+}
