@@ -59,4 +59,5 @@ const meshRail = run(["mesh-rail.test.js"]);
 const payReplay = run(["pay-replay.test.js"]);
 const approvalExpiry = run(["approval-expiry.test.js"]);
 const tap = run(["tap.test.js"]);
-process.exit((tap.status ?? 1) || (mesh.status ?? 1) || (main.status ?? 1) || (market.status ?? 1) || (identity.status ?? 1) || (access.status ?? 1) || (seats.status ?? 1) || (oidc.status ?? 1) || (staging.status ?? 1) || (receipts.status ?? 1) || (gauntlet.status ?? 1) || (proof.status ?? 1) || (escrowSwitch.status ?? 1) || (payments.status ?? 1) || (meshRail.status ?? 1) || (payReplay.status ?? 1) || (approvalExpiry.status ?? 1));
+const discordApproval = run(["discord-approval.test.js"]);
+process.exit((discordApproval.status ?? 1) || (tap.status ?? 1) || (mesh.status ?? 1) || (main.status ?? 1) || (market.status ?? 1) || (identity.status ?? 1) || (access.status ?? 1) || (seats.status ?? 1) || (oidc.status ?? 1) || (staging.status ?? 1) || (receipts.status ?? 1) || (gauntlet.status ?? 1) || (proof.status ?? 1) || (escrowSwitch.status ?? 1) || (payments.status ?? 1) || (meshRail.status ?? 1) || (payReplay.status ?? 1) || (approvalExpiry.status ?? 1));

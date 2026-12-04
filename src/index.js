@@ -35,6 +35,7 @@ import "./routes/identity.js";
 import "./routes/seats.js";
 import "./routes/oidc.js";
 import "./routes/receipts.js";
+import "./routes/discord-approval.js";
 import "./routes/gauntlet.js";
 import "./routes/payments.js";
 import "./routes/meta.js";
