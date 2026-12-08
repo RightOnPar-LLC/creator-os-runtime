@@ -14,6 +14,7 @@ import { app, bearerToken, readJsonBody } from "../http.js";
 import { jsonRpcResponse, MCP_TOOLS } from "../mcp.js";
 import { publicBaseUrl } from "../oauth.js";
 import { issueGuestGrantGuarded, welcomePackage } from "../guest.js";
+import { gateToolCall } from "../gateway-policy.js";
 
 // Protocol versions this server really speaks. initialize used to echo WHATEVER the
 // client asked for, so a client asking for 2026-07-28 was told "yes" and then spoke
@@ -185,6 +186,9 @@ app.post("/mcp", async (e) => {
     // (2026-09-25 fix).
     let c = await verifyGrant(bearerToken(e), l[s], null, !1);
     await bindToolReceipt(e, c, true);
+    // The execution gateway (src/gateway-policy.js): after the cap check, before the
+    // tool runs. Observe mode only logs; enforce mode throws policy_denied here.
+    gateToolCall({ tool: s, args: i, auth: c, receiptId: e.get("toolReceiptId") });
     switch (s) {
       case "tool_receipts":
         return e.json(o({ receipts: await readToolReceipts(c, i.limit) }));

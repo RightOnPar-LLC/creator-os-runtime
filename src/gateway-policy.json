@@ -1,0 +1,298 @@
+{
+  "_comment": [
+    "The runtime's gateway policy, read by src/gateway-policy.js and evaluated by the vendored",
+    "mesh-policy evaluator (vendor/mesh-policy). It is the same for every tenant: tenantId below is a",
+    "placeholder the runtime replaces with the caller's tenant (server-side, from the verified grant).",
+    "Version 1 mirrors the cap checks src/routes/mcp.js already makes, one allow rule per cap, so in",
+    "observe mode any 'blocked' or 'awaiting_approval' line is a difference worth looking at before",
+    "MESH_POLICY_MODE=enforce. Tighten here, never by editing the evaluator."
+  ],
+  "policy": {
+    "schemaVersion": "1",
+    "version": "runtime-1",
+    "tenantId": "*",
+    "taintedApproval": "wf-owner",
+    "workflows": [
+      {
+        "id": "wf-owner",
+        "approverRoles": [
+          "owner"
+        ],
+        "minApprovers": 1,
+        "requiredContext": [
+          "summary"
+        ],
+        "validForSecs": 900
+      }
+    ],
+    "rules": [
+      {
+        "id": "cap-ledger-read-read",
+        "effect": "allow",
+        "subjects": [
+          "role:cap:ledger.read"
+        ],
+        "intents": [
+          "read"
+        ],
+        "tools": [
+          "runtime.mcp:tool_receipts",
+          "runtime.mcp:ledger_query"
+        ]
+      },
+      {
+        "id": "any-grant-read",
+        "effect": "allow",
+        "subjects": [
+          "kind:agent"
+        ],
+        "intents": [
+          "read"
+        ],
+        "tools": [
+          "runtime.mcp:grant_verify"
+        ]
+      },
+      {
+        "id": "cap-grant-issue-write",
+        "effect": "allow",
+        "subjects": [
+          "role:cap:grant.issue"
+        ],
+        "intents": [
+          "write"
+        ],
+        "tools": [
+          "runtime.mcp:grant_issue",
+          "runtime.mcp:grant_revoke"
+        ]
+      },
+      {
+        "id": "cap-grant-read-read",
+        "effect": "allow",
+        "subjects": [
+          "role:cap:grant.read"
+        ],
+        "intents": [
+          "read"
+        ],
+        "tools": [
+          "runtime.mcp:grant_list"
+        ]
+      },
+      {
+        "id": "cap-cog-plan-draft",
+        "effect": "allow",
+        "subjects": [
+          "role:cap:cog.plan"
+        ],
+        "intents": [
+          "draft"
+        ],
+        "tools": [
+          "runtime.mcp:cog_plan"
+        ]
+      },
+      {
+        "id": "cap-cog-execute-draft",
+        "effect": "allow",
+        "subjects": [
+          "role:cap:cog.execute"
+        ],
+        "intents": [
+          "draft"
+        ],
+        "tools": [
+          "runtime.mcp:cog_execute.dry_run"
+        ]
+      },
+      {
+        "id": "cap-cog-execute-deploy",
+        "effect": "allow",
+        "subjects": [
+          "role:cap:cog.execute"
+        ],
+        "intents": [
+          "deploy"
+        ],
+        "tools": [
+          "runtime.mcp:cog_execute"
+        ]
+      },
+      {
+        "id": "cap-deploy-worker-draft",
+        "effect": "allow",
+        "subjects": [
+          "role:cap:deploy.worker"
+        ],
+        "intents": [
+          "draft"
+        ],
+        "tools": [
+          "runtime.mcp:deploy_worker.dry_run"
+        ]
+      },
+      {
+        "id": "cap-deploy-worker-deploy",
+        "effect": "allow",
+        "subjects": [
+          "role:cap:deploy.worker"
+        ],
+        "intents": [
+          "deploy"
+        ],
+        "tools": [
+          "runtime.mcp:deploy_worker"
+        ]
+      },
+      {
+        "id": "cap-worker-status-read",
+        "effect": "allow",
+        "subjects": [
+          "role:cap:worker.status"
+        ],
+        "intents": [
+          "read"
+        ],
+        "tools": [
+          "runtime.mcp:deploy_status"
+        ]
+      },
+      {
+        "id": "cap-memory-read-read",
+        "effect": "allow",
+        "subjects": [
+          "role:cap:memory.read"
+        ],
+        "intents": [
+          "read"
+        ],
+        "tools": [
+          "runtime.mcp:memory_search"
+        ]
+      },
+      {
+        "id": "cap-memory-write-write",
+        "effect": "allow",
+        "subjects": [
+          "role:cap:memory.write"
+        ],
+        "intents": [
+          "write"
+        ],
+        "tools": [
+          "runtime.mcp:memory_write",
+          "runtime.mcp:memory_forget"
+        ]
+      }
+    ]
+  },
+  "tool": {
+    "id": "runtime.mcp",
+    "version": "1",
+    "actions": [
+      {
+        "name": "tool_receipts",
+        "reads": [
+          "ledger"
+        ]
+      },
+      {
+        "name": "grant_verify",
+        "reads": [
+          "grant"
+        ]
+      },
+      {
+        "name": "grant_issue",
+        "writes": [
+          "grant"
+        ]
+      },
+      {
+        "name": "grant_list",
+        "reads": [
+          "grant"
+        ]
+      },
+      {
+        "name": "grant_revoke",
+        "writes": [
+          "grant"
+        ]
+      },
+      {
+        "name": "cog_plan",
+        "reads": [
+          "tenant-memory"
+        ]
+      },
+      {
+        "name": "cog_execute.dry_run",
+        "reads": [
+          "build-plan"
+        ]
+      },
+      {
+        "name": "cog_execute",
+        "sideEffects": [
+          "network_call",
+          "writes_external_state"
+        ],
+        "writes": [
+          "grant",
+          "build-plan"
+        ]
+      },
+      {
+        "name": "deploy_worker.dry_run",
+        "reads": [
+          "build-plan"
+        ]
+      },
+      {
+        "name": "deploy_worker",
+        "sideEffects": [
+          "network_call",
+          "writes_external_state"
+        ],
+        "writes": [
+          "build-plan"
+        ]
+      },
+      {
+        "name": "deploy_status",
+        "sideEffects": [
+          "network_call"
+        ],
+        "reads": [
+          "build-plan"
+        ]
+      },
+      {
+        "name": "ledger_query",
+        "reads": [
+          "ledger"
+        ]
+      },
+      {
+        "name": "memory_search",
+        "reads": [
+          "tenant-memory"
+        ]
+      },
+      {
+        "name": "memory_write",
+        "writes": [
+          "tenant-memory"
+        ]
+      },
+      {
+        "name": "memory_forget",
+        "writes": [
+          "tenant-memory"
+        ]
+      }
+    ]
+  }
+}
