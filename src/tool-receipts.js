@@ -7,7 +7,8 @@ import { checkNamedRateLimit } from "./grants.js";
 
 const DENIALS = new Set(["missing_grant", "bad_grant", "grant_expired", "grant_revoked",
   "tenant_suspended", "runtime_paused", "missing_cap", "out_of_scope", "rate_limited",
-  "staging_grant_required", "staging_tool_denied", "budget_exhausted", "verification_error", "gatehouse_denied", "autonomy_observe", "owner_approval_required"]);
+  "staging_grant_required", "staging_tool_denied", "budget_exhausted", "verification_error", "gatehouse_denied", "autonomy_observe", "owner_approval_required",
+  "policy_denied", "policy_unavailable", "policy_mode_misconfigured"]);
 // Persist only a closed vocabulary: an upstream error string can contain a secret.
 export function receiptOutcome(status, body, toolErrorStatus = status) {
   if (body?.error === 'receipt_completion_unavailable') return {outcome:'unknown',reason:null};

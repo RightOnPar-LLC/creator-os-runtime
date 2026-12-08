@@ -5,6 +5,22 @@ Configured C:/Users/vipth/.lmstudio/mcp.json with creator-os-runtime -> https://
 
 # Open work — runtime tool receipts
 
+## 2026-12-08 Execution gateway: mesh-policy on every MCP tools/call (observe mode)
+
+`src/gateway-policy.js` runs the vendored mesh-policy evaluator (vendor/mesh-policy) on every MCP
+`tools/call`, after the cap check and before the tool runs. The default mode is
+`MESH_POLICY_MODE=observe`: it logs one `[mesh-policy]` line per call and never changes the call. Policy version 1 (`src/gateway-policy.json`) mirrors the route's cap checks one-to-one, so a
+`blocked`/`awaiting_approval` line in observe mode is a mismatch to look at.
+Next steps, in order:
+1. Deploy in observe mode and read the `[mesh-policy]` lines for a week. Every non-`execute` line is either a
+   policy bug or a real catch.
+2. Tighten `src/gateway-policy.json` (e.g. live deploys and grant issuance through an approval workflow), then
+   set `MESH_POLICY_MODE=enforce`. A wrong value fails closed (`policy_mode_misconfigured` on every call).
+3. Not gated yet: the REST routes (`/api/...`) reach the same operations without passing through `/mcp`, and
+   `runtime_health` and the keyless `guest_welcome` bypass the grant gate on purpose. Approvals and
+   consents aren't read yet, because the runtime has no store for them (mesh-heartbeat keeps them on the
+   rail).
+
 ## BLOCKED (needs DW): gatekeeper-bridge holds RUNTIME_ADMIN_KEY (found 2026-10-21)
 
 Owner: DW to decide, then the next runtime agent. Evidence: `demos/gatekeeper-bridge/FOLDED-FROM.md`
