@@ -24,6 +24,8 @@ describe("1. /health", () => {
     expect(h.version).toBe("0.3.7");
     expect(h.policy).toBe("p1");
     expect(h.db).toBe(true);
+    // A plain checkout names no commit (#271); an archived or Railway build does (test/build-info.test.mjs).
+    expect(h.commit).toBeNull();
     expect(h.killSwitch).toBe(false);
     expect(h.armed).toEqual({
       admin: true, vault: true, railway: false, railwayOAuth: false, stripe: false,
