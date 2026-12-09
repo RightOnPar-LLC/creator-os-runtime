@@ -100,3 +100,79 @@ exposes bounded task/ship/call records, task-room walkthroughs and exact approva
 controls. Eight-second polling reads records; the existing Ship loop continues already-authorized automatic stages and retains approval stops.
 Fresh working ship states animate; stale/missing reads stop motion. This does not
 yet instrument arbitrary external editor, terminal or tool activity.
+
+## Task-to-execution direction, 2026-12-08
+
+DW requested a provable platform from the Control Deck: ask for a task in the
+surface, then use the relevant code, local execution, cloud, network and browser
+capabilities from that task. This extends the connected view; Runtime remains
+the owner surface and DevDesk remains the work system behind it. The Sites
+Control Deck is an entry surface, not a second execution or identity authority.
+
+Desired experience: ask -> inspect the proposed actions and targets -> run within
+existing authority -> watch terminal/browser progress -> inspect results and proof
+-> resume the same task. Select relevant capabilities for the outcome; the aim
+is complete usable coverage, not calling every tool for every task.
+
+Each capability must separately show discovery, connection, authorization and
+proof. Proof names the tested version, environment, time, limits and evidence;
+an old passing test is retained within its scope, not presented as current health.
+An agent-session tool is not automatically callable from the deployed website.
+
+DW follow-up: proof may originate elsewhere. Import references to existing
+evidence with its issuer, source revision/artifact digest, test method and result,
+environment/configuration, timestamp and known scope. Check authenticity and
+applicability before reuse; signatures establish origin/integrity, not truth.
+Label inherited evidence separately from checks performed here. Preserve valid
+component proof and test the integration delta: routing, caller identity, input
+binding, result association and recovery. A different execution environment may
+need compatibility checks; no blanket rerun and no blanket equivalence. Changed
+versions or invalidated assumptions mark the affected proof stale without erasing
+history. An independent verifier can corroborate evidence with its own run.
+
+Each action declares its adapter, target, allowed inputs, expected result,
+permission, cost, timeout, cancellation and verification method. The server
+resolves approved target identifiers; an arbitrary tunnel URL is not execution
+authority. Reuse existing gateways and workers. Keep credentials server-side.
+Local code executes in the approved workspace/isolation profile; cloud execution
+uses its existing scoped service. Browser actions use a separately authorized
+session and allowed destinations. Browser content remains untrusted task data.
+
+The selected task drawer has four views: plan, terminal, browser, and evidence.
+Use actual worker output and browser observations; show a browser preview only
+where supported. Do not substitute an animation for activity or assume a remote
+browser provides an embeddable video stream. Show a clear connection state and
+the manual step when an owner must sign in or start a session.
+
+Bind task, operation, execution run and receipt explicitly under their owner.
+Refresh, network changes and reconnect reattach to persisted progress. Replaying
+a request preserves its identity; changed inputs require a new operation. An
+unknown outcome requires reconciliation before retry. Cancellation is complete
+only when acknowledged by the executing adapter; disconnect is not cancellation.
+
+First acceptance flow (implementation still NOT BUILT/NOT VERIFIED here):
+1. From the task surface request a read-only staging health check against one
+   configured target, showing the target and existing caller scope.
+2. Dispatch through the existing Runtime/DevDesk adapter route. Save the task,
+   operation and run identities before work; stream or poll real bounded output.
+3. In an authorized browser session inspect the relevant staging result page.
+   Attach the actual observation to the same task; no external send or purchase.
+4. Verify the returned health/result and attach logs, revision, environment and
+   receipt. A failed check stays failed even if command execution succeeded.
+5. Refresh and reconnect to the same run; prove no additional worker execution.
+   Reject wrong-owner access, expired authorization, altered replay inputs and
+   forged completion. Test disconnects and report uncertain outcomes honestly.
+
+Pickup evidence on 2026-12-09 UTC: DevDesk work208 handoff754 reports a remote
+duplicate-callback negative-control gap; work229 handoff724 retains the isolated
+runtime_health adapter as NOT BUILT behind the UI release prerequisite. These
+are prior reports, not fresh execution tests. browser_sessions returned an empty
+list in this session. Reconcile current release/source status before implementing;
+retain prior NATS and persistence evidence. No gateway, tunnel, browser session,
+grant, worker or deployment was changed by this direction checkpoint.
+
+Owner/destination: work208 for the task surface and associations, work229 for
+the bounded staging adapter. Extend this existing route; do not open a parallel
+platform backlog. Later adapters must pass their own positive and negative
+controls before being labeled proven. Exploration and novel workflows still
+produce explicit results, evidence and reusable methods when validated.

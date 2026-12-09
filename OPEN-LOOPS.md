@@ -291,3 +291,30 @@ that UI check; retain prior NATS durability proof. No live UI claim from fixture
 - **Do not touch:** unrelated staging artifacts. Brain still returned401 on pickup;
   this tracked continuation and HQ outcome are retained, shared:estate unsynced.
   Harvest: no additional skill/tool warranted by this bounded UI change.
+
+## 2026-12-08 — Control Deck task-to-execution direction (Codex, claim800)
+
+- State: direction FILED locally; integrated execution NOT BUILT / NOT VERIFIED.
+- Owner: Runtime/DevDesk work208, staging adapter work229.
+- Outcome: ask for work in the owner surface and follow authorized local code,
+  cloud, network and browser execution through real output to verified evidence.
+- Delta: docs/specs/runtime-estate-map.md extends the existing connected-view
+  route with capability readiness, task/run identity, browser/terminal views,
+  reconnect semantics and one bounded staging-health/browser acceptance flow.
+- Evidence: read owning RUNTIME-FOUNDATION.md and map spec; HQ claims inspected;
+  DevDesk handoffs208/754 and229/724 inspected; browser_sessions returned [].
+  These checks establish direction and known dependencies, not live execution.
+- Stop: documentation only, no deployment or external action. Local branch
+  codex/control-deck-execution-direction-20261208 starts from the existing local
+  Worlds branch; integrate only this documentation commit, not that branch's
+  unrelated ancestors. Untracked staging artifacts were left untouched.
+- Next: work208 owner reconciles current focused-board/Runtime release evidence
+  and the reported remote duplicate-callback control gap; then work229 implements
+  the existing scoped staging adapter with explicit task/operation/run/receipt
+  binding. Verify the five-step acceptance flow before claiming one-click proof.
+- Dependency: supported authorized worker and browser-session lifecycle. No new
+  owner decision required for recording direction; inspect existing authority
+  before any later activation, spend, access change or publication.
+- Harvest: reuse existing adapters, receipts and work items; no new skill/tool
+  justified by this direction-only pass. Shared-brain and work208 continuation
+  carry this checkpoint separately from Git publication status.
