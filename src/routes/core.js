@@ -8,6 +8,7 @@ import {
   VERSION,
 } from "../config.js";
 import { HttpError, redactUrl, sha256Hex } from "../util.js";
+import { buildCommit } from "../build-info.js";
 import { isKillSwitchOn, sql } from "../db.js";
 import { CAPS, TIERS } from "../policy.js";
 import { TEMPLATES } from "../railway.js";
@@ -55,6 +56,8 @@ app.get("/health", async (e) => {
       service: SERVICE_NAME,
       version: VERSION,
       policy: POLICY_VERSION,
+      // The full commit this build came from, or null when the build can't say (#271).
+      commit: buildCommit(env),
       db: t,
       killSwitch: await isKillSwitchOn(),
       armed: armedIntegrations(),
