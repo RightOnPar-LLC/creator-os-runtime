@@ -7,6 +7,7 @@ WORKDIR /app
 COPY package.json ./
 RUN bun install --production
 COPY src ./src
+COPY vendor ./vendor
 RUN bun build src/index.js --target=bun --minify --external hono --outfile dist/runtime.js
 
 FROM oven/bun:1.4.2
