@@ -12,6 +12,7 @@ const fulfill=(app,body={},extra={})=>app.fetch(req('/fulfill/fixture/0.1.1',{me
 test('free search exposes metadata but no artifact or download credential',async()=>{
   const app=make(); const r=await app.fetch(req('/catalog?q=proof'),{});const v=await r.json();
   assert.equal(v.count,1);assert.equal(v.total,1);assert.ok(!JSON.stringify(v).includes(raw.toString('base64')));
+  assert.equal(v.purchase.method,'tools/call');assert.deepEqual(v.purchase.arguments,{input:{}});
   assert.ok(!JSON.stringify(v).includes('download_url'));assert.equal((await (await app.fetch(req('/catalog?q=missing'),{})).json()).count,0);
 });
 test('missing configuration and missing/wrong provider authorization fail closed',async()=>{

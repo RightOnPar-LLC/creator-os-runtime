@@ -53,7 +53,7 @@ export function createDelivery({products, artifacts, now=()=>Date.now()}) {
         const terms=q.split(/\s+/).filter(Boolean);
         const selected=products.filter(p=>terms.every(t=>JSON.stringify([p.id,p.name,p.summary,p.keywords]).toLowerCase().includes(t)));
         return json({schema:'mesh.skill-catalog.v1',owner:'creator-os-runtime',seller:'estate-keeper',total:products.length,count:selected.length,products:selected,
-          purchase:{market:'https://market.meshtool.ai',mcp:'https://market.meshtool.ai/mcp',action:'mesh_rent',cost:'MESH per successful delivery; check the live listing price before calling'},
+          purchase:{market:'https://market.meshtool.ai',mcp:'https://market.meshtool.ai/mcp',method:'tools/call',name:'Use the selected product.market_slug',arguments:{input:{}},cost:'MESH per successful delivery; check the live listing price before calling'},
           reuse:'Download once, verify SHA-256, install locally and reuse under MIT. Singles share engine/tests; the bundle adds all guides.'});
       }
       const info=/^\/products\/([a-z-]+)$/.exec(url.pathname);

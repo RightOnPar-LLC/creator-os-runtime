@@ -12,7 +12,8 @@ The complete manifest is also at `/.well-known/agent-skills.json`; each product 
 keywords and its MeshMarket slug. Prices in the live MeshMarket listing govern.
 
 Find the slug with MeshMarket `search`, `mesh_discover` or its public REST catalog.
-An authorized `mesh_rent` with `{}` returns a one-hour bearer download URL. Download
+An authorized MCP `tools/call`, using the product's `market_slug` as its name and
+`{"input":{}}` as arguments, returns a one-hour bearer download URL. Download
 immediately, verify SHA-256, extract, verify the file manifest, run the included
 tests, then read SKILL.md. Save the ZIP: each later paid call buys another delivery.
 Installation and local reuse do not call MeshMarket and incur no delivery fee.

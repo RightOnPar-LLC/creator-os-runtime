@@ -65,4 +65,7 @@ HQ thought #553 advertises the query route. Source lives under `skills/` in this
 Local dependency installation: the optional Windows workerd download eventually
 timed out (EIDLETIMEOUT). The earlier dry-run succeeded. A complete pinned lockfile
 was then generated from cached metadata without that optional download. The isolated
-Linux CI job must verify a clean install; no live code was changed after the dry-run.
+Linux CI subsequently passed clean installation, archive checks, tests and dry-run:
+run48784887660. Full Runtime CI run48784887484 also passed on source23a191a.
+Final discovery readback corrected catalog call instructions to the observed native
+MCP `tools/call` contract with `{"input":{}}`; no auth, payment or artifact bytes changed.

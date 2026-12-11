@@ -15,6 +15,7 @@ Runtime PR after CI. 11 delivery/publication tests pass, four packages each pass
 29 engine tests, negative controls and independent double review passed; Worker
 dry-run passed. Windows optional native dependency download timed out; lockfile
 was generated from cached metadata, and clean Linux CI must validate installation.
+Clean Linux skill-delivery CI and full Runtime CI passed on23a191a (PR141).
 Next owner: Runtime maintainer/agent; merge the isolated provider changes on green.
 NOT BUILT in this unit: production task/run/receipt integration of the local engine.
 Continue that in the existing owning Runtime work route; do not introduce a second
