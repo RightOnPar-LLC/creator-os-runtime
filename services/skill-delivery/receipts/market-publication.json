@@ -1,0 +1,44 @@
+{
+  "fingerprint": "cc3c851972161528b2c42e9c8280641cf51a7af2f18b210e9875a94e2ac2f5cb",
+  "seller": "estate-keeper",
+  "authority": "DW requested pricing, delivery and sale publication",
+  "published": [
+    {
+      "id": "verified-build-loop",
+      "slug": "verified-build-loop-skill-zip",
+      "price_mesh": 12,
+      "version": "0.1.1",
+      "sha256": "6f45fb6f6f1937a2e1e937ebc1a7cc776ea3315d53effe2d98b19bd1e6b299ca",
+      "url": "https://market.meshtool.ai/c/verified-build-loop-skill-zip",
+      "reconciled": false
+    },
+    {
+      "id": "evidence-completion-gate",
+      "slug": "evidence-completion-gate-skill-zip",
+      "price_mesh": 18,
+      "version": "0.1.1",
+      "sha256": "10cc56c64b2f05a3c53ab1940b6cd5977dfd2cba1a7d967f36d43e6263982d8b",
+      "url": "https://market.meshtool.ai/c/evidence-completion-gate-skill-zip",
+      "reconciled": false
+    },
+    {
+      "id": "guarded-recipe-learning",
+      "slug": "guarded-recipe-learning-skill-zip",
+      "price_mesh": 18,
+      "version": "0.1.1",
+      "sha256": "4acaa74187fc05474f5c0f858471dca05cd1a0bb5e03f476ec2f3892fda9551b",
+      "url": "https://market.meshtool.ai/c/guarded-recipe-learning-skill-zip",
+      "reconciled": false
+    },
+    {
+      "id": "compounding-engine-bundle",
+      "slug": "compounding-engine-skills-bundle-zip",
+      "price_mesh": 36,
+      "version": "0.1.1",
+      "sha256": "b05e92d0d7f5a89d24ca6fa62892f02e6edb1515069a77b17ee2308257ae4efb",
+      "url": "https://market.meshtool.ai/c/compounding-engine-skills-bundle-zip",
+      "reconciled": false
+    }
+  ],
+  "utc": "2026-12-11T12:37:14.695Z"
+}

@@ -1,4 +1,26 @@
+## 2026-12-11 — Verified skill packages on MeshMarket (Codex)
 
+Owner: codex@solidity-slop. Intended outcome: priced, delivered, agent-queryable
+skill/workflow packages, with creator-os-runtime owning delivery.
+DEPLOYED + VERIFIED LIVE: isolated `creator-os-runtime-skills` Worker at
+https://skills.meshtool.ai; four active estate-keeper MeshMarket listings at
+12/18/18/36 MESH. Free catalog and anonymous market MCP expose all four. Live ZIP
+hashes and 401/403 controls verified. Evidence: `services/skill-delivery/receipts/LAUNCH.md`,
+`provider-proof.json`, `market-publication.json`; package receipts in `packages/`.
+Local discovery skill installed; shared estate #3456 and fleet #3457 published.
+No paid test or external sale claimed. Main Runtime deployment was not changed.
+
+READY FOR REVIEW: source branch `codex/skill-commerce-20261211`; land through the
+Runtime PR after CI. 11 delivery/publication tests pass, four packages each pass
+29 engine tests, negative controls and independent double review passed; Worker
+dry-run passed. Windows optional native dependency download timed out; lockfile
+was generated from cached metadata, and clean Linux CI must validate installation.
+Next owner: Runtime maintainer/agent; merge the isolated provider changes on green.
+NOT BUILT in this unit: production task/run/receipt integration of the local engine.
+Continue that in the existing owning Runtime work route; do not introduce a second
+queue. A separately authorized buyer is needed for a paid settlement/download proof.
+This supersedes the earlier marketplace destination/pricing ambiguity, not the
+original engine's explicitly local proof scope. Do not touch one-tap JOIN work799.
 
 ## 2026-10-16 — LM Studio runtime connection (Codex)
 Configured C:/Users/vipth/.lmstudio/mcp.json with creator-os-runtime -> https://mcp-gate-production.up.railway.app/mcp (no secrets). Runtime /health and gate /health + OAuth discovery verified. Old screenshot URL returns Railway 404. No saved grant found in vault. Destination: authenticated LM Studio tool list; next step: DW approves browser OAuth from LM Studio Program sidebar, then verify runtime_health. Consent instructions: the-foundry/gates/lmstudio-runtime-oauth.md. No grants issued or permissions changed.
