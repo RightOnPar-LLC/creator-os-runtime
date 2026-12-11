@@ -1,0 +1,6 @@
+[
+  {"id":"verified-build-loop","name":"Verified Build Loop Skill ZIP","price_mesh":12,"keywords":["skills","workflow","queue","restart","task identity","compounding"],"summary":"Durable task identity, fenced claims, bounded retries and restart reconciliation for trusted execution adapters."},
+  {"id":"evidence-completion-gate","name":"Evidence Completion Gate Skill ZIP","price_mesh":18,"keywords":["skills","workflow","verification","acceptance","negative control","proof"],"summary":"Task-bound acceptance checks and deliberately bad controls that reject false completion."},
+  {"id":"guarded-recipe-learning","name":"Guarded Recipe Learning Skill ZIP","price_mesh":18,"keywords":["skills","workflow","learning","promotion","demotion","compounding"],"summary":"Version-specific procedure promotion, reuse, failure demotion and queue backpressure."},
+  {"id":"compounding-engine-bundle","name":"Compounding Engine Skills Bundle ZIP","price_mesh":36,"keywords":["skills","workflow","compounding","engine","bundle","verification","learning","queue"],"summary":"All three operating guides with their shared engine, reproducible tests and an offline two-task demonstration."}
+]

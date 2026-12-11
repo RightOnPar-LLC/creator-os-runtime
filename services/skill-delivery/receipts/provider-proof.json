@@ -1,0 +1,43 @@
+{
+  "utc": "2026-12-11T12:36:43.664Z",
+  "environment": "live custom-domain provider",
+  "paid_market_call": false,
+  "checks": [
+    {
+      "id": "verified-build-loop",
+      "version": "0.1.1",
+      "sha256": "6f45fb6f6f1937a2e1e937ebc1a7cc776ea3315d53effe2d98b19bd1e6b299ca",
+      "bytes": 41429,
+      "unauthenticated": 401,
+      "invalid_download": 403,
+      "download": "hash matched"
+    },
+    {
+      "id": "evidence-completion-gate",
+      "version": "0.1.1",
+      "sha256": "10cc56c64b2f05a3c53ab1940b6cd5977dfd2cba1a7d967f36d43e6263982d8b",
+      "bytes": 41569,
+      "unauthenticated": 401,
+      "invalid_download": 403,
+      "download": "hash matched"
+    },
+    {
+      "id": "guarded-recipe-learning",
+      "version": "0.1.1",
+      "sha256": "4acaa74187fc05474f5c0f858471dca05cd1a0bb5e03f476ec2f3892fda9551b",
+      "bytes": 41524,
+      "unauthenticated": 401,
+      "invalid_download": 403,
+      "download": "hash matched"
+    },
+    {
+      "id": "compounding-engine-bundle",
+      "version": "0.1.1",
+      "sha256": "b05e92d0d7f5a89d24ca6fa62892f02e6edb1515069a77b17ee2308257ae4efb",
+      "bytes": 44685,
+      "unauthenticated": 401,
+      "invalid_download": 403,
+      "download": "hash matched"
+    }
+  ]
+}

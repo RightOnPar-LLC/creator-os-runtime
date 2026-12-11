@@ -1,0 +1,33 @@
+{
+  "version": "0.1.1",
+  "packages": [
+    {
+      "id": "verified-build-loop",
+      "file": "verified-build-loop-0.1.1.zip",
+      "sha256": "6f45fb6f6f1937a2e1e937ebc1a7cc776ea3315d53effe2d98b19bd1e6b299ca",
+      "bytes": 41429,
+      "source_archive_sha256": "ca4b9243ca8092b5038ca5d15255cba3fd60b6f27270f0b37a079d648062c1bd"
+    },
+    {
+      "id": "evidence-completion-gate",
+      "file": "evidence-completion-gate-0.1.1.zip",
+      "sha256": "10cc56c64b2f05a3c53ab1940b6cd5977dfd2cba1a7d967f36d43e6263982d8b",
+      "bytes": 41569,
+      "source_archive_sha256": "cb71b4b8ada58a6a65a134ebaf2a8ff1cb2e47a8cea4c0574f764695ea16bebe"
+    },
+    {
+      "id": "guarded-recipe-learning",
+      "file": "guarded-recipe-learning-0.1.1.zip",
+      "sha256": "4acaa74187fc05474f5c0f858471dca05cd1a0bb5e03f476ec2f3892fda9551b",
+      "bytes": 41524,
+      "source_archive_sha256": "a12251e402c60494ebeb94bdfaf7845623ebfc1515b8938efbccc29072076cc0"
+    },
+    {
+      "id": "compounding-engine-bundle",
+      "file": "compounding-engine-bundle-0.1.1.zip",
+      "sha256": "b05e92d0d7f5a89d24ca6fa62892f02e6edb1515069a77b17ee2308257ae4efb",
+      "bytes": 44685,
+      "source_archive_sha256": "a05d44c8d7037ce0386a3a6b482513de483a9ae504a0ac608222a9e9c99a9122"
+    }
+  ]
+}
