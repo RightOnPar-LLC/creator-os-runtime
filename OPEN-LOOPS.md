@@ -10,13 +10,15 @@ hashes and 401/403 controls verified. Evidence: `services/skill-delivery/receipt
 Local discovery skill installed; shared estate #3456 and fleet #3457 published.
 No paid test or external sale claimed. Main Runtime deployment was not changed.
 
-READY FOR REVIEW: source branch `codex/skill-commerce-20261211`; land through the
-Runtime PR after CI. 11 delivery/publication tests pass, four packages each pass
-29 engine tests, negative controls and independent double review passed; Worker
-dry-run passed. Windows optional native dependency download timed out; lockfile
-was generated from cached metadata, and clean Linux CI must validate installation.
-Clean Linux skill-delivery CI and full Runtime CI passed on23a191a (PR141).
-Next owner: Runtime maintainer/agent; merge the isolated provider changes on green.
+DONE: PR141 merged to master as `e4cf7eeff9e332f76a35eb6e5a959de17c5fc67e`.
+Final-head1595ab1 passed clean Linux skill-delivery CI (run48785282122) and full
+Runtime CI (run48785282114), including pinned dependency installation and dry-run.
+11 delivery/publication tests pass; four packages each pass29 engine tests;
+negative controls and two independent reviews passed. Final metadata-only Worker
+deployment `274e33f2f55a4362b9b757c1dab25b02` passed live catalog readback and an
+authenticated download/hash recheck. Source, live delivery and distribution landed.
+Next owner: Runtime/market operator for measured buyer feedback; do not infer
+external demand from publication or provider tests. No launch work remains open.
 NOT BUILT in this unit: production task/run/receipt integration of the local engine.
 Continue that in the existing owning Runtime work route; do not introduce a second
 queue. A separately authorized buyer is needed for a paid settlement/download proof.
