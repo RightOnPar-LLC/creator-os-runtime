@@ -186,6 +186,19 @@ CREATE INDEX IF NOT EXISTS join_invites_expires ON join_invites(expires_at);
 ALTER TABLE agents ADD COLUMN IF NOT EXISTS public_key TEXT;
 ALTER TABLE agents ADD COLUMN IF NOT EXISTS key_fingerprint TEXT;
 ALTER TABLE agents ADD COLUMN IF NOT EXISTS key_registered_at TIMESTAMPTZ;
+-- Seat Certificates (certificates.js): one W3C VC in JWS form per joined seat.
+-- tenant/sub are the revocation lookup (freeze = revoked) and are NOT signed
+-- into the credential. issuer_jwk is the public key that signed it, kept so
+-- status checks survive issuer-key rotation. revoked_at is explicit,
+-- permanent revocation, a freeze never writes it (unfreeze restores).
+CREATE TABLE IF NOT EXISTS seat_certificates (
+  id TEXT PRIMARY KEY, tenant TEXT NOT NULL, sub TEXT NOT NULL, jws TEXT NOT NULL,
+  issuer TEXT NOT NULL, kid TEXT NOT NULL, issuer_fingerprint TEXT NOT NULL,
+  issuer_jwk JSONB NOT NULL, seat_fingerprint TEXT NOT NULL,
+  issued_at TIMESTAMPTZ NOT NULL, expires_at TIMESTAMPTZ NOT NULL,
+  revoked_at TIMESTAMPTZ, revoked_reason TEXT,
+  created_at TIMESTAMPTZ DEFAULT now());
+CREATE INDEX IF NOT EXISTS seat_certificates_seat ON seat_certificates(tenant, sub);
 `;
 export async function migrateSchema() {
   for (let e of SCHEMA_SQL.split(";")

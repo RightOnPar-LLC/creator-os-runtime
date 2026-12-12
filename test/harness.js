@@ -356,6 +356,7 @@ for (const k of [
   "LSP_MCP_URL", "LSP_MCP_TIMEOUT_MS", "REAP_INTERVAL_MS", "BUS_EVENTS_URL", "BUS_EVENTS_KEY", "NTFY_URL", "NTFY_TOKEN",
   "PAYRAIL_URL", "X402_RPC_URL", "X402_PAYMENT_NETWORK", "X402_PAYMENT_ASSET", "X402_PAYMENT_RECIPIENT",
   "MESHMARKET_URL", "MESHMARKET_SWEEP_MS", "MESHMARKET_MESH_PER_USD_CENT", "MESHMARKET_DAILY_CAP_MESH",
+  "CERT_ISSUER_KEY", "CERT_ISSUER_KEY_FILE", "CERT_ISSUER_ID", "CERT_ISSUER_KID", "CERT_ISSUER_ENV", "CERT_ISSUER_PROD_APPROVED",
 ]) delete process.env[k];
 Object.assign(process.env, {
   LSP_MCP_URL: LSP_URL,
@@ -385,6 +386,9 @@ Object.assign(process.env, {
   // the runtime-wide daily cap is tested on its own (mesh-rail.test.js); the rest of the suite
   // buys far more than one day's 300 MESH, so it runs with the cap out of the way
   MESHMARKET_DAILY_CAP_MESH: "100000",
+  // Seat certificates: throwaway in-memory STAGING issuer for the suite.
+  CERT_ISSUER_EPHEMERAL: "1",
+  CERT_ISSUER_ENV: "staging",
 });
 
 export const mod = await import(pathToFileURL(entryPath).href);

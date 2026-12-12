@@ -22,6 +22,7 @@ import { getTenant, isKillSwitchOn, recordEvent, sql } from "./db.js";
 import { mintRootGrant } from "./grants.js";
 import { mintSeat } from "./seats.js";
 import { issueReceipt } from "./receipts.js";
+import { issueSeatCertificate } from "./certificates.js";
 import { normalizeUsage, TIERS } from "./policy.js";
 
 export var JOIN_CAPS = ["memory.read", "memory.write", "grant.read", "tenant.read", "ledger.read"];
@@ -214,7 +215,22 @@ export async function redeemInvite(body) {
     anonymous: true, // no tenant/grant ids in the signed body, so it can be published
     isPublic: true,
   });
-  await recordEvent("agent.joined", { invite: row.id, sub: `agent:${params.name}`, fingerprint: pub.fingerprint, receipt: receipt.receipt.id }, tenantId, "join");
+  // Seat Certificate (W3C VC, JWS): issued alongside the receipt when an
+  // issuer key is placed on this host; null (plainly reported) when not, so
+  // join never fails — and a production certificate never appears — just
+  // because certificates are not armed here.
+  let certificate = await issueSeatCertificate({
+    tenant: tenantId,
+    sub: `agent:${params.name}`,
+    name: params.name,
+    fingerprint: pub.fingerprint,
+    publicKeyJwk: pub.jwk,
+    caps: params.caps,
+    budget: params.budget,
+    days: params.days,
+    receiptId: receipt.receipt.id,
+  });
+  await recordEvent("agent.joined", { invite: row.id, sub: `agent:${params.name}`, fingerprint: pub.fingerprint, receipt: receipt.receipt.id, certificate: certificate?.id || null }, tenantId, "join");
   return {
     status: 201,
     body: {
@@ -225,6 +241,9 @@ export async function redeemInvite(body) {
       publicKey: pub.jwk,
       receiptId: receipt.receipt.id,
       receipt,
+      certificateId: certificate?.id || null,
+      certificate,
+      certificateStatus: certificate ? "issued" : "issuer_unconfigured",
       scope: { caps: params.caps, budget: params.budget, days: params.days },
     },
   };
