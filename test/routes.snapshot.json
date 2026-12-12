@@ -1,5 +1,5 @@
 {
-  "count": 279,
+  "count": 283,
   "appRoutes": [
     "ALL /api/*",
     "ALL /auth/*",
@@ -279,7 +279,11 @@
     "POST /api/admin/meshmarket/sweep",
     "POST /api/admin/meshmarket/sweep",
     "GET /routes",
-    "GET /selftest"
+    "GET /selftest",
+    "POST /api/admin/join/invites",
+    "POST /api/admin/join/invites",
+    "POST /api/join/redeem",
+    "GET /join"
   ],
   "inventory": [
     "GET /health :: public",
@@ -441,6 +445,9 @@
     "GET /api/admin/meshmarket :: admin",
     "POST /api/admin/meshmarket/sweep :: admin",
     "GET /routes :: public",
-    "GET /selftest :: public"
+    "GET /selftest :: public",
+    "POST /api/admin/join/invites :: admin",
+    "POST /api/join/redeem :: public",
+    "GET /join :: public"
   ]
 }
