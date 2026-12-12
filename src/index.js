@@ -7,6 +7,7 @@ import { getSetting, migrateSchema, setSetting } from "./db.js";
 import { loadGrantSigningKey } from "./tokens.js";
 import { loadOidcSigningKey } from "./oidc.js";
 import { loadReceiptSigningKey } from "./receipts.js";
+import { loadCertIssuerKey } from "./certificates.js";
 import { expireDeadApprovals, reapExpiredGrants } from "./grants.js";
 import { sweepTours } from "./tours.js";
 import { sweepMarketJobs } from "./meshmarket.js";
@@ -34,6 +35,7 @@ import "./routes/cockpit.js";
 import "./routes/identity.js";
 import "./routes/seats.js";
 import "./routes/oidc.js";
+import "./routes/certificates.js"; // before receipts: /verify/cert_* is JSON, other ids fall through to the receipt page
 import "./routes/receipts.js";
 import "./routes/discord-approval.js";
 import "./routes/gauntlet.js";
@@ -48,10 +50,11 @@ await migrateSchema();
 var signingKeySource = await loadGrantSigningKey();
 var oidcKeySource = await loadOidcSigningKey();
 var receiptKeySource = await loadReceiptSigningKey();
+var certIssuerSource = loadCertIssuerKey();
 if (!(await getSetting("kill_switch"))) await setSetting("kill_switch", "off");
 if (!(await getSetting("operator_lsp_caps"))) await setSetting("operator_lsp_caps", "off");
 console.log(
-  `[${SERVICE_NAME} v${VERSION}] policy=${POLICY_VERSION} signingKey=${signingKeySource} oidcKey=${oidcKeySource} receiptKey=${receiptKeySource} armed=${JSON.stringify(armedIntegrations())}`,
+  `[${SERVICE_NAME} v${VERSION}] policy=${POLICY_VERSION} signingKey=${signingKeySource} oidcKey=${oidcKeySource} receiptKey=${receiptKeySource} certIssuer=${certIssuerSource} armed=${JSON.stringify(armedIntegrations())}`,
 );
 // The reservation reaper: releases the unspent reservation of any EXPIRED grant
 // back to its parent (grants.js), so a pooling parent's budget stops draining to a
