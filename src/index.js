@@ -39,6 +39,7 @@ import "./routes/discord-approval.js";
 import "./routes/gauntlet.js";
 import "./routes/payments.js";
 import "./routes/meta.js";
+import "./routes/join.js";
 
 try {
   recordSource(await Bun.file(import.meta.path).text());

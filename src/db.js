@@ -173,6 +173,19 @@ CREATE TABLE IF NOT EXISTS signed_receipts (
   body TEXT NOT NULL, hash TEXT NOT NULL UNIQUE, prev TEXT, sig TEXT NOT NULL, kid TEXT NOT NULL,
   created_at TIMESTAMPTZ DEFAULT now());
 CREATE INDEX IF NOT EXISTS signed_receipts_kind ON signed_receipts(kind, seq DESC);
+-- Join invites (join.js): a pre-approved scoped grant. Only the sha256 of the code is stored;
+-- the code itself is shown once at mint. params holds tenant/seat/caps/budget/sponsor.
+-- Single-use is the used_at claim, expiry is expires_at (<= 1h by mint rule).
+CREATE TABLE IF NOT EXISTS join_invites (
+  id TEXT PRIMARY KEY, code_hash TEXT NOT NULL UNIQUE, params JSONB NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL, used_at TIMESTAMPTZ, used_by TEXT, created_by TEXT,
+  created_at TIMESTAMPTZ DEFAULT now());
+CREATE INDEX IF NOT EXISTS join_invites_expires ON join_invites(expires_at);
+-- The public half of the keypair a joined agent proved possession of (join.js).
+-- The private half never leaves the joiner device.
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS public_key TEXT;
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS key_fingerprint TEXT;
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS key_registered_at TIMESTAMPTZ;
 `;
 export async function migrateSchema() {
   for (let e of SCHEMA_SQL.split(";")
