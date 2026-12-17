@@ -140,8 +140,12 @@ function publicView(row) {
 // whoever holds it (they paste the whole thing), but its id alone reveals nothing — not even
 // that it exists.
 export async function getPublicReceipt(id) {
-  if (!/^rc_[A-Za-z0-9_-]{6,40}$/.test(String(id || ""))) return null;
-  let row = (await sql`SELECT * FROM signed_receipts WHERE id = ${id} AND public = true`)[0];
+  let key = String(id || "");
+  let row;
+  if (/^rc_[A-Za-z0-9_-]{6,40}$/.test(key)) row = (await sql`SELECT * FROM signed_receipts WHERE id = ${key} AND public = true`)[0];
+  else if (/^[0-9]{1,12}$/.test(key)) row = (await sql`SELECT * FROM signed_receipts WHERE seq = ${Number(key)} AND public = true`)[0];
+  else if (/^[a-f0-9]{64}$/.test(key)) row = (await sql`SELECT * FROM signed_receipts WHERE hash = ${key} AND public = true`)[0];
+  else return null;
   return row ? publicView(row) : null;
 }
 
