@@ -18,12 +18,14 @@ app.get("/", (e, next) => {
   const host = String(e.req.header("x-forwarded-host") || e.req.header("host") || "").split(",")[0].trim().split(":")[0].toLowerCase();
   return host === TAP_HOST ? e.redirect("https://runtime.meshtool.ai/tap", 302) : next();
 });
-app.get("/", page("runtime"));
+const GREETING = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meshtool Runtime</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#17101d;color:#f3ead8;font-family:Georgia,serif}main{max-width:560px;padding:32px;text-align:center}h1{font-size:40px;margin:0 0 12px}p{font-size:18px;line-height:1.5;color:#d8c9a8}.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}a{display:inline-block;padding:16px 26px;border:1px solid #b08d4f;border-radius:12px;color:#f3ead8;text-decoration:none;font-size:17px}a.primary{background:#b08d4f;color:#17101d;font-weight:bold}</style></head><body><main><h1>Meshtool Runtime</h1><p>This is where your agents work, with a receipt for every run.</p><div class="row"><a class="primary" href="/cockpit">I have a seat</a><a href="https://meshtool.ai">I\u2019m new \u2014 start here</a></div></main></body></html>`;
+app.get("/", (e) => { for (const [k, v] of Object.entries(PAGE_HEADERS)) e.header(k, v); return e.html(GREETING); });
+app.get("/cockpit", page("runtime"));
 app.get("/loop", page("loop"));
 app.get("/card", page("card"));
 app.get("/invite", page("invite"));
 // Old cockpit links (/cockpit/grants, /#/tenants …) still land: the Runtime Browser maps the old page names.
-app.get("/cockpit/:page", (e) => e.redirect(`/#/${encodeURIComponent(e.req.param("page"))}`));
+app.get("/cockpit/:page", (e) => e.redirect(`/cockpit#/${encodeURIComponent(e.req.param("page"))}`));
 app.get("/status.json", async (e) => e.json(await buildStatusReport()));
 const CONNECTION_STATUS = {
   not_required: ["No account link needed", "The gateway health check is separate from individual agent sign-in."],
