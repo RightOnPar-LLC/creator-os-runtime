@@ -2751,7 +2751,7 @@ describe("8. extras: grants, deploys, cog, docs, status", () => {
     expect(html.text).toContain("<h1>Hi</h1>");
     expect((await req("GET", "/docs/guide?raw")).text).toBe("# Hi\n\n`code`");
     await admin("PUT", "/api/admin/docs/_cockpit", { raw: "<p>cockpit</p>" });
-    const home = await req("GET", "/");
+    const home = await req("GET", "/cockpit"); // the Runtime Browser lives at /cockpit since fee1330
     expect(home.text).not.toContain("<p>cockpit</p>");
     expect(home.text).toContain("THE MESH BROWSER");
     expect((await req("GET", "/docs/_cockpit")).status).toBe(404);
@@ -2761,9 +2761,29 @@ describe("8. extras: grants, deploys, cog, docs, status", () => {
   // who it is for. The same assertion in pages.test.js never ran (run.mjs does not list that file), so the
   // line was lost in the Browser redesign without a red test. This copy runs in the main suite.
   test("/ says in plain words what the runtime is and who it is for", async () => {
-    const home = (await req("GET", "/")).text;
+    const home = (await req("GET", "/cockpit")).text;
     expect(home).toContain("This is the control room for Dw's Mesh");
     expect(home).toContain("watches his agents, hands out access, and signs off on what they do");
+  });
+
+  // fee1330 (2026-12-17): "/" greets — new vs returning — and the Runtime Browser moved to /cockpit.
+  test("/ greets: a seat goes to /cockpit, a newcomer to meshtool.ai", async () => {
+    const t = (await req("GET", "/")).text;
+    expect(t).toContain("This is where your agents work, with a receipt for every run.");
+    expect(t).toContain('href="/cockpit">I have a seat</a>');
+  });
+
+  // DevDesk #289 (HOME BASE EVERYWHERE): every served runtime page carries the estate strip — Back, home to
+  // meshtool.ai, and the page index — exactly once, as served (not only as built). The Tap Tray does not.
+  test("every runtime page, as served, has one way home: Back + meshtool.ai + Pages", async () => {
+    for (const path of ["/", "/cockpit", "/loop", "/card", "/invite", "/verify"]) {
+      const t = (await req("GET", path)).text;
+      expect(t.split('<nav class="mtn"').length - 1).toBe(1);
+      expect(t).toContain('<a class="mtn-back" href="https://meshtool.ai/"');
+      expect(t).toContain('<a class="mtn-home" href="https://meshtool.ai/"');
+      expect(t).toContain('<details class="mtn-index"');
+      expect(t).toContain(`href="${path}" aria-current="page"`);
+    }
   });
 
   // 2026-09-25: markdownToHtml only escaped fenced/inline code content. A

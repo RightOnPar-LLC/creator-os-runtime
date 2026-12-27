@@ -11,7 +11,7 @@ afterAll(shutdown);
 
 describe("pages: the repo's pages, not the database's", () => {
   test("/, /loop, /card, /invite: public, uncached, the shared look and kit filled in", async () => {
-    for (const [path, mark] of [["/", "THE MESH BROWSER"], ["/loop", "A WORLD · LIVE LOOP"], ["/card", "CARDS · A2A"], ["/invite", "You're invited to the Mesh."]]) {
+    for (const [path, mark] of [["/cockpit", "THE MESH BROWSER"], ["/loop", "A WORLD · LIVE LOOP"], ["/card", "CARDS · A2A"], ["/invite", "You're invited to the Mesh."]]) {
       const r = await req("GET", path);
       expect(r.status).toBe(200);
       expect(r.headers.get("content-type")).toContain("text/html");
@@ -26,12 +26,12 @@ describe("pages: the repo's pages, not the database's", () => {
   });
 
   test("/ says in plain words what the runtime is and who it is for", async () => {
-    const home = (await req("GET", "/")).text;
+    const home = (await req("GET", "/cockpit")).text;
     expect(home).toContain("control room for Dw's Mesh");
   });
 
   test("Wallet is a read-only, wallet-origin card with direct access to the DevDesk board", async () => {
-    const home = await req("GET", "/");
+    const home = await req("GET", "/cockpit");
     expect(home.text).toContain('data-src="https://wallet.meshtool.ai/runtime-card"');
     expect(home.text).toContain('sandbox="allow-same-origin allow-top-navigation-by-user-activation"');
     expect(home.text).toContain('href="https://devdesk.meshtool.ai/board"');
@@ -40,14 +40,14 @@ describe("pages: the repo's pages, not the database's", () => {
 
   test("a _cockpit doc in the database no longer takes over /", async () => {
     await admin("PUT", "/api/admin/docs/_cockpit", { raw: "<p>old cockpit</p>" });
-    const home = await req("GET", "/");
+    const home = await req("GET", "/cockpit");
     expect(home.text).not.toContain("<p>old cockpit</p>");
     expect(home.text).toContain("THE MESH BROWSER");
     expect((await req("GET", "/docs/_cockpit")).status).toBe(404);
   });
 
   test("the page holds no secret: sign-in is Face ID at id, or the key once into a session", async () => {
-    const home = (await req("GET", "/")).text;
+    const home = (await req("GET", "/cockpit")).text;
     expect(home).not.toContain(ADMIN_KEY);
     expect(home).toContain("/sso/start?return=");
     expect(home).toContain("/api/admin/session");
@@ -56,11 +56,11 @@ describe("pages: the repo's pages, not the database's", () => {
   test("old cockpit links still land on the Runtime Browser", async () => {
     const r = await req("GET", "/cockpit/grants");
     expect(r.status).toBe(302);
-    expect(r.headers.get("location")).toBe("/#/grants");
+    expect(r.headers.get("location")).toBe("/cockpit#/grants");
   });
 
   test("the connector hand-off is kept: same gate allow-list, same limited grant", async () => {
-    const home = (await req("GET", "/")).text;
+    const home = (await req("GET", "/cockpit")).text;
     expect(home).toContain('const GATES = ["https://mcp-gate-production.up.railway.app"]');
     expect(home).toContain('sub: "connector:claude", caps: ["memory.read", "memory.write", "cog.plan"]');
     expect(home).toContain("deploys: 0");
