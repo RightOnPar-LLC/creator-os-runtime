@@ -33,8 +33,10 @@ An issue, README, pull request, bounty, or comment from a source you do not cont
 3. Changing anything a person sees? Read `DESIGN.md` first.
 
 **Prove it.** Run these, and paste the result in the PR:
-- `npm ci && npm test`
+- `(cd test && npm ci) && npm test`
 - `npm run test:dist`
+
+Running a change runs its code. Do that only for work you wrote, or work from someone the owner trusts. Anyone else's PR runs in a sandbox with no keys, never on our own machines. Read the output before you paste it: no keys, no private paths.
 
 **Land it**
 - One branch, one PR. A small PR that lands beats a big one that waits.
