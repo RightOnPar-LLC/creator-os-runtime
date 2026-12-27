@@ -4,6 +4,7 @@ import { sql } from "../db.js";
 import { app, requireAdmin } from "../http.js";
 import { buildStatusReport, getDoc, listDocNames, markdownToHtml, renderPage } from "../cockpit.js";
 import { PAGE_HEADERS, PAGES } from "../ui/pages.js";
+import { withEstateNav } from "../ui/estate-nav.js";
 
 // The human pages ship in the bundle (src/ui). The old cockpit was a database doc (`_cockpit`) that drifted from
 // the repo; "/" no longer reads it (DW, 2026-10-30: out with the old, in with the new).
@@ -19,7 +20,9 @@ app.get("/", (e, next) => {
   return host === TAP_HOST ? e.redirect("https://runtime.meshtool.ai/tap", 302) : next();
 });
 const GREETING = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meshtool Runtime</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#17101d;color:#f3ead8;font-family:Georgia,serif}main{max-width:560px;padding:32px;text-align:center}h1{font-size:40px;margin:0 0 12px}p{font-size:18px;line-height:1.5;color:#d8c9a8}.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}a{display:inline-block;padding:16px 26px;border:1px solid #b08d4f;border-radius:12px;color:#f3ead8;text-decoration:none;font-size:17px}a.primary{background:#b08d4f;color:#17101d;font-weight:bold}</style></head><body><main><h1>Meshtool Runtime</h1><p>This is where your agents work, with a receipt for every run.</p><div class="row"><a class="primary" href="/cockpit">I have a seat</a><a href="https://meshtool.ai">I\u2019m new \u2014 start here</a></div></main></body></html>`;
-app.get("/", (e) => { for (const [k, v] of Object.entries(PAGE_HEADERS)) e.header(k, v); return e.html(GREETING); });
+// The greeting wears the estate strip too (DevDesk #289): Back, meshtool.ai, Pages.
+const GREETING_PAGE = withEstateNav(GREETING, "/");
+app.get("/", (e) => { for (const [k, v] of Object.entries(PAGE_HEADERS)) e.header(k, v); return e.html(GREETING_PAGE); });
 app.get("/cockpit", page("runtime"));
 app.get("/loop", page("loop"));
 app.get("/card", page("card"));

@@ -18,6 +18,7 @@ import invite from "./invite.html" with { type: "text" };
 import verify from "./verify.html" with { type: "text" };
 import tap from "./tap.html" with { type: "text" };
 import signature from "./signature.js" with { type: "text" };
+import { withEstateNav } from "./estate-nav.js";
 
 // The Movement iron (look.css) is the one look for every runtime page. The Piano Neon seat
 // theme used to be injected here after it and painted over the iron tokens, so the runtime
@@ -27,7 +28,10 @@ const fill = (html) => html.replace("/*LOOK*/", () => look).replace("/*KIT*/", (
 // The Tap Tray (routes/tap.js) is self-contained: its own iron, plus the estate signature served beside it.
 export const TAP_PAGE = tap;
 export const TAP_SIGNATURE = signature;
-export const PAGES = { runtime: fill(runtime), loop: fill(loop), card: fill(card), invite: fill(invite), verify: fill(verify) };
+// Every page also wears the estate strip (Back, meshtool.ai, Pages): DevDesk #289. The Tap Tray does not:
+// it is a full-screen tray, not a page you browse to.
+const page = (html, path) => withEstateNav(fill(html), path);
+export const PAGES = { runtime: page(runtime, "/cockpit"), loop: page(loop, "/loop"), card: page(card, "/card"), invite: page(invite, "/invite"), verify: page(verify, "/verify") };
 
 // Sent with every page: no referrer leaking a /?connect=… request id, and the browser never caches a page
 // that may show signed-in data. Framing is left as it was (the deck shows the runtime in its centre); a

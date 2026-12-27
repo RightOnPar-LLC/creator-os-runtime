@@ -5,7 +5,7 @@ afterAll(shutdown);
 
 describe("access view", () => {
   test("the signed-out guide is bundled and the browser scripts parse", async () => {
-    const { text } = await req("GET", "/");
+    const { text } = await req("GET", "/cockpit"); // the Runtime Browser moved to /cockpit in fee1330
     expect(text).toContain("How Runtime works");
     expect(text).toContain("Read access with an agent grant");
     expect(text).toContain("Access history");

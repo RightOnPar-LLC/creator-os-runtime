@@ -1,5 +1,5 @@
 {
-  "count": 287,
+  "count": 288,
   "appRoutes": [
     "ALL /api/*",
     "ALL /auth/*",
@@ -209,6 +209,7 @@
     "POST /api/admin/tap/:id",
     "GET /",
     "GET /",
+    "GET /cockpit",
     "GET /loop",
     "GET /card",
     "GET /invite",
@@ -405,6 +406,7 @@
     "PUT /api/admin/tap :: admin",
     "POST /api/admin/tap/:id :: admin",
     "GET / :: public",
+    "GET /cockpit :: public",
     "GET /loop :: public",
     "GET /card :: public",
     "GET /invite :: public",
