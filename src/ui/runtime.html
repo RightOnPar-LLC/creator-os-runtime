@@ -453,7 +453,7 @@ function restoreAccessReturn() {
   if (stored === key) ss.set("accessReturn", null);
   back.searchParams.delete("accessReturn");
   if (!back.hash) back.hash = stored === key && /^#\/receipts\?toolReceipt=tr_[A-Za-z0-9_-]{1,64}$/.test(route) ? route : "#/grants";
-  history.replaceState(null, "", back.pathname + back.search + back.hash);
+  history.replaceState(history.state, "", back.pathname + back.search + back.hash);
 }
 const agentGuide = '<details class="card"><summary>Read access with an agent grant</summary><p>Send a GET request to <code>/agent/access</code> on this Runtime with your existing bearer grant. Browser clients can request HTML. For JSON, use <code>/agent/access?format=json</code>.</p><p>The response identifies your workspace, grant, permissions, limits and next action. With <code>ledger.read</code> it also includes your latest recorded tool outcome and a link to its receipt. Use the same grant to read that link.</p></details>';
 function signin(note) {
@@ -1013,7 +1013,7 @@ function chrome() {
     const spaces = [{ id: "", name: "All workspaces", total: S.tenants.length }, ...S.tenants.filter(t => t.status === "active")];
     revealSelection("workspaces", S.world, spaces.findIndex(t => t.id === S.world) >= 4);
     replaceUI($("worlds"), compactList(spaces, (t, i) => `<button class="ws" type="button" data-w="${esc(t.id)}" aria-pressed="${S.world === t.id}"><span class="sw" style="background:${SW[i % SW.length]}"></span>${esc(t.name)}<span class="n">${t.total ?? cnt(t.id)}</span></button>`, "workspaces", "workspaces"));
-    document.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { S.world = b.dataset.w; if (S.view === "resume") { const params = new URLSearchParams(parseRoute().qs); params.delete("tenant"); history.replaceState(null, "", "#/resume?" + params); } chrome(); route(); }));
+    document.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { S.world = b.dataset.w; if (S.view === "resume") { const params = new URLSearchParams(parseRoute().qs); params.delete("tenant"); history.replaceState(history.state, "", "#/resume?" + params); } chrome(); route(); }));
   }
   // estate tabs, with live probes from /status.json
   const B = {}; ((S.status && S.status.bodies) || []).forEach((b) => (B[b.name] = b));
