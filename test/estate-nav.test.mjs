@@ -43,10 +43,12 @@ test("the Back script parses and only goes back from a meshtool.ai page", () => 
   const src = out.match(/<script>(\(function estateBackClient[\s\S]*?)<\/script>/);
   assert.ok(src, "back script present");
   new Script(src[1]); // throws on a syntax error
-  const run = (referrer, len) => {
+  const run = (referrer, len, env = {}) => {
     let listener, prevented = false, wentBack = false;
     const doc = { referrer, querySelector: () => ({ addEventListener: (_, f) => { listener = f; } }) };
-    new Function("document", "history", "URL", `(${estateBackClient.toString()})();`)(doc, { length: len, back: () => { wentBack = true; } }, URL);
+    const hist = { length: len, state: env.state ?? null, back: () => { wentBack = true; }, replaceState: (s) => { hist.state = s; } };
+    const store = env.storage ?? { getItem: () => null, setItem: () => {} };
+    new Function("document", "history", "URL", "sessionStorage", `(${estateBackClient.toString()})();`)(doc, hist, URL, store);
     listener({ preventDefault: () => { prevented = true; } });
     return prevented && wentBack;
   };
@@ -56,4 +58,28 @@ test("the Back script parses and only goes back from a meshtool.ai page", () => 
   assert.equal(run("https://notmeshtool.ai/", 3), false);
   assert.equal(run("", 3), false);
   assert.equal(run("https://market.meshtool.ai/", 1), false);
+});
+
+test("Back works between runtime pages with no referrer, and never leaves from the tab's first one", () => {
+  const mem = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
+  const page = (storage, state = null) => {
+    let listener, wentBack = false;
+    const hist = { length: 3, state, back: () => { wentBack = true; }, replaceState: (s) => { hist.state = s; } };
+    const doc = { referrer: "", querySelector: () => ({ addEventListener: (_, f) => { listener = f; } }) };
+    new Function("document", "history", "URL", "sessionStorage", `(${estateBackClient.toString()})();`)(doc, hist, URL, storage);
+    return { click: () => { listener({ preventDefault: () => {} }); return wentBack; }, state: hist.state };
+  };
+  const tab = mem();
+  const first = page(tab);                 // tab opens /cockpit from outside the estate
+  assert.equal(first.state.mtn, "entry");
+  const second = page(tab);                // then /loop: no referrer (no-referrer policy)
+  assert.equal(second.state.mtn, "inner");
+  assert.equal(second.click(), true, "Back goes back to /cockpit");
+  const again = page(tab, first.state);    // back on /cockpit: its entry keeps "entry"
+  assert.equal(again.click(), false, "Back from the tab's first runtime page stays a link home");
+  const other = { foo: 1 };
+  const kept = page(mem(), other);
+  assert.equal(kept.state.foo, 1, "page's own history.state is kept");
+  const broken = { getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("denied"); } };
+  assert.equal(page(broken).click(), false, "storage refused: plain link home");
 });

@@ -51,13 +51,29 @@ ${groups}
 }
 
 // Runs in the browser. Kept as a real function so a test can read it and a typo can't hide in a string.
+// Runtime pages are served with referrer-policy: no-referrer, so a move between two runtime pages leaves
+// document.referrer empty. Each history entry therefore remembers, in history.state, whether this tab had
+// already been on a runtime page when the entry was first loaded (a per-tab sessionStorage marker). Back
+// goes back when the entry is "inner" or the referrer is a meshtool.ai page; the first runtime page a tab
+// opens stays "entry", so Back never leaves the estate from it. Any storage error leaves a plain link home.
 export function estateBackClient() {
   const b = document.querySelector(".mtn-back");
   if (!b) return;
+  let inner = false;
+  try {
+    const st = history.state && typeof history.state === "object" ? history.state : {};
+    if (st.mtn === "inner" || st.mtn === "entry") inner = st.mtn === "inner";
+    else {
+      inner = sessionStorage.getItem("mtn-tab") === "1";
+      history.replaceState(Object.assign({}, st, { mtn: inner ? "inner" : "entry" }), "");
+    }
+    sessionStorage.setItem("mtn-tab", "1");
+  } catch (_) { /* no storage: referrer only */ }
   b.addEventListener("click", (e) => {
     try {
       const r = document.referrer ? new URL(document.referrer) : null;
-      if (r && /(^|\.)meshtool\.ai$/.test(r.hostname) && history.length > 1) { e.preventDefault(); history.back(); }
+      const fromEstate = r && /(^|\.)meshtool\.ai$/.test(r.hostname);
+      if ((fromEstate || inner) && history.length > 1) { e.preventDefault(); history.back(); }
     } catch (_) { /* plain link home */ }
   });
 }
