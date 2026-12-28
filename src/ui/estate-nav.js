@@ -52,23 +52,40 @@ ${groups}
 
 // Runs in the browser. Kept as a real function so a test can read it and a typo can't hide in a string.
 // Runtime pages are served with referrer-policy: no-referrer, so a move between two runtime pages leaves
-// document.referrer empty. Each history entry therefore remembers, in history.state, whether this tab had
-// already been on a runtime page when the entry was first loaded (a per-tab sessionStorage marker). Back
-// goes back when the entry is "inner" or the referrer is a meshtool.ai page; the first runtime page a tab
-// opens stays "entry", so Back never leaves the estate from it. Any storage error leaves a plain link home.
+// document.referrer empty. A click on a same-origin link therefore leaves a one-time marker {path, ts} in
+// sessionStorage; the next page counts as "inner" only when that marker names its own path and is under
+// 10 s old, and the marker is deleted on read. An outside referrer always means "entry", so a trip
+// runtime -> outside site -> runtime never sends Back to the outside site. Each history entry keeps its
+// verdict in history.state, so Back/Forward land on an entry that still knows what it was. Back goes back
+// when the entry is "inner" or the referrer is a meshtool.ai page. Any storage error leaves a plain link home.
 export function estateBackClient() {
   const b = document.querySelector(".mtn-back");
   if (!b) return;
+  const KEY = "mtn-next";
   let inner = false;
   try {
     const st = history.state && typeof history.state === "object" ? history.state : {};
     if (st.mtn === "inner" || st.mtn === "entry") inner = st.mtn === "inner";
     else {
-      inner = sessionStorage.getItem("mtn-tab") === "1";
+      let m = null;
+      try { m = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (_) { m = null; }
+      sessionStorage.removeItem(KEY);
+      const r = document.referrer ? new URL(document.referrer) : null;
+      const outside = !!r && r.origin !== location.origin;
+      const age = m && typeof m.ts === "number" ? Date.now() - m.ts : -1;
+      inner = !outside && !!m && m.path === location.pathname && age >= 0 && age < 10000;
       history.replaceState(Object.assign({}, st, { mtn: inner ? "inner" : "entry" }), "");
     }
-    sessionStorage.setItem("mtn-tab", "1");
-  } catch (_) { /* no storage: referrer only */ }
+  } catch (_) { inner = false; /* no storage: referrer only */ }
+  document.addEventListener("click", (e) => {
+    try {
+      const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a) return;
+      const u = new URL(a.getAttribute("href"), location.href);
+      if (u.origin !== location.origin) return;
+      sessionStorage.setItem(KEY, JSON.stringify({ path: u.pathname, ts: Date.now() }));
+    } catch (_) { /* no marker: the next page is an entry */ }
+  }, true);
   b.addEventListener("click", (e) => {
     try {
       const r = document.referrer ? new URL(document.referrer) : null;
