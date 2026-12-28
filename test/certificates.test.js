@@ -11,7 +11,14 @@ import { describe, test, expect, afterAll } from "bun:test";
 import { createHash, createPublicKey, generateKeyPairSync, sign as nodeSign, verify as nodeVerify } from "node:crypto";
 import { req, admin, shutdown, dbQuery } from "./harness.js";
 // Dynamic: a static import would load src/db.js before the harness sets DATABASE_URL.
-const { certIssuerConfig, didKeyFromJwk, issueSeatCertificate } = await import("../src/certificates.js");
+const { certIssuerConfig, certIssuerInfo, didKeyFromJwk, issueSeatCertificate, loadCertIssuerKey } = await import("../src/certificates.js");
+// `npm test` runs the server from src/, so this is the server's own module and its issuer key is loaded.
+// `npm run test:dist` runs the bundled dist/runtime.js, so this src/ module is a second copy that nobody
+// booted, and issueSeatCertificate would return null. Boot it (ephemeral staging key, from the harness env)
+// only when it is unloaded: never re-key the server's own module. /verify checks each row against the
+// issuer key stored on that row, so a certificate signed here verifies the same way in both modes.
+const unloaded = (() => { try { return !certIssuerInfo().configured; } catch { return true; } })();
+if (unloaded) loadCertIssuerKey();
 
 afterAll(shutdown);
 
