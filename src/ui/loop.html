@@ -100,7 +100,7 @@ function render() {
     <label class="note" for="wsel">Watch another world</label><select class="w" id="wsel">${ten.map((x) => `<option value="${esc(x.id)}" ${x.id === W ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
     <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="btn go" href="/?world=${encodeURIComponent(W)}#/">Open in the runtime</a><a class="btn" href="/?world=${encodeURIComponent(W)}#/receipts">See its receipts</a></div>`
     : `<h1>No world yet</h1><p class="note">Worlds appear here once a tenant exists on this runtime.</p>`;
-  if ($("wsel")) $("wsel").onchange = (e) => { W = e.target.value; history.replaceState(null, "", "/loop?world=" + encodeURIComponent(W)); render(); };
+  if ($("wsel")) $("wsel").onchange = (e) => { W = e.target.value; history.replaceState(history.state, "", "/loop?world=" + encodeURIComponent(W)); render(); };
   const cog = ev.filter((e) => /^cog\.|^agent\./.test(e.type)).slice(0, 3).reverse();
   $("chat").innerHTML = `<div class="mono" style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);letter-spacing:.12em"><span>YOU + COG</span><span style="margin-left:auto;color:var(--accent)">COG · your stand-in</span></div>
     ${cog.map((e) => `<div class="bub cog">${esc(say(e))} <span class="dim" style="font-size:12px">· ${ago(e.ts)} ago</span></div>`).join("") || '<div class="bub cog">Quiet in this world. Tell me what you want on the deck and I\'ll route it.</div>'}

@@ -118,3 +118,26 @@ test("a marker only counts for its own path and only while fresh", () => {
   tab.setItem("mtn-next", JSON.stringify({ path: "/loop", ts: Date.now() }));
   assert.equal(load({ path: "/loop", storage: tab }).back(), true, "fresh, same path");
 });
+
+// Codex P2 on #146: the loop's world picker rewrote the URL with history.replaceState(null, …), which wiped
+// the entry's Back verdict, so after a world change and a reload Back went home instead of to /cockpit.
+// A page that rewrites its own URL must carry history.state forward.
+test("no wrapped page wipes history.state when it rewrites its own URL", () => {
+  for (const file of Object.values(PAGE_FILES)) {
+    const calls = read(file).match(/history\.(replaceState|pushState)\(\s*[^,]*,/g) || [];
+    for (const c of calls) assert.match(c, /\(\s*history\.state\s*,$/, `${file}: ${c} must pass history.state`);
+  }
+  assert.ok((read("loop.html").match(/history\.replaceState\(/g) || []).length >= 1, "loop's world picker still rewrites the URL");
+});
+
+test("/cockpit -> /loop, change the world, reload: Back still goes to /cockpit", () => {
+  const tab = mem();
+  load({ path: "/cockpit", storage: tab }).follow("/loop");
+  const loop = load({ path: "/loop", storage: tab });
+  assert.equal(loop.state.mtn, "inner");
+  const kept = loop.state;                                   // the world picker: replaceState(history.state, …)
+  const reloaded = load({ path: "/loop", storage: tab, state: kept });
+  assert.equal(reloaded.back(), true, "verdict survives the world change and the reload");
+  const wiped = load({ path: "/loop", storage: tab, state: null }); // what replaceState(null, …) used to do
+  assert.equal(wiped.back(), false, "a wiped entry is an entry again: why the pages must pass history.state");
+});
