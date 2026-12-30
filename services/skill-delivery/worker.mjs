@@ -1,11 +1,12 @@
 // No network requests, model calls, customer storage or task execution in this adapter.
+import {productPage, shopPage, wantsHTML, html} from './page.mjs';
 const ORIGIN = 'https://skills.meshtool.ai';
 const TTL = 3600;
 const MAX_BODY = 2048;
 const enc = new TextEncoder();
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{
   'content-type':'application/json; charset=utf-8', 'cache-control':'no-store',
-  'x-content-type-options':'nosniff', 'referrer-policy':'no-referrer'}});
+  'x-content-type-options':'nosniff', 'referrer-policy':'no-referrer', 'vary':'Accept'}});
 const bytes = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
 const b64url = b => btoa(String.fromCharCode(...b)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
 const unurl = s => bytes(s.replace(/-/g,'+').replace(/_/g,'/'));
@@ -48,6 +49,8 @@ export function createDelivery({products, artifacts, now=()=>Date.now()}) {
       const url=new URL(request.url);
       if(request.method==='GET' && url.pathname==='/health') return json({ok:true,service:'creator-os-runtime-skills',version:'0.1.1',products:products.length});
       if(request.method==='GET' && ['/', '/catalog', '/catalog.json', '/.well-known/agent-skills.json'].includes(url.pathname)) {
+        // A person's browser gets the shop page at the front door; every agent path keeps its JSON.
+        if(url.pathname==='/' && wantsHTML(request,url)) return html(shopPage(products));
         const q=(url.searchParams.get('q')||'').trim().toLowerCase();
         if(q.length>160) return json({error:'query_too_long'},400);
         const terms=q.split(/\s+/).filter(Boolean);
@@ -57,7 +60,10 @@ export function createDelivery({products, artifacts, now=()=>Date.now()}) {
           reuse:'Download once, verify SHA-256, install locally and reuse under MIT. Singles share engine/tests; the bundle adds all guides.'});
       }
       const info=/^\/products\/([a-z-]+)$/.exec(url.pathname);
-      if(info && request.method==='GET') return byId.has(info[1]) ? json(byId.get(info[1])) : json({error:'not_found'},404);
+      if(info && request.method==='GET') {
+        if(!byId.has(info[1])) return json({error:'not_found'},404);
+        return wantsHTML(request,url) ? html(productPage(byId.get(info[1]))) : json(byId.get(info[1]));
+      }
       const route=/^\/(fulfill|download)\/([a-z-]+)\/(\d+\.\d+\.\d+)$/.exec(url.pathname);
       if(!route) return json({error:'not_found'},404);
       const [,action,id,version]=route;
