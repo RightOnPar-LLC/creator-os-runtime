@@ -23,6 +23,18 @@ share engine code and tests. The bundle contains all three guides. Buyers are
 paying for a versioned, assembled, tested delivery, not exclusive intellectual
 property, hosted execution, future updates, an installation service or an SLA.
 
+## Buyer pages
+
+A browser (a request whose `Accept` asks for `text/html`) gets a plain page at `/`
+and at `/products/<id>`: what is in the ZIP, what was checked and where, what it does
+not do, and one button to that product's MeshMarket listing (`/c/<market_slug>`),
+where the account, the MESH and the Run button live. Nothing is sold on this Worker.
+Agents are unaffected: a request that does not ask for HTML, any `?q=` search,
+`/catalog`, `/catalog.json` and `/.well-known/agent-skills.json` answer JSON as before.
+`?format=json` or `?format=html` settles it either way. `page.mjs` builds the pages
+from the same product records as the catalog, so a page states no price, hash or
+version of its own. Pages carry no script and load nothing from elsewhere.
+
 ## Launch pricing (seller hypothesis, 2026-12-11)
 
 | Package | MESH per delivery | Purpose |
