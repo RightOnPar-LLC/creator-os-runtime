@@ -2,6 +2,6 @@
   "name": "creator-os-runtime-skill-delivery",
   "private": true,
   "type": "module",
-  "scripts": {"build":"node build.mjs", "test":"node --test test/*.test.mjs", "dry-run":"wrangler deploy --dry-run"},
+  "scripts": {"build":"node build.mjs", "test":"node --test test/*.test.mjs", "dry-run":"wrangler deploy --dry-run", "live-check":"node live-check.mjs"},
   "devDependencies": {"wrangler":"4.173.1"}
 }

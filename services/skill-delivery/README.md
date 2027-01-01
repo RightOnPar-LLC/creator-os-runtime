@@ -74,6 +74,10 @@ deploy MeshMarket's main branch or the main Runtime to ship package delivery.
 `ops.mjs probe` verifies the existing `estate-keeper` seller and the CF credential.
 `ops.mjs secrets` generates/reuses service-only credentials in the existing vault
 and installs Worker secret bindings entirely in-process. It never prints values.
+`npm run live-check` is the keyless standing check any agent can run: health, catalog
+hashes against `packages/release.json`, fulfill refusing no key (401; a 503 means the
+secrets are missing and every paid call would be refunded), forged downloads refused,
+and each MeshMarket listing live at the `products.json` price. It makes no paid call.
 `ops.mjs provider-proof` verifies all four live ZIPs and denial controls without a
 paid call. `ops.mjs publish` requires fresh exact-package proof and publishes the
 four fixed endpoints with their bearer and schemas through MeshMarket's API.
